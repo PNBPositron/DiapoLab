@@ -6,12 +6,33 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
-import { loadEnv } from "vite";
+import { fileURLToPath } from "node:url";
+import { loadEnv, type ConfigEnv } from "vite";
+
+const GENAI_WEB_ENTRY = fileURLToPath(
+  new URL("./node_modules/@google/genai/dist/web/index.mjs", import.meta.url),
+);
+
+function nitroCompatPlugin() {
+  return {
+    name: "nitro-vercel-compat",
+    enforce: "pre" as const,
+    resolveId(source: string) {
+      if (source === "@google/genai") {
+        return GENAI_WEB_ENTRY;
+      }
+      if (source === "cloudflare:workers") {
+        return { id: source, external: true };
+      }
+      return null;
+    },
+  };
+}
 
 // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
 // @cloudflare/vite-plugin builds from this — wrangler.jsonc main alone is insufficient.
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "");
+export default (configEnv: ConfigEnv) => {
+  const env = loadEnv(configEnv.mode, process.cwd(), "");
   // Vite's loadEnv only reads env files. Cloud deployments provide secrets
   // through process.env, so include both sources when defining client values.
   const supabaseUrl =
@@ -32,7 +53,7 @@ export default defineConfig(({ mode }) => {
   const appUrl =
     env.VITE_APP_URL || env.APP_URL || process.env.VITE_APP_URL || process.env.APP_URL || "";
 
-  return {
+  return defineConfig({
     vite: {
       server: {
         host: "0.0.0.0",
@@ -84,18 +105,20 @@ export default defineConfig(({ mode }) => {
       },
       // Emits the MCP server routes (POST /mcp + /.well-known/oauth-protected-resource)
       // from src/lib/mcp/index.ts at build time.
-      plugins: [mcpPlugin()],
+      plugins: [nitroCompatPlugin(), mcpPlugin()],
+      envPrefix: ["VITE_", "NEXT_PUBLIC_", "SUPABASE_"],
+      define: {
+        "import.meta.env.VITE_APP_URL": JSON.stringify(appUrl),
+        "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl ?? ""),
+        "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
+          supabasePublishableKey ?? "",
+        ),
+        "import.meta.env.SUPABASE_URL": JSON.stringify(supabaseUrl ?? ""),
+        "import.meta.env.SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabasePublishableKey ?? ""),
+      },
     },
     tanstackStart: {
       server: { entry: "server" },
     },
-    envPrefix: ["VITE_", "NEXT_PUBLIC_", "SUPABASE_"],
-    define: {
-      "import.meta.env.VITE_APP_URL": JSON.stringify(appUrl),
-      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl ?? ""),
-      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabasePublishableKey ?? ""),
-      "import.meta.env.SUPABASE_URL": JSON.stringify(supabaseUrl ?? ""),
-      "import.meta.env.SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabasePublishableKey ?? ""),
-    },
-  };
-});
+  })(configEnv);
+};
