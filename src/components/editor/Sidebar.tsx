@@ -11,12 +11,14 @@ import {
   Image,
   Sun,
   Moon,
+  Sparkles,
 } from "lucide-react";
 import { useEditor } from "@/store/editor";
 import { useSettings, springEasing, type PanelId } from "@/store/settings";
 import { CUSTOM_THEME_PREFIX, DEFAULT_THEME_TOKENS, themeCssVars } from "@/lib/themes";
 import "@/editor-ui.css";
 import { TemplatesPanel } from "./panels/TemplatesPanel";
+import { AgentPanel } from "./panels/AgentPanel";
 import { TextPanel } from "./panels/TextPanel";
 import { ElementsPanel } from "./panels/ElementsPanel";
 import { LibraryPanel } from "./panels/LibraryPanel";
@@ -28,6 +30,7 @@ import { MyDesignsDialog } from "./MyDesignsDialog";
 
 const TOOLS = [
   { id: "home", label: "Home", icon: Home },
+  { id: "agent", label: "Agent", icon: Sparkles },
   { id: "text", label: "Text", icon: Type },
   { id: "elements", label: "Elements", icon: Shapes },
   { id: "library", label: "Library", icon: Library },
@@ -61,8 +64,13 @@ export function Sidebar() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPinned(false);
     };
+    const onOpen = () => setPinned(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("diapolab:open-sidebar", onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("diapolab:open-sidebar", onOpen);
+    };
   }, []);
 
   useEffect(() => {
@@ -188,13 +196,16 @@ export function Sidebar() {
       <div
         aria-hidden={!panelOpen}
         style={{ transition: panelTransition }}
-        className={`editor-side-panel absolute left-[84px] top-2.5 z-40 h-[calc(100%-1.25rem)] w-[300px] origin-left overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 will-change-[transform,opacity] ${
+        className={`editor-side-panel absolute left-[84px] top-2.5 z-40 h-[calc(100%-1.25rem)] origin-left rounded-xl border border-slate-200 bg-white p-4 will-change-[transform,opacity] ${
+          tool === "agent" ? "flex w-[348px] flex-col overflow-hidden" : "w-[300px] overflow-y-auto"
+        } ${
           panelOpen
             ? "translate-x-0 opacity-100"
             : "pointer-events-none -translate-x-[104%] opacity-0"
         }`}
       >
         {tool === "home" && <TemplatesPanel />}
+        {tool === "agent" && <AgentPanel />}
         {tool === "text" && <TextPanel />}
         {tool === "elements" && <ElementsPanel />}
         {tool === "library" && <LibraryPanel />}

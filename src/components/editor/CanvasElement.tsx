@@ -1290,6 +1290,11 @@ export function CanvasElement({
               : "transform 60ms linear"
             : undefined,
         cursor: editing ? "text" : "move",
+        pointerEvents:
+          element.isOverlay &&
+          ((presenting && !element.interaction?.moveToSlide) || (element.locked && !selected))
+            ? "none"
+            : undefined,
         mixBlendMode:
           element.blendMode && element.blendMode !== "normal"
             ? (element.blendMode as React.CSSProperties["mixBlendMode"])

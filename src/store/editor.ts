@@ -106,6 +106,10 @@ export type ElementBase = {
   hidden?: boolean;
   /** hidden in Present Mode only (remains editable on canvas) */
   hideInPresent?: boolean;
+  /** optional human-friendly layer label shown in the Layers panel */
+  name?: string;
+  /** marks an overlay layer (allows click-through when locked or presenting) */
+  isOverlay?: boolean;
 };
 
 export type ElementAnimation =
@@ -1027,8 +1031,142 @@ export const CANVAS_PRESETS = [
   { name: "Slide 16:9", w: 1920, h: 1080 },
 ] as const;
 
-type Tool =
+export type CanvasFormatCategory = "slides" | "social" | "print";
+export type DesignSection = "canvas" | "brand" | "background" | "arrange";
+
+export type CanvasFormat = {
+  name: string;
+  w: number;
+  h: number;
+  category: CanvasFormatCategory;
+  subtitle: string;
+  ratio: string;
+};
+
+export const CANVAS_FORMATS: CanvasFormat[] = [
+  {
+    name: "Slide 16:9",
+    w: 1920,
+    h: 1080,
+    category: "slides",
+    subtitle: "Widescreen presentation",
+    ratio: "16:9",
+  },
+  {
+    name: "Slide 16:10",
+    w: 1920,
+    h: 1200,
+    category: "slides",
+    subtitle: "Editorial deck",
+    ratio: "16:10",
+  },
+  {
+    name: "Slide 4:3",
+    w: 1440,
+    h: 1080,
+    category: "slides",
+    subtitle: "Classic presentation",
+    ratio: "4:3",
+  },
+  {
+    name: "Ultrawide 21:9",
+    w: 2560,
+    h: 1080,
+    category: "slides",
+    subtitle: "Cinematic display",
+    ratio: "21:9",
+  },
+  {
+    name: "Square",
+    w: 1080,
+    h: 1080,
+    category: "social",
+    subtitle: "Square social post",
+    ratio: "1:1",
+  },
+  {
+    name: "Story",
+    w: 1080,
+    h: 1920,
+    category: "social",
+    subtitle: "Vertical 9:16",
+    ratio: "9:16",
+  },
+  {
+    name: "Post 4:5",
+    w: 1080,
+    h: 1350,
+    category: "social",
+    subtitle: "Portrait feed post",
+    ratio: "4:5",
+  },
+  {
+    name: "Social Banner",
+    w: 1600,
+    h: 900,
+    category: "social",
+    subtitle: "Cover & link preview",
+    ratio: "16:9",
+  },
+  {
+    name: "A4 Portrait",
+    w: 1240,
+    h: 1754,
+    category: "print",
+    subtitle: "Standard A4 sheet",
+    ratio: "A4",
+  },
+  {
+    name: "A4 Landscape",
+    w: 1754,
+    h: 1240,
+    category: "print",
+    subtitle: "Horizontal handout",
+    ratio: "A4",
+  },
+  {
+    name: "US Letter",
+    w: 1275,
+    h: 1650,
+    category: "print",
+    subtitle: "8.5 × 11 in",
+    ratio: "17:22",
+  },
+  {
+    name: "Poster 3:4",
+    w: 1200,
+    h: 1600,
+    category: "print",
+    subtitle: "Flyer or poster",
+    ratio: "3:4",
+  },
+];
+
+export function formatAspectRatio(w: number, h: number): string {
+  if (!w || !h) return "16:9";
+  const r = w / h;
+  if (Math.abs(r - 16 / 9) < 0.04) return "16:9";
+  if (Math.abs(r - 9 / 16) < 0.04) return "9:16";
+  if (Math.abs(r - 16 / 10) < 0.04) return "16:10";
+  if (Math.abs(r - 21 / 9) < 0.04) return "21:9";
+  if (Math.abs(r - 4 / 3) < 0.04) return "4:3";
+  if (Math.abs(r - 3 / 4) < 0.04) return "3:4";
+  if (Math.abs(r - 4 / 5) < 0.04) return "4:5";
+  if (Math.abs(r - 1) < 0.04) return "1:1";
+  if (Math.abs(r - 1240 / 1754) < 0.04 || Math.abs(r - 1754 / 1240) < 0.04) return "A4";
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const d = gcd(Math.round(w), Math.round(h));
+  return `${Math.round(w / d)}:${Math.round(h / d)}`;
+}
+
+export function getOrientationLabel(w: number, h: number): "Square" | "Landscape" | "Portrait" {
+  if (w === h) return "Square";
+  return w > h ? "Landscape" : "Portrait";
+}
+
+export type Tool =
   | "home"
+  | "agent"
   | "text"
   | "elements"
   | "design"
@@ -1057,6 +1195,7 @@ type State = {
   selectedId: string | null;
   selectedIds: string[];
   tool: Tool;
+  designSection: DesignSection;
   canvasW: number;
   canvasH: number;
   history: HistorySnap[];
@@ -1075,6 +1214,8 @@ type State = {
   // copy/paste clipboard (single element)
   clipboard: AnyElement | null;
   setTool: (t: Tool) => void;
+  setDesignSection: (s: DesignSection) => void;
+  openCanvasSize: () => void;
   select: (id: string | null) => void;
   selectAll: () => void;
   selectMany: (ids: string[]) => void;
@@ -1092,6 +1233,7 @@ type State = {
   /** strip the group link from the current selection */
   ungroupSelected: () => void;
   add: (el: AnyElement) => void;
+  insertAt: (el: AnyElement, index: number) => void;
   update: (id: string, patch: Partial<AnyElement>) => void;
   remove: (id: string) => void;
   duplicate: (id: string) => void;
@@ -1108,7 +1250,7 @@ type State = {
   setNotes: (notes: string) => void;
   /** set / clear the current slide's background music */
   setBgMusic: (music: { src: string; volume?: number; loop?: boolean } | undefined) => void;
-  setCanvasSize: (w: number, h: number) => void;
+  setCanvasSize: (w: number, h: number, recordHistory?: boolean) => void;
   magicResize: (w: number, h: number) => void;
   applyBrandKit: (
     kit: {
@@ -1149,6 +1291,10 @@ type State = {
   duplicatePage: (index: number) => void;
   /** insert a pre-built page right after the current one (slide blocks) */
   insertPageAfter: (page: Page) => void;
+  /** insert multiple pre-built pages right after the current one in one undo step */
+  insertPagesAfter: (pages: Page[]) => void;
+  /** replace a page (defaults to current) in one undo step */
+  replacePageAt: (index: number, page: Page) => void;
   /** restyle every text element carrying this role, across all pages */
   restyleTextRole: (
     role: "title" | "subtitle" | "body",
@@ -1901,6 +2047,7 @@ export const useEditor = create<State>((set, get) => {
     selectedId: null,
     selectedIds: [],
     tool: "home",
+    designSection: "canvas",
     canvasW: DEFAULT_W,
     canvasH: DEFAULT_H,
     history: [],
@@ -1915,7 +2062,17 @@ export const useEditor = create<State>((set, get) => {
     clipboard: null,
 
     setTool: (tool) => set({ tool }),
-    setCanvasSize: (canvasW, canvasH) => set({ canvasW, canvasH }),
+    setDesignSection: (designSection) => set({ designSection }),
+    openCanvasSize: () => {
+      set({ tool: "design", designSection: "canvas" });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("diapolab:open-sidebar"));
+      }
+    },
+    setCanvasSize: (canvasW, canvasH, recordHistory) => {
+      if (recordHistory) pushHistory();
+      set({ canvasW, canvasH });
+    },
 
     // Magic resize: reflow every slide into a new canvas ratio, keeping
     // relative composition (centres stay put, sizes/type scale uniformly).
@@ -2252,6 +2409,16 @@ export const useEditor = create<State>((set, get) => {
       updateCurrentPage((p) => ({ ...p, elements: [...p.elements, el] }));
       set({ selectedId: el.id, selectedIds: [el.id] });
     },
+    insertAt: (el, index) => {
+      pushHistory();
+      updateCurrentPage((p) => {
+        const next = [...p.elements];
+        const clamped = Math.max(0, Math.min(index, next.length));
+        next.splice(clamped, 0, el);
+        return { ...p, elements: next };
+      });
+      set({ selectedId: el.id, selectedIds: [el.id] });
+    },
     update: (id, patch) =>
       updateCurrentPage((p) => ({
         ...p,
@@ -2481,6 +2648,24 @@ export const useEditor = create<State>((set, get) => {
       const { pages, currentIndex } = get();
       const next = [...pages.slice(0, currentIndex + 1), page, ...pages.slice(currentIndex + 1)];
       set({ ...syncCurrent(next, currentIndex + 1), selectedId: null, selectedIds: [] });
+    },
+    insertPagesAfter: (incoming) => {
+      if (!incoming || incoming.length === 0) return;
+      pushHistory();
+      const { pages, currentIndex } = get();
+      const next = [
+        ...pages.slice(0, currentIndex + 1),
+        ...incoming,
+        ...pages.slice(currentIndex + 1),
+      ];
+      set({ ...syncCurrent(next, currentIndex + 1), selectedId: null, selectedIds: [] });
+    },
+    replacePageAt: (index, page) => {
+      const { pages, currentIndex } = get();
+      const targetIndex = Math.max(0, Math.min(pages.length - 1, index));
+      pushHistory();
+      const next = pages.map((p, i) => (i === targetIndex ? page : p));
+      set({ ...syncCurrent(next, targetIndex ?? currentIndex), selectedId: null, selectedIds: [] });
     },
     restyleTextRole: (role, patch) => {
       pushHistory();

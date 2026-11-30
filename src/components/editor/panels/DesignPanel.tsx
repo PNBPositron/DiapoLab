@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Clapperboard,
   Layers,
@@ -7,14 +6,19 @@ import {
   Palette,
   type LucideIcon,
 } from "lucide-react";
+import {
+  CANVAS_FORMATS,
+  formatAspectRatio,
+  getOrientationLabel,
+  useEditor,
+  type DesignSection,
+} from "@/store/editor";
 import { ColorPanel } from "./ColorPanel";
 import { SizePanel } from "./SizePanel";
 import { BrandKitPanel } from "./BrandKitPanel";
 import { MasterStylePanel } from "./MasterStylePanel";
 import { AutoArrangePanel } from "./AutoArrangePanel";
 import { PanelHeader, SegmentedControl } from "../ui/selectors";
-
-type SectionId = "canvas" | "brand" | "background" | "arrange";
 
 function BrandAndMasterSection() {
   return (
@@ -33,7 +37,7 @@ function BrandAndMasterSection() {
 }
 
 const SECTIONS: {
-  id: SectionId;
+  id: DesignSection;
   short: string;
   title: string;
   subtitle: string;
@@ -44,7 +48,7 @@ const SECTIONS: {
     id: "canvas",
     short: "Format",
     title: "Canvas format",
-    subtitle: "16:9 Presentation (1920 × 1080)",
+    subtitle: "Resize & preset proportions",
     Icon: Maximize2,
     children: <SizePanel />,
   },
@@ -80,9 +84,18 @@ const SECTIONS: {
  * a micro-caption section label, then the tool's content below.
  */
 export function DesignPanel() {
-  const [section, setSection] = useState<SectionId>("canvas");
+  const section = useEditor((s) => s.designSection);
+  const setSection = useEditor((s) => s.setDesignSection);
+  const canvasW = useEditor((s) => s.canvasW);
+  const canvasH = useEditor((s) => s.canvasH);
   const active = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0];
   const ActiveIcon = active.Icon;
+  const matchedPreset = CANVAS_FORMATS.find((p) => p.w === canvasW && p.h === canvasH);
+  const ratioLabel = matchedPreset?.ratio ?? formatAspectRatio(canvasW, canvasH);
+  const activeSubtitle =
+    active.id === "canvas"
+      ? `${ratioLabel} · ${getOrientationLabel(canvasW, canvasH)}`
+      : active.subtitle;
 
   return (
     <div className="space-y-4">
@@ -103,7 +116,7 @@ export function DesignPanel() {
             value: id,
             label: short,
             icon: Icon,
-            title: title + " — " + subtitle,
+            title: title + " — " + (id === "canvas" ? activeSubtitle : subtitle),
           }))}
         />
       </div>
@@ -113,7 +126,7 @@ export function DesignPanel() {
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
           <ActiveIcon className="size-3.5 text-blue-600" />
           <span>{active.title}</span>
-          <span className="font-normal text-slate-400">· {active.subtitle}</span>
+          <span className="truncate font-normal text-slate-400">· {activeSubtitle}</span>
         </div>
         <div className="animate-in fade-in-50 duration-150">{active.children}</div>
       </div>

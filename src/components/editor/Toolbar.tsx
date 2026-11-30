@@ -29,6 +29,7 @@ import {
   ShieldCheck,
   Search,
   Wallpaper,
+  Sparkles,
 } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { saveDesign, publishAsTemplate, createPrivateShare } from "@/lib/designs";
@@ -449,6 +450,18 @@ export function Toolbar() {
 
         {/* File & primary actions */}
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setTool("agent");
+              window.dispatchEvent(new CustomEvent("diapolab:open-sidebar"));
+            }}
+            title="Open AI Slide Agent"
+            className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md border border-blue-200 bg-blue-50/75 px-3 text-xs font-semibold text-blue-700 transition-colors hover:border-blue-300 hover:bg-blue-100/80"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-blue-600" strokeWidth={2} />
+            <span className="hidden sm:inline">AI Agent</span>
+          </button>
           {user ? (
             <button
               onClick={handleSave}

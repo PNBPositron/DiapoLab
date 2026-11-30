@@ -1326,6 +1326,20 @@
   width: 12px;
   height: 12px;
 }
+.selector-grid.format-preset-grid .selector-option {
+  min-height: 102px;
+  padding: 10px 8px 8px;
+  gap: 8px;
+}
+.selector-grid.format-preset-grid .selector-option-art {
+  height: 54px;
+}
+.selector-grid.format-preset-grid .selector-option-art > svg {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 54px;
+}
 .selector-empty {
   padding: 16px 0;
   text-align: center;

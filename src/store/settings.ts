@@ -4,6 +4,7 @@ import type { ThemeTokens } from "@/lib/themes";
 
 export type PanelId =
   | "home"
+  | "agent"
   | "text"
   | "components"
   | "elements"
@@ -15,6 +16,7 @@ export type PanelId =
 
 export const PANEL_LABELS: Record<PanelId, string> = {
   home: "Home",
+  agent: "AI Agent",
   text: "Text",
   components: "Components",
   elements: "Shapes",
@@ -148,6 +150,7 @@ export const DEFAULT_EDITOR_THEME = "everest";
 
 const ALL_ON: Record<PanelId, boolean> = {
   home: true,
+  agent: true,
   text: true,
   components: true,
   elements: true,
@@ -269,6 +272,7 @@ export const useSettings = create<SettingsState>()(
         delete (panels as Record<string, boolean | undefined>).plugins;
         if (panels.library === undefined)
           panels.library = prevPanels.unsplash ?? prevPanels.illustrations ?? true;
+        if (panels.agent === undefined) panels.agent = true;
         if (panels.media === undefined) panels.media = true;
         if (panels.layers === undefined) panels.layers = true;
         const prevBg = previous?.workspaceBg as string | undefined;

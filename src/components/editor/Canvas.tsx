@@ -91,6 +91,7 @@ export function Canvas() {
     ungroupSelected,
     alignSelected,
     toggleHideInPresent,
+    openCanvasSize,
   } = useEditor();
   const page = pages[currentIndex];
   const currentTransition: SlideTransition = page.transition ?? "none";
@@ -409,9 +410,15 @@ export function Canvas() {
         >
           <Plus className="size-3.5" />
         </Button>
-        <span className="hidden whitespace-nowrap px-2.5 font-mono text-[11px] tabular-nums opacity-70 sm:inline">
+        <button
+          type="button"
+          onClick={openCanvasSize}
+          title={`Change canvas size (${canvasW} × ${canvasH} px)`}
+          aria-label={`Change canvas size, currently ${canvasW} by ${canvasH} pixels`}
+          className="hidden whitespace-nowrap rounded-md px-2 py-1 font-mono text-[11px] tabular-nums opacity-75 transition hover:opacity-100 sm:inline"
+        >
           {canvasW}×{canvasH}
-        </span>
+        </button>
         <span className="whitespace-nowrap px-2.5 font-mono text-[11px] font-medium tabular-nums">
           {currentIndex + 1} / {pages.length}
         </span>

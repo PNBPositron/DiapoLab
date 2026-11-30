@@ -39,9 +39,22 @@ export default defineConfig(({ mode }) => {
         port: 3000,
         allowedHosts: true,
       },
+      resolve: {
+        dedupe: [
+          "react",
+          "react-dom",
+          "react/jsx-runtime",
+          "react/jsx-dev-runtime",
+          "@tanstack/react-query",
+          "@tanstack/react-router",
+        ],
+      },
       build: {
         rollupOptions: {
-          onwarn(warning, warn) {
+          onwarn(
+            warning: { code?: string; message: string },
+            warn: (warning: { code?: string; message: string }) => void,
+          ) {
             if (warning.code === "MODULE_LEVEL_DIRECTIVE" && /use client/i.test(warning.message)) {
               return;
             }
@@ -49,10 +62,25 @@ export default defineConfig(({ mode }) => {
           },
         },
       },
-      // Keep TanStack Router in the dependency bundle so HMR never requests
-      // stale deep-import URLs from an older router build.
+      // Pre-bundle core React/TanStack/UI dependencies upfront so Vite never triggers
+      // mid-session re-optimization with mismatched React chunk hashes.
       optimizeDeps: {
-        include: ["@tanstack/react-router", "@tanstack/react-start"],
+        include: [
+          "react",
+          "react-dom",
+          "react-dom/client",
+          "react/jsx-runtime",
+          "react/jsx-dev-runtime",
+          "@tanstack/react-router",
+          "@tanstack/react-start",
+          "@tanstack/react-query",
+          "@astryxdesign/core/theme",
+          "@astryxdesign/theme-neutral/built",
+          "zustand",
+          "zustand/middleware",
+          "lucide-react",
+          "motion/react",
+        ],
       },
       // Emits the MCP server routes (POST /mcp + /.well-known/oauth-protected-resource)
       // from src/lib/mcp/index.ts at build time.
