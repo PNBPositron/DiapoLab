@@ -191,6 +191,10 @@ const ELEMENTS: Array<[string, string]> = [
     "Right-or-wrong quizzes (re-skinned by the UI style pack), and live polls synced via Supabase Realtime, with a QR code so the audience votes from their phone.",
   ],
   [
+    "Interactive widgets",
+    "Live clocks, timers, stopwatches, counters, ratings, tabs and toggles that keep running during the presentation.",
+  ],
+  [
     "QR codes",
     "A standalone QR element with editable colors and styling, ready to place on any slide.",
   ],
@@ -731,7 +735,7 @@ function Wiki() {
             </p>
             <p className="mt-2">
               <strong>Export & import</strong> — the Export menu saves the current slide as PNG or
-              JPG, the whole deck as PDF, PPTX or Markdown, an animated GIF, or the editable JSON
+              JPG, the whole deck as PDF, PPTX, HTML, Markdown or MP4, an animated GIF, or the editable JSON
               source file. The import button brings .pptx decks and .json designs back into the
               editor.
             </p>
