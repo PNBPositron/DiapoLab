@@ -36,7 +36,7 @@ export const Route = createFileRoute("/wiki")({
     buildPageHead({
       title: "DiapoLab Wiki – Documentation, Shortcuts & Guides",
       description:
-        "Learn DiapoLab features including canvas formats, interactive widgets, 3D scene transitions, PowerPoint import, keyboard shortcuts, and sharing.",
+        "Learn DiapoLab features including the AI Slide Agent, canvas formats, interactive widgets, 3D scene transitions, PowerPoint import, keyboard shortcuts, and sharing.",
       path: "/wiki",
       ogType: "article",
       jsonLd: [
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/wiki")({
           "@type": "TechArticle",
           headline: "DiapoLab Documentation, Shortcuts & Guides",
           description:
-            "Learn DiapoLab features including canvas formats, interactive widgets, 3D scene transitions, PowerPoint import, keyboard shortcuts, and sharing.",
+            "Learn DiapoLab features including the AI Slide Agent, canvas formats, interactive widgets, 3D scene transitions, PowerPoint import, keyboard shortcuts, and sharing.",
           url: absoluteUrl("/wiki"),
           author: { "@type": "Organization", name: SITE_NAME },
           publisher: { "@type": "Organization", name: SITE_NAME },
@@ -103,6 +103,7 @@ const SECTIONS = [
   { id: "rotoscope", label: "Rotoscope", icon: <Scissors className="size-3.5" /> },
   { id: "palette", label: "Command palette", icon: <Command className="size-3.5" /> },
   { id: "ai", label: "AI slideshow JSON", icon: <Braces className="size-3.5" /> },
+  { id: "agent", label: "AI Slide Agent", icon: <Sparkles className="size-3.5" /> },
   { id: "shortcuts", label: "Shortcuts", icon: <Keyboard className="size-3.5" /> },
   { id: "effects", label: "Effects & motion", icon: <WandSparkles className="size-3.5" /> },
   { id: "accessibility", label: "Dark mode & a11y", icon: <Moon className="size-3.5" /> },
@@ -155,6 +156,11 @@ const PANELS = [
     icon: <Folder className="size-4" />,
     name: "Projects",
     desc: "Open and manage your saved designs.",
+  },
+  {
+    icon: <Sparkles className="size-4" />,
+    name: "AI Agent",
+    desc: "Chat with the AI Slide Agent to generate or redesign slides on your canvas.",
   },
 ];
 
@@ -281,9 +287,9 @@ function Wiki() {
             </div>
           </div>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Everything you need to build decks fast: formats, panels, elements, motion, audio,
-            rotoscope cutouts, shortcuts, effects, dark mode, and how to share your work with the
-            community.
+            Everything you need to build decks fast: the AI Slide Agent, formats, panels, elements,
+            motion, audio, rotoscope cutouts, shortcuts, effects, dark mode, and how to share your
+            work with the community.
           </p>
         </div>
       </header>
@@ -563,6 +569,41 @@ function Wiki() {
           </Section>
 
           <Section
+            id="agent"
+            icon={<Sparkles className="size-4" />}
+            kicker="AI"
+            title="AI Slide Agent"
+          >
+            <p>
+              The <strong>AI Slide Agent</strong> panel (in the sidebar, powered by Gemini) turns
+              plain-language requests into finished slides: describe a deck, a single slide, charts,
+              tables or edits, and it plans the layout and builds native, fully editable elements
+              directly on your canvas — text, shapes, icons, charts, tables, UI components and
+              buttons. It can see your current deck structure and brand kit, so new slides stay
+              consistent with the rest of the presentation.
+            </p>
+            <p>
+              Choose how the agent applies its work with the action mode: <strong>Auto</strong>{" "}
+              decides the best operation, <strong>Add</strong> inserts slides after the current one,{" "}
+              <strong>Slide</strong> rebuilds the current slide, and <strong>Deck</strong> creates a
+              whole new deck. Pick a slide count (Auto, 1, 3, 5 or 7) and a visual style — Minimal,
+              Editorial, Midnight, Aurora, Cyber, Glass, Nordic or Sunset — or leave both on Auto to
+              match the topic and brand kit.
+            </p>
+            <p>
+              Each reply shows a summary, the plan steps it executed, and every slide it touched as
+              a button that jumps straight to it. Follow-up suggestion chips continue the
+              conversation (“add speaker notes”, “make the headline bolder”), the conversation
+              remembers previous turns, and <strong>Undo last</strong> reverts the agent's most
+              recent change with one click.
+            </p>
+            <Callout icon={<Zap className="size-3.5" />}>
+              Not sure where to start? The panel's quick starts build a startup pitch deck, a KPI
+              chart slide, a pricing comparison table or redesign the current slide in one click.
+            </Callout>
+          </Section>
+
+          <Section
             id="shortcuts"
             icon={<Keyboard className="size-4" />}
             kicker="Speed"
@@ -592,7 +633,7 @@ function Wiki() {
               <strong>slide overview grid</strong>, just like in the editor.
             </p>
             <p className="mt-3">
-              The same HUD can <strong>auto-play</strong> the deck: set the interval in seconds,
+              The same HUC can <strong>auto-play</strong> the deck: set the interval in seconds,
               toggle looping, and the presentation advances on its own while respecting hidden
               slides. Settings gathers the matching display options: auto-hide the controls and
               cursor after inactivity, hide the ink annotations, the 3D stage button or the slide
