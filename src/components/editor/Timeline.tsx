@@ -81,8 +81,8 @@ export function Timeline() {
       .padStart(2, "0")}`;
 
   return (
-    <div className="timeline-bar flex items-center gap-3 border-t border-teal/30 bg-transparent px-3 py-2">
-      <span className="font-display text-[10px] tracking-[0.2em] text-teal/70">Video</span>
+    <div className="timeline-bar flex items-center gap-3 border-t border-slate-200 bg-white px-3 py-2 text-slate-700">
+      <span className="text-[11px] font-semibold text-slate-500">Timeline</span>
       <div className="flex items-center gap-1">
         <IconBtn
           onClick={() => {
@@ -91,17 +91,17 @@ export function Timeline() {
           }}
           title="Restart"
         >
-          <SkipBack className="h-3.5 w-3.5" strokeWidth={3} />
+          <SkipBack className="h-3.5 w-3.5" strokeWidth={2.2} />
         </IconBtn>
         <button
           onClick={togglePlay}
           title={playing ? "Pause" : "Play"}
-          className="brutal-border-2 brutal-press grid h-8 w-8 place-items-center bg-teal text-ink hover:bg-teal/90"
+          className="grid h-8 w-8 place-items-center rounded-md bg-blue-600 text-white transition-colors hover:bg-blue-700"
         >
           {playing ? (
-            <Pause className="h-4 w-4 fill-ink" strokeWidth={3} />
+            <Pause className="h-4 w-4 fill-current" strokeWidth={2.2} />
           ) : (
-            <Play className="h-4 w-4 fill-ink" strokeWidth={3} />
+            <Play className="h-4 w-4 fill-current" strokeWidth={2.2} />
           )}
         </button>
         <IconBtn
@@ -112,26 +112,26 @@ export function Timeline() {
           }}
           title="Stop"
         >
-          <RotateCcw className="h-3.5 w-3.5" strokeWidth={3} />
+          <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.2} />
         </IconBtn>
       </div>
 
-      <span className="font-mono text-[10px] text-teal/70 tabular-nums w-14 text-right">
+      <span className="w-14 text-right font-mono text-[11px] tabular-nums text-slate-500">
         {fmt(t)}
       </span>
 
       {/* scrubber w/ segments */}
       <div className="relative flex-1 cursor-pointer select-none" onMouseDown={onScrub}>
-        <div className="brutal-border-2 relative flex h-7 w-full overflow-hidden bg-surface">
+        <div className="relative flex h-7 w-full overflow-hidden rounded-md border border-slate-200 bg-slate-50">
           {pages.map((p, i) => (
             <div
               key={p.id}
-              className={`relative flex h-full items-center justify-center border-r border-teal/30 last:border-r-0 ${
-                i === currentIndex ? "bg-blue-deep" : "bg-surface"
+              className={`relative flex h-full items-center justify-center border-r border-slate-200 last:border-r-0 ${
+                i === currentIndex ? "bg-blue-50 text-blue-700" : "bg-white text-slate-600"
               }`}
               style={{ width: `${(p.duration / total) * 100}%` }}
             >
-              <span className="font-mono text-[9px] text-teal/80">
+              <span className="font-mono text-[10px] font-medium tabular-nums">
                 {String(i + 1).padStart(2, "0")} · {p.duration.toFixed(1)}s
               </span>
             </div>
@@ -139,16 +139,16 @@ export function Timeline() {
         </div>
         {/* playhead */}
         <div
-          className="pointer-events-none absolute top-0 h-7 w-[2px] bg-[#ff0080] shadow-[0_0_8px_#ff0080]"
+          className="pointer-events-none absolute top-0 h-7 w-[2px] bg-blue-600"
           style={{ left: `${(t / total) * 100}%` }}
         />
       </div>
 
-      <span className="font-mono text-[10px] text-teal/70 tabular-nums w-14">{fmt(total)}</span>
+      <span className="w-14 font-mono text-[11px] tabular-nums text-slate-500">{fmt(total)}</span>
 
       {/* per-page duration */}
       <div className="flex items-center gap-1">
-        <span className="font-mono text-[9px] text-teal/60">P{currentIndex + 1}</span>
+        <span className="font-mono text-[10px] text-slate-400">P{currentIndex + 1}</span>
         <input
           type="number"
           min={0.2}
@@ -156,25 +156,25 @@ export function Timeline() {
           step={0.1}
           value={pages[currentIndex]?.duration ?? 3}
           onChange={(e) => setPageDuration(currentIndex, parseFloat(e.target.value) || 3)}
-          className="brutal-border w-14 bg-surface px-2 py-0.5 font-mono text-[10px] text-teal focus:outline-none focus:border-teal"
+          className="h-7 w-14 rounded-md border border-slate-200 bg-slate-50 px-2 font-mono text-[11px] text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15"
         />
-        <span className="font-mono text-[9px] text-teal/60">s</span>
+        <span className="font-mono text-[10px] text-slate-400">s</span>
       </div>
 
       {/* per-object entrance animations (played in present mode) */}
       <div className="relative">
         <IconBtn onClick={() => setAnimOpen((o) => !o)} title="Object animations">
-          <Sparkles className="h-3.5 w-3.5" strokeWidth={3} />
+          <Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} />
         </IconBtn>
         {animOpen && (
-          <div className="absolute bottom-full right-0 z-50 mb-2 w-80 rounded-xl border border-teal/40 bg-ink/95 p-2 shadow-2xl backdrop-blur">
-            <p className="mb-1 px-1 font-mono text-[9px] tracking-[0.14em] text-teal/70">
+          <div className="toolbar-flyout absolute bottom-full right-0 z-50 mb-2 w-80 rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl">
+            <p className="mb-1.5 px-1 text-[11px] font-semibold text-slate-500">
               Slide {currentIndex + 1} · object animations
             </p>
             <div className="max-h-56 overflow-y-auto">
               {(pages[currentIndex]?.elements ?? []).map((el) => (
                 <div key={el.id} className="flex items-center gap-1.5 px-1 py-1">
-                  <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-teal/80">
+                  <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-slate-700">
                     {el.type === "text" && "text" in el && typeof el.text === "string"
                       ? el.text.slice(0, 16) || "text"
                       : el.type}
@@ -183,7 +183,7 @@ export function Timeline() {
                     value={el.animation ?? "none"}
                     onChange={(e) => update(el.id, { animation: e.target.value } as never)}
                     title="Entrance animation"
-                    className="brutal-border max-w-[96px] bg-surface px-1 py-0.5 font-mono text-[9px] text-teal focus:outline-none"
+                    className="h-7 max-w-[96px] rounded-md border border-slate-200 bg-slate-50 px-1.5 font-mono text-[10px] text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none"
                   >
                     {ELEMENT_ANIMATION_LABELS.map((o) => (
                       <option key={o.value} value={o.value}>
@@ -206,15 +206,13 @@ export function Timeline() {
                       } as never)
                     }
                     title="Delay before the entrance animation (ms)"
-                    className="brutal-border w-14 bg-surface px-1 py-0.5 font-mono text-[9px] text-teal focus:outline-none"
+                    className="h-7 w-14 rounded-md border border-slate-200 bg-slate-50 px-1.5 font-mono text-[10px] text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none"
                   />
-                  <span className="font-mono text-[8px] text-teal/50">ms</span>
+                  <span className="font-mono text-[10px] text-slate-400">ms</span>
                 </div>
               ))}
               {(pages[currentIndex]?.elements ?? []).length === 0 && (
-                <p className="px-1 py-2 font-mono text-[9px] text-teal/50">
-                  No objects on this slide.
-                </p>
+                <p className="px-1 py-2 text-xs text-slate-400">No objects on this slide.</p>
               )}
             </div>
           </div>
@@ -237,7 +235,7 @@ function IconBtn({
     <button
       onClick={onClick}
       title={title}
-      className="brutal-border-2 brutal-press grid h-8 w-8 place-items-center bg-surface text-teal hover:bg-surface-2"
+      className="grid h-8 w-8 place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
     >
       {children}
     </button>

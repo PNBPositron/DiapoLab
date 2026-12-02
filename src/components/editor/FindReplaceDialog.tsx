@@ -113,7 +113,12 @@ export function FindReplaceDialog() {
         if (e.target === e.currentTarget) setOpen(false);
       }}
     >
-      <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-5 shadow-xl animate-in fade-in zoom-in-95">
+      <div
+        data-editor-modal=""
+        role="dialog"
+        aria-modal="true"
+        className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-5 shadow-xl animate-in fade-in zoom-in-95"
+      >
         <div className="flex items-center gap-3">
           <span className="grid size-9 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
             <Search className="size-4" />

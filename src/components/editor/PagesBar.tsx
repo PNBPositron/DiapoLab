@@ -10,6 +10,7 @@ import {
   FileText,
   Eye,
   EyeOff,
+  Languages,
 } from "lucide-react";
 import { SlideThumbnail } from "./SlideThumbnail";
 import { SlideGridDialog } from "./SlideGridDialog";
@@ -160,6 +161,19 @@ export function PagesBar() {
                   }`}
                 >
                   {p.hiddenInPresent ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                </button>
+                <button
+                  onClick={() => {
+                    setCurrentPage(i);
+                    window.dispatchEvent(
+                      new CustomEvent("diapolab:open-translate", { detail: { scope: "slide" } }),
+                    );
+                  }}
+                  title="Translate slide"
+                  aria-label={`Translate page ${i + 1}`}
+                  className="grid h-5 w-5 place-items-center rounded text-slate-700"
+                >
+                  <Languages className="h-3 w-3" />
                 </button>
                 <button
                   onClick={() => duplicatePage(i)}

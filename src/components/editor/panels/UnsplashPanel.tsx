@@ -62,7 +62,7 @@ export function UnsplashPanel({ embedded = false }: { embedded?: boolean } = {})
   }, []);
 
   return (
-    <div className="panel-content">
+    <div className={embedded ? "space-y-3" : "panel-content"}>
       {!embedded && (
         <PanelHeader
           kicker="Unsplash"
@@ -72,7 +72,7 @@ export function UnsplashPanel({ embedded = false }: { embedded?: boolean } = {})
         />
       )}
 
-      <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-slate-400 transition-all duration-200 focus-within:border-blue-400 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(59,130,246,0.14)]">
+      <label className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-slate-400 transition-colors focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/15">
         <Search className="size-4" />
         <input
           value={query}
@@ -89,7 +89,7 @@ export function UnsplashPanel({ embedded = false }: { embedded?: boolean } = {})
           type="button"
           onClick={() => void search()}
           disabled={loading}
-          className="grid size-7 shrink-0 place-items-center rounded-lg bg-slate-900 text-white transition hover:bg-slate-700 disabled:opacity-60"
+          className="grid size-7 shrink-0 place-items-center rounded-md bg-blue-600 text-white transition hover:bg-blue-700 disabled:opacity-60"
           aria-label="Search Unsplash"
         >
           {loading ? (
@@ -105,7 +105,7 @@ export function UnsplashPanel({ embedded = false }: { embedded?: boolean } = {})
         {photos.map((photo) => (
           <div
             key={photo.id}
-            className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100"
+            className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-slate-200/80 bg-slate-100"
           >
             <button
               type="button"
@@ -122,7 +122,7 @@ export function UnsplashPanel({ embedded = false }: { embedded?: boolean } = {})
             <button
               type="button"
               onClick={() => setBgImage(photo.urls.regular, "cover")}
-              className="absolute inset-x-1 bottom-1 rounded-md bg-slate-950/75 px-1.5 py-1 text-[8px] font-semibold text-white opacity-0 transition group-hover:opacity-100 hover:bg-slate-900 focus-visible:opacity-100"
+              className="absolute inset-x-1 bottom-1 rounded-md bg-slate-950/75 px-1.5 py-1 text-[8px] font-semibold text-white opacity-0 transition group-hover:opacity-100 hover:bg-blue-600 focus-visible:opacity-100"
               title="Use as slide background"
             >
               Use as background

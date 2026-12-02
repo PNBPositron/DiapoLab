@@ -132,7 +132,7 @@ type ElementDraft = {
   rows?: string[][];
 };
 const DRAFT_FIELD =
-  "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition focus:border-blue-400";
+  "rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition focus:border-blue-500";
 
 /** Extra editable text slots per UI kind (file names, setting rows, chrome captions). */
 const EXTRA_LABELS: Partial<Record<UiKind, { label: string; list: boolean; defaults: string[] }>> =
@@ -1523,7 +1523,7 @@ export function ComponentsPanel() {
     : ELEMENT_PRESETS;
 
   return (
-    <div className="flex h-full w-full flex-col gap-4 p-4 text-slate-800">
+    <div className="panel-content">
       <PanelHeader
         kicker="Components"
         title="Presets & widgets"
@@ -1762,7 +1762,7 @@ export function ComponentsPanel() {
               <button
                 type="button"
                 onClick={handleSaveSlide}
-                className="flex shrink-0 items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+                className="flex shrink-0 items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
               >
                 {slideSaved ? <Check className="size-3.5" /> : <Save className="size-3.5" />}
                 {slideSaved ? "Saved" : "Save slide"}
@@ -1784,7 +1784,7 @@ export function ComponentsPanel() {
                   key={b.id}
                   className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 transition-colors hover:border-blue-300"
                 >
-                  <div className="grid size-8 shrink-0 place-items-center rounded-md bg-slate-900 text-white">
+                  <div className="grid size-8 shrink-0 place-items-center rounded-md bg-blue-600 text-white">
                     <Bookmark className="size-3.5" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -1796,7 +1796,7 @@ export function ComponentsPanel() {
                   <button
                     type="button"
                     onClick={() => insertSlideBlock(b)}
-                    className="flex shrink-0 items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-slate-800"
+                    className="flex shrink-0 items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-blue-700"
                   >
                     <Plus className="size-3" /> Insert
                   </button>
@@ -1819,7 +1819,7 @@ export function ComponentsPanel() {
           {/* Widget packs — imported via Add-ons, inserted from My blocks */}
           {pluginWidgets.length > 0 && (
             <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-blue-600">
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600">
                 <Puzzle className="size-3" /> Widget packs ({pluginWidgets.length})
               </span>
               <OptionGrid
@@ -1847,7 +1847,7 @@ export function ComponentsPanel() {
       {section === "layouts" && (
         <div className="flex flex-col gap-2.5 pb-6">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-blue-600">
+            <span className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600">
               <LayoutTemplate className="size-3" /> Slide layouts ({filteredLayouts.length})
             </span>
             <span className="text-[10px] text-slate-400">Uses {UI_STYLE_THEMES[style].label}</span>
@@ -1902,7 +1902,7 @@ export function ComponentsPanel() {
       {/* Charts & quiz — dedicated Charts tab */}
       {section === "charts" && (
         <div className="flex flex-col gap-2 pb-6">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-blue-600">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600">
             <ChartColumn className="size-3" /> Charts &amp; quiz ({filteredElements.length})
           </span>
           <div className="grid grid-cols-2 gap-2">
@@ -1951,7 +1951,7 @@ export function ComponentsPanel() {
           </div>
 
           {elDraft && (
-            <div className="mt-2 flex flex-col gap-2 rounded-xl border border-blue-200 bg-white p-3 shadow-2xs">
+            <div className="mt-2 flex flex-col gap-2 rounded-lg border border-blue-200 bg-white p-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-700">
                   {elDraft.label} — texts
@@ -2193,7 +2193,7 @@ export function ComponentsPanel() {
             ]}
           />
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold tracking-wider text-slate-400">
+            <span className="text-[11px] font-semibold text-slate-500">
               Components ({filteredPresets.length})
             </span>
           </div>
@@ -2261,7 +2261,7 @@ export function ComponentsPanel() {
           </div>
 
           {uiDraft && (
-            <div className="mt-2 flex flex-col gap-2 rounded-xl border border-blue-200 bg-white p-3 shadow-2xs">
+            <div className="mt-2 flex flex-col gap-2 rounded-lg border border-blue-200 bg-white p-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-700">
                   {uiDraft.label} — texts

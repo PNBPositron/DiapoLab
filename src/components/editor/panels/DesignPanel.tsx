@@ -24,7 +24,7 @@ function BrandAndMasterSection() {
   return (
     <div className="space-y-5">
       <BrandKitPanel />
-      <div className="border-t border-slate-100 px-4 pt-4">
+      <div className="border-t border-slate-100 pt-4">
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
           <Clapperboard className="size-3.5 text-blue-600" />
           <span>Master style</span>
@@ -98,7 +98,7 @@ export function DesignPanel() {
       : active.subtitle;
 
   return (
-    <div className="space-y-4">
+    <div className="panel-content space-y-4">
       <PanelHeader
         kicker="Design"
         title="Shape your slide"

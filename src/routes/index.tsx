@@ -10,6 +10,7 @@ import { PresentationMode } from "@/components/editor/PresentationMode";
 import { PagesBar } from "@/components/editor/PagesBar";
 import { WelcomeDialog } from "@/components/editor/WelcomeDialog";
 import { FindReplaceDialog } from "@/components/editor/FindReplaceDialog";
+import { TranslateDialog } from "@/components/editor/TranslateDialog";
 import { A11yPanel } from "@/components/editor/A11yPanel";
 import { WorkspaceBackgroundLayer } from "@/components/editor/WorkspaceBackground";
 import { useSettings } from "@/store/settings";
@@ -67,6 +68,14 @@ function Editor() {
     for (const f of customFonts) void registerCustomFont(f.name, f.dataUrl);
   }, [customFonts]);
 
+  // Sync dark editor mode to body so Radix/createPortal dialogs render in dark mode.
+  useEffect(() => {
+    document.body.classList.toggle("editor-dark-modals", editorDark);
+    return () => {
+      document.body.classList.remove("editor-dark-modals");
+    };
+  }, [editorDark]);
+
   // ⌘K / Ctrl+K toggles the command palette from anywhere in the editor.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -105,6 +114,7 @@ function Editor() {
       <PresentationMode />
       <WelcomeDialog />
       <FindReplaceDialog />
+      <TranslateDialog />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   );

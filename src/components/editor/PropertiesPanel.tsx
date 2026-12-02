@@ -287,9 +287,7 @@ function RotoscopeEditor({
       onPointerDown={(e) => e.stopPropagation()}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-300">
-          Rotoscope mask
-        </span>
+        <span className="text-xs font-semibold text-slate-200">Rotoscope mask</span>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -357,9 +355,9 @@ function RotoscopeEditor({
                 type="button"
                 onClick={() => setMode("erase")}
                 className={
-                  "rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition " +
+                  "rounded-md border px-3 py-1.5 text-[11px] font-semibold transition " +
                   (mode === "erase"
-                    ? "border-sky-400 bg-sky-500/20 text-sky-300"
+                    ? "border-blue-500 bg-blue-500/20 text-blue-300"
                     : "border-slate-600 text-slate-300 hover:border-slate-400")
                 }
               >
@@ -369,7 +367,7 @@ function RotoscopeEditor({
                 type="button"
                 onClick={() => setMode("restore")}
                 className={
-                  "rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition " +
+                  "rounded-md border px-3 py-1.5 text-[11px] font-semibold transition " +
                   (mode === "restore"
                     ? "border-emerald-400 bg-emerald-500/20 text-emerald-300"
                     : "border-slate-600 text-slate-300 hover:border-slate-400")
@@ -385,7 +383,7 @@ function RotoscopeEditor({
                   max={200}
                   value={brush}
                   onChange={(e) => setBrush(Number(e.target.value))}
-                  className="w-32 accent-sky-500"
+                  className="w-32 accent-blue-500"
                 />
               </label>
             </>
@@ -393,14 +391,14 @@ function RotoscopeEditor({
           <button
             type="button"
             onClick={reset}
-            className="rounded-lg border border-slate-600 px-3 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:border-slate-400"
+            className="rounded-md border border-slate-600 px-3 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:border-slate-400"
           >
             Reset
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-slate-600 px-3 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:border-slate-400"
+            className="rounded-md border border-slate-600 px-3 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:border-slate-400"
           >
             Cancel
           </button>
@@ -410,7 +408,7 @@ function RotoscopeEditor({
               const mask = maskRef.current;
               if (mask) onApply(mask.toDataURL("image/png"));
             }}
-            className="rounded-lg bg-sky-600 px-4 py-1.5 text-[11px] font-bold text-white transition hover:bg-sky-500"
+            className="rounded-md bg-blue-600 px-4 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700"
           >
             Apply mask
           </button>
@@ -510,7 +508,7 @@ function MaskPicker({ value, onChange }: { value: string; onChange: (v: string) 
       {MASK_OPTIONS.map((opt) => {
         const active = value === opt.value;
         const d = opt.value ? pathFor(opt.value as never) : null;
-        const fill = active ? "#0284c7" : "#475569";
+        const fill = active ? "#2563eb" : "#475569";
         return (
           <button
             key={opt.label}
@@ -520,9 +518,9 @@ function MaskPicker({ value, onChange }: { value: string; onChange: (v: string) 
             aria-pressed={active}
             onClick={() => onChange(opt.value)}
             className={
-              "grid aspect-square place-items-center rounded-lg border transition " +
+              "grid aspect-square place-items-center rounded-md border transition " +
               (active
-                ? "border-sky-500 bg-sky-50/60 ring-2 ring-sky-500/20"
+                ? "border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/20"
                 : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50")
             }
           >
@@ -714,7 +712,7 @@ function Section({
         onClick={() => setOpen(!open)}
         className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition hover:bg-slate-50/80"
       >
-        <span className="flex items-center gap-2 text-[11px] font-semibold tracking-wider text-slate-700">
+        <span className="flex items-center gap-2 text-[11px] font-semibold text-slate-700">
           {title}
         </span>
         <div className="flex items-center gap-2">
@@ -790,7 +788,7 @@ function SliderWithInput({
           step={step}
           value={value}
           onChange={(e) => onChange(+e.target.value)}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-sky-600 transition hover:bg-slate-300"
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-blue-600 transition hover:bg-slate-300"
         />
       </div>
     </div>
@@ -819,8 +817,10 @@ function ModernColorPicker({
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className={`size-8 shrink-0 rounded-lg border shadow-2xs transition ${
-            open ? "border-sky-500 ring-2 ring-sky-500/20" : "border-slate-200 hover:border-sky-400"
+          className={`size-8 shrink-0 rounded-md border transition ${
+            open
+              ? "border-blue-500 ring-2 ring-blue-500/20"
+              : "border-slate-200 hover:border-blue-400"
           }`}
           style={{ backgroundColor: value || "#000000", opacity: opacity ?? 1 }}
           title="Open color picker"
@@ -830,7 +830,7 @@ function ModernColorPicker({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="#000000"
-          className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 shadow-2xs focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+          className="h-8 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
         />
         {hasOpacity && (
           <div className="flex items-center rounded-md border border-slate-200 bg-white px-1.5 py-1 font-mono text-[10px] text-slate-700 shadow-2xs">
@@ -892,7 +892,6 @@ export function PropertiesPanel() {
     alignSelected,
     distributeSelected,
   } = useEditor();
-  const [uploadingImage, setUploadingImage] = useState(false);
   const [imageUploadError, setImageUploadError] = useState<string | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [colorPaletteOpen, setColorPaletteOpen] = useState(false);
@@ -924,6 +923,7 @@ export function PropertiesPanel() {
     setAdvancedOpen(false);
     setColorPaletteOpen(false);
     setImageFilterOpen(false);
+    setImageUploadError(null);
     setJsonError(null);
     const current = useEditor.getState().elements.find((e) => e.id === selectedId);
     setJsonDraft(current ? JSON.stringify(current, null, 2) : "");
@@ -1269,7 +1269,7 @@ export function PropertiesPanel() {
           onClick={() => setAdvancedOpen(!advancedOpen)}
           className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
             advancedOpen
-              ? "bg-slate-900 text-white hover:bg-slate-800"
+              ? "border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
               : "bg-blue-600 text-white hover:bg-blue-700"
           }`}
         >
@@ -1285,7 +1285,7 @@ export function PropertiesPanel() {
       {floatingHUD}
 
       {advancedOpen && (
-        <aside className="editor-inspector fixed right-3 top-[4.75rem] bottom-3 z-40 flex w-[280px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_18px_40px_-14px_rgba(15,23,42,0.16)] transition-all duration-200">
+        <aside className="editor-inspector fixed right-3 top-[4.75rem] bottom-3 z-40 flex w-[280px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl transition-all duration-200">
           <div className="px-3 pt-3">
             <PanelHeader
               title={
@@ -1316,9 +1316,9 @@ export function PropertiesPanel() {
                 {(["x", "y"] as const).map((key) => (
                   <label
                     key={key}
-                    className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs"
+                    className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15"
                   >
-                    <span className="w-3 text-[10px] font-bold uppercase text-slate-400">
+                    <span className="w-3 text-[10px] font-semibold uppercase text-slate-400">
                       {key}
                     </span>
                     <input
@@ -1334,8 +1334,8 @@ export function PropertiesPanel() {
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs">
-                  <span className="w-3 text-[10px] font-bold uppercase text-slate-400">w</span>
+                <label className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
+                  <span className="w-3 text-[10px] font-semibold uppercase text-slate-400">w</span>
                   <input
                     type="number"
                     min={20}
@@ -1353,8 +1353,8 @@ export function PropertiesPanel() {
                     className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] text-slate-800 outline-none"
                   />
                 </label>
-                <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs">
-                  <span className="w-3 text-[10px] font-bold uppercase text-slate-400">h</span>
+                <label className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
+                  <span className="w-3 text-[10px] font-semibold uppercase text-slate-400">h</span>
                   <input
                     type="number"
                     min={20}
@@ -1387,7 +1387,7 @@ export function PropertiesPanel() {
                     type="checkbox"
                     checked={ratioLock}
                     onChange={(e) => setRatioLock(e.target.checked)}
-                    className="accent-sky-600"
+                    className="accent-blue-600"
                   />
                   Lock aspect ratio
                 </label>
@@ -1413,9 +1413,9 @@ export function PropertiesPanel() {
                         <button
                           key={s}
                           onClick={() => update(el.id, { uiStyle: s, accentColor: t.accent })}
-                          className={`rounded-lg border px-2 py-2 text-[10px] font-semibold transition ${
+                          className={`rounded-md border px-2 py-2 text-[10px] font-semibold transition ${
                             active
-                              ? "border-sky-500 bg-sky-50/50 text-sky-700 ring-2 ring-sky-500/20"
+                              ? "border-blue-500 bg-blue-50/60 text-blue-700 ring-2 ring-blue-500/20"
                               : "border-slate-200 hover:border-slate-300"
                           }`}
                         >
@@ -1430,7 +1430,7 @@ export function PropertiesPanel() {
                     type="text"
                     value={el.title}
                     onChange={(e) => update(el.id, { title: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                   />
                 </Field>
                 <Field label="Body Description">
@@ -1438,7 +1438,7 @@ export function PropertiesPanel() {
                     rows={2}
                     value={el.body}
                     onChange={(e) => update(el.id, { body: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                   />
                 </Field>
                 {(el.items.length > 0 || UI_ITEMS_KINDS.has(el.kind)) && (
@@ -1455,7 +1455,7 @@ export function PropertiesPanel() {
                                 items: el.items.map((x, j) => (j === index ? e.target.value : x)),
                               } as never)
                             }
-                            className="min-w-0 flex-1 rounded-lg border border-slate-200 px-2 py-1 text-xs focus:border-sky-500 focus:outline-none"
+                            className="min-w-0 flex-1 rounded-md border border-slate-200 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                           />
                           <button
                             type="button"
@@ -1478,7 +1478,7 @@ export function PropertiesPanel() {
                             items: [...el.items, `Item ${el.items.length + 1}`],
                           } as never)
                         }
-                        className="w-full rounded-lg border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                        className="w-full rounded-md border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                       >
                         + Add item
                       </button>
@@ -1499,7 +1499,7 @@ export function PropertiesPanel() {
                       type="text"
                       value={el.files?.[0] ?? UI_CAPTION_DEFAULTS[el.kind]}
                       onChange={(e) => update(el.id, { files: [e.target.value] } as never)}
-                      className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                      className="w-full rounded-md border border-slate-200 px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                     />
                   </Field>
                 )}
@@ -1519,7 +1519,7 @@ export function PropertiesPanel() {
                       type="number"
                       value={el.value}
                       onChange={(e) => update(el.id, { value: Number(e.target.value) || 0 })}
-                      className="w-full rounded-lg border border-slate-200 px-3 py-1.5 font-mono text-xs tabular-nums focus:border-sky-500 focus:outline-none"
+                      className="w-full rounded-md border border-slate-200 px-3 py-1.5 font-mono text-xs tabular-nums focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                     />
                   </Field>
                 )}
@@ -1539,9 +1539,9 @@ export function PropertiesPanel() {
                                 next[0] = mode;
                                 update(el.id, { files: next } as never);
                               }}
-                              className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold capitalize transition ${
+                              className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold capitalize transition ${
                                 active
-                                  ? "border-sky-500 bg-sky-50/50 text-sky-700"
+                                  ? "border-blue-500 bg-blue-50/60 text-blue-700"
                                   : "border-slate-200 text-slate-600 hover:border-slate-300"
                               }`}
                             >
@@ -1564,9 +1564,9 @@ export function PropertiesPanel() {
                                 next[1] = fmt;
                                 update(el.id, { files: next } as never);
                               }}
-                              className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
+                              className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold transition ${
                                 active
-                                  ? "border-sky-500 bg-sky-50/50 text-sky-700"
+                                  ? "border-blue-500 bg-blue-50/60 text-blue-700"
                                   : "border-slate-200 text-slate-600 hover:border-slate-300"
                               }`}
                             >
@@ -1581,9 +1581,9 @@ export function PropertiesPanel() {
                             next[2] = next[2] === "off" ? "on" : "off";
                             update(el.id, { files: next } as never);
                           }}
-                          className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
+                          className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold transition ${
                             el.files?.[2] !== "off"
-                              ? "border-sky-500 bg-sky-50/50 text-sky-700"
+                              ? "border-blue-500 bg-blue-50/60 text-blue-700"
                               : "border-slate-200 text-slate-600 hover:border-slate-300"
                           }`}
                         >
@@ -1599,7 +1599,7 @@ export function PropertiesPanel() {
                           next[3] = e.target.value;
                           update(el.id, { files: next } as never);
                         }}
-                        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                       >
                         <option value="Local">Local browser time</option>
                         <option value="UTC">UTC</option>
@@ -1625,7 +1625,7 @@ export function PropertiesPanel() {
                         onChange={(e) =>
                           update(el.id, { value: Math.max(10, Number(e.target.value) || 60) })
                         }
-                        className="w-full rounded-lg border border-slate-200 px-3 py-1.5 font-mono text-xs tabular-nums focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-md border border-slate-200 px-3 py-1.5 font-mono text-xs tabular-nums focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                       />
                       <div className="grid grid-cols-5 gap-1">
                         {[
@@ -1641,7 +1641,7 @@ export function PropertiesPanel() {
                             onClick={() => update(el.id, { value: preset.sec })}
                             className={`rounded-md border py-1 text-[10px] font-semibold transition ${
                               el.value === preset.sec
-                                ? "border-sky-500 bg-sky-50/50 text-sky-700"
+                                ? "border-blue-500 bg-blue-50/60 text-blue-700"
                                 : "border-slate-200 text-slate-600 hover:border-slate-300"
                             }`}
                           >
@@ -1659,7 +1659,7 @@ export function PropertiesPanel() {
                         type="number"
                         value={el.value}
                         onChange={(e) => update(el.id, { value: Number(e.target.value) || 0 })}
-                        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                       />
                     </Field>
                     <Field label="Step">
@@ -1672,7 +1672,7 @@ export function PropertiesPanel() {
                             files: [String(Math.max(1, Number(e.target.value) || 1))],
                           } as never)
                         }
-                        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 font-mono text-xs tabular-nums focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                       />
                     </Field>
                   </div>
@@ -1689,7 +1689,7 @@ export function PropertiesPanel() {
                 )}
                 <ModernColorPicker
                   label="Accent Color"
-                  value={el.accentColor ?? "#0ea5e9"}
+                  value={el.accentColor ?? "#2563eb"}
                   onChange={(c) => update(el.id, { accentColor: c })}
                 />
               </Section>
@@ -1703,7 +1703,7 @@ export function PropertiesPanel() {
                     value={el.value}
                     onChange={(e) => update(el.id, { value: e.target.value } as never)}
                     rows={2}
-                    className="w-full resize-none rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                    className="w-full resize-none rounded-md border border-slate-200 px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                   />
                 </Field>
                 <ModernColorPicker
@@ -1718,7 +1718,7 @@ export function PropertiesPanel() {
                 />
                 <Field label="Center logo">
                   <div className="flex items-center gap-2">
-                    <label className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-sky-400 hover:text-sky-700">
+                    <label className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-blue-400 hover:text-blue-700">
                       <Upload className="size-3.5" />
                       {el.centerImage ? "Replace logo" : "Upload logo"}
                       <input
@@ -1739,7 +1739,7 @@ export function PropertiesPanel() {
                       <button
                         type="button"
                         onClick={() => update(el.id, { centerImage: undefined } as never)}
-                        className="grid size-8 place-items-center rounded-lg border border-rose-200 text-rose-500 transition hover:bg-rose-50"
+                        className="grid size-8 place-items-center rounded-md border border-rose-200 text-rose-500 transition hover:bg-rose-50"
                       >
                         <Trash2 className="size-3.5" />
                       </button>
@@ -1773,9 +1773,9 @@ export function PropertiesPanel() {
                             key={value}
                             title={label}
                             onClick={() => update(ch.id, { chart: value } as never)}
-                            className={`grid place-items-center rounded-lg border py-2 transition ${
+                            className={`grid place-items-center rounded-md border py-2 transition ${
                               ch.chart === value
-                                ? "border-sky-500 bg-sky-50/50 text-sky-700 ring-2 ring-sky-500/20"
+                                ? "border-blue-500 bg-blue-50/60 text-blue-700 ring-2 ring-blue-500/20"
                                 : "border-slate-200 text-slate-500 hover:border-slate-300"
                             }`}
                           >
@@ -1793,9 +1793,9 @@ export function PropertiesPanel() {
                             <button
                               key={s}
                               onClick={() => update(ch.id, chartStylePatch(s) as never)}
-                              className={`rounded-lg border px-2 py-2 text-[10px] font-semibold transition ${
+                              className={`rounded-md border px-2 py-2 text-[10px] font-semibold transition ${
                                 active
-                                  ? "border-sky-500 bg-sky-50/50 text-sky-700 ring-2 ring-sky-500/20"
+                                  ? "border-blue-500 bg-blue-50/60 text-blue-700 ring-2 ring-blue-500/20"
                                   : "border-slate-200 hover:border-slate-300"
                               }`}
                             >
@@ -1810,7 +1810,7 @@ export function PropertiesPanel() {
                         type="text"
                         value={ch.title ?? ""}
                         onChange={(e) => update(ch.id, { title: e.target.value } as never)}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-md border border-slate-200 px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                       />
                     </Field>
                     <Field label="Data">
@@ -1832,7 +1832,7 @@ export function PropertiesPanel() {
                                   ),
                                 } as never)
                               }
-                              className="min-w-0 flex-1 rounded-lg border border-slate-200 px-1.5 py-1 text-[11px] focus:border-sky-500 focus:outline-none"
+                              className="min-w-0 flex-1 rounded-md border border-slate-200 px-1.5 py-1 text-[11px] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                             />
                             <input
                               type="number"
@@ -1845,7 +1845,7 @@ export function PropertiesPanel() {
                                   ),
                                 } as never)
                               }
-                              className="w-14 shrink-0 rounded-lg border border-slate-200 px-1.5 py-1 text-right font-mono text-[11px] focus:border-sky-500 focus:outline-none"
+                              className="w-14 shrink-0 rounded-md border border-slate-200 px-1.5 py-1 text-right font-mono text-[11px] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                             />
                             <button
                               type="button"
@@ -1870,7 +1870,7 @@ export function PropertiesPanel() {
                               ],
                             } as never)
                           }
-                          className="w-full rounded-lg border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                          className="w-full rounded-md border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                         >
                           + Add data point
                         </button>
@@ -1885,7 +1885,7 @@ export function PropertiesPanel() {
                             onChange={(e) =>
                               update(ch.id, { showValues: e.target.checked } as never)
                             }
-                            className="accent-sky-600"
+                            className="accent-blue-600"
                           />
                           Show values
                         </label>
@@ -1894,7 +1894,7 @@ export function PropertiesPanel() {
                             type="checkbox"
                             checked={!!ch.showAxes}
                             onChange={(e) => update(ch.id, { showAxes: e.target.checked } as never)}
-                            className="accent-sky-600"
+                            className="accent-blue-600"
                           />
                           Show axes
                         </label>
@@ -1919,9 +1919,9 @@ export function PropertiesPanel() {
                             <button
                               key={s}
                               onClick={() => update(tb.id, tableStylePatch(s) as never)}
-                              className={`rounded-lg border px-2 py-2 text-[10px] font-semibold transition ${
+                              className={`rounded-md border px-2 py-2 text-[10px] font-semibold transition ${
                                 active
-                                  ? "border-sky-500 bg-sky-50/50 text-sky-700 ring-2 ring-sky-500/20"
+                                  ? "border-blue-500 bg-blue-50/60 text-blue-700 ring-2 ring-blue-500/20"
                                   : "border-slate-200 hover:border-slate-300"
                               }`}
                             >
@@ -1940,7 +1940,7 @@ export function PropertiesPanel() {
                             onChange={(e) =>
                               update(tb.id, { headerRow: e.target.checked } as never)
                             }
-                            className="accent-sky-600"
+                            className="accent-blue-600"
                           />
                           Header row
                         </label>
@@ -1949,7 +1949,7 @@ export function PropertiesPanel() {
                             type="checkbox"
                             checked={tb.zebra}
                             onChange={(e) => update(tb.id, { zebra: e.target.checked } as never)}
-                            className="accent-sky-600"
+                            className="accent-blue-600"
                           />
                           Zebra rows
                         </label>
@@ -1960,7 +1960,7 @@ export function PropertiesPanel() {
                             onChange={(e) =>
                               update(tb.id, { firstColBold: e.target.checked } as never)
                             }
-                            className="accent-sky-600"
+                            className="accent-blue-600"
                           />
                           Bold first column
                         </label>
@@ -1985,7 +1985,7 @@ export function PropertiesPanel() {
                                     ),
                                   } as never)
                                 }
-                                className="min-w-0 flex-1 rounded-lg border border-slate-200 px-1.5 py-1 text-[11px] focus:border-sky-500 focus:outline-none"
+                                className="min-w-0 flex-1 rounded-md border border-slate-200 px-1.5 py-1 text-[11px] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                               />
                             ))}
                             <button
@@ -2009,7 +2009,7 @@ export function PropertiesPanel() {
                                 rows: [...tb.rows, tb.rows[0].map(() => "")],
                               } as never)
                             }
-                            className="flex-1 rounded-lg border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                            className="flex-1 rounded-md border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                           >
                             + Add row
                           </button>
@@ -2018,7 +2018,7 @@ export function PropertiesPanel() {
                             onClick={() =>
                               update(tb.id, { rows: tb.rows.map((r) => [...r, ""]) } as never)
                             }
-                            className="flex-1 rounded-lg border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                            className="flex-1 rounded-md border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                           >
                             + Add column
                           </button>
@@ -2029,7 +2029,7 @@ export function PropertiesPanel() {
                             onClick={() =>
                               update(tb.id, { rows: tb.rows.map((r) => r.slice(0, -1)) } as never)
                             }
-                            className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-30"
+                            className="rounded-md border border-slate-200 px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-30"
                           >
                             − Col
                           </button>
@@ -2105,7 +2105,7 @@ export function PropertiesPanel() {
                             key={style}
                             type="button"
                             onClick={() => update(q.id, { ...quizStylePatch(style) } as never)}
-                            className={`rounded-lg border px-2 py-2 text-[10px] font-semibold transition ${q.uiStyle === style ? "border-sky-500 bg-sky-50 text-sky-700 ring-2 ring-sky-500/20" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"}`}
+                            className={`rounded-md border px-2 py-2 text-[10px] font-semibold transition ${q.uiStyle === style ? "border-blue-500 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"}`}
                           >
                             {UI_STYLE_THEMES[style].label}
                           </button>
@@ -2116,7 +2116,7 @@ export function PropertiesPanel() {
                       <select
                         value={q.effect ?? "none"}
                         onChange={(e) => update(q.id, { effect: e.target.value } as never)}
-                        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                        className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                       >
                         {SHAPE_EFFECTS.map((effect) => (
                           <option key={effect.value} value={effect.value}>
@@ -2131,7 +2131,7 @@ export function PropertiesPanel() {
                         aria-label="Quiz question"
                         value={q.question}
                         onChange={(e) => update(q.id, { question: e.target.value } as never)}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-md border border-slate-200 px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                       />
                     </Field>
                     <Field
@@ -2148,6 +2148,7 @@ export function PropertiesPanel() {
                                 aria-label={`Correct answer ${index + 1}`}
                                 checked={q.correctId === o.id}
                                 onChange={() => update(q.id, { correctId: o.id } as never)}
+                                className="accent-blue-600"
                               />
                             )}
                             <input
@@ -2161,7 +2162,7 @@ export function PropertiesPanel() {
                                   ),
                                 )
                               }
-                              className="min-w-0 flex-1 rounded-lg border border-slate-200 px-2 py-1 text-xs focus:border-sky-500 focus:outline-none"
+                              className="min-w-0 flex-1 rounded-md border border-slate-200 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                             />
                             <button
                               aria-label="Remove option"
@@ -2184,7 +2185,7 @@ export function PropertiesPanel() {
                                 { id: crypto.randomUUID(), text: `Option ${q.options.length + 1}` },
                               ])
                             }
-                            className="w-full rounded-lg border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                            className="w-full rounded-md border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                           >
                             + Add option
                           </button>
@@ -2236,9 +2237,9 @@ export function PropertiesPanel() {
                               ...useSettings.getState().textStyles[value],
                             } as never);
                           }}
-                          className={`rounded-lg border px-1 py-1.5 text-[9px] font-semibold transition ${
+                          className={`rounded-md border px-1 py-1.5 text-[9px] font-semibold transition ${
                             el.textRole === value
-                              ? "border-sky-500 bg-sky-50/50 text-sky-700 ring-2 ring-sky-500/20"
+                              ? "border-blue-500 bg-blue-50/60 text-blue-700 ring-2 ring-blue-500/20"
                               : "border-slate-200 text-slate-500 hover:border-slate-300"
                           }`}
                         >
@@ -2256,7 +2257,7 @@ export function PropertiesPanel() {
                             color: el.color,
                           })
                         }
-                        className="w-full rounded-lg border border-blue-200 bg-blue-50 py-1.5 text-[10px] font-semibold text-blue-700 transition hover:bg-blue-100"
+                        className="w-full rounded-md border border-blue-200 bg-blue-50 py-1.5 text-[10px] font-semibold text-blue-700 transition hover:bg-blue-100"
                       >
                         Push this style to all &ldquo;{el.textRole}&rdquo; text
                       </button>
@@ -2267,7 +2268,7 @@ export function PropertiesPanel() {
                       rows={3}
                       value={el.text}
                       onChange={(e) => update(el.id, { text: e.target.value })}
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                      className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                     />
                   </Field>
                   <Field label="Font Family">
@@ -2320,9 +2321,9 @@ export function PropertiesPanel() {
                           update(el.id, { typeSpeed: el.typeSpeed ? undefined : 28 } as never)
                         }
                         className={
-                          "w-full rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition " +
+                          "w-full rounded-md border px-2 py-1.5 text-[10px] font-semibold transition " +
                           (el.typeSpeed
-                            ? "border-sky-300 bg-sky-50 text-sky-700"
+                            ? "border-blue-300 bg-blue-50 text-blue-700"
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
                         }
                       >
@@ -2351,9 +2352,9 @@ export function PropertiesPanel() {
                           } as never)
                         }
                         className={
-                          "w-full rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition " +
+                          "w-full rounded-md border px-2 py-1.5 text-[10px] font-semibold transition " +
                           (el.countUp
-                            ? "border-sky-300 bg-sky-50 text-sky-700"
+                            ? "border-blue-300 bg-blue-50 text-blue-700"
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
                         }
                       >
@@ -2453,7 +2454,7 @@ export function PropertiesPanel() {
                       onOpacityChange={(v) => update(el.id, { opacity: v })}
                     />
                   )}
-                  <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+                  <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-medium text-slate-600">Gradient fill</span>
                       <button
@@ -2462,10 +2463,10 @@ export function PropertiesPanel() {
                           update(el.id, {
                             gradient: el.gradient
                               ? undefined
-                              : { from: el.color, to: "#6366f1", angle: 90, type: "linear" },
+                              : { from: el.color, to: "#2563eb", angle: 90, type: "linear" },
                           })
                         }
-                        className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:border-sky-300 hover:text-sky-700"
+                        className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-700"
                       >
                         {el.gradient ? "Remove" : "Add"}
                       </button>
@@ -2485,7 +2486,7 @@ export function PropertiesPanel() {
                           ]}
                         />
                         <div className="grid grid-cols-2 gap-2">
-                          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1.5 text-[10px] text-slate-500">
+                          <label className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white p-1.5 text-[10px] text-slate-500">
                             <ColorSwatchPopover
                               value={el.gradient.from}
                               onChange={(from) =>
@@ -2495,7 +2496,7 @@ export function PropertiesPanel() {
                             />
                             Start
                           </label>
-                          <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1.5 text-[10px] text-slate-500">
+                          <label className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white p-1.5 text-[10px] text-slate-500">
                             <ColorSwatchPopover
                               value={el.gradient.to}
                               onChange={(to) =>
@@ -2532,7 +2533,7 @@ export function PropertiesPanel() {
                   </Field>
                   <Field label="Image fill (inside letters)">
                     <div className="flex items-center gap-1.5">
-                      <label className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50">
+                      <label className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50">
                         <Upload className="size-3.5" aria-hidden="true" />
                         {el.imageOverlay ? "Replace image" : "Choose an image"}
                         <input
@@ -2543,11 +2544,12 @@ export function PropertiesPanel() {
                             const file = event.target.files?.[0];
                             event.currentTarget.value = "";
                             if (!file) return;
+                            setImageUploadError(null);
                             try {
                               const src = await prepareImage(file);
                               update(el.id, { imageOverlay: src });
                             } catch (error) {
-                              window.alert(
+                              setImageUploadError(
                                 error instanceof Error
                                   ? error.message
                                   : "Could not import this image.",
@@ -2560,12 +2562,17 @@ export function PropertiesPanel() {
                         <button
                           type="button"
                           onClick={() => update(el.id, { imageOverlay: undefined })}
-                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-rose-500 transition hover:border-rose-300 hover:bg-rose-50"
+                          className="rounded-md border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-rose-500 transition hover:border-rose-300 hover:bg-rose-50"
                         >
                           Remove
                         </button>
                       )}
                     </div>
+                    {imageUploadError && (
+                      <p className="mt-1 text-[10px] font-medium text-rose-600">
+                        {imageUploadError}
+                      </p>
+                    )}
                     <p className="mt-1 text-[10px] leading-snug text-slate-400">
                       The image fills the letters of the text.
                     </p>
@@ -2581,7 +2588,7 @@ export function PropertiesPanel() {
                     />
                   </Field>
                   <Field label="Hyperlink URL">
-                    <div className="flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20">
+                    <div className="flex items-center rounded-md border border-slate-200 bg-white px-2.5 py-1 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
                       <Link2 className="mr-1.5 size-3.5 text-slate-400" />
                       <input
                         type="url"
@@ -2628,7 +2635,7 @@ export function PropertiesPanel() {
                       opacity={el.opacity ?? 1}
                       onOpacityChange={(v) => update(el.id, { opacity: v })}
                     />
-                    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+                    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-medium text-slate-600">
                           Gradient fill
@@ -2639,10 +2646,10 @@ export function PropertiesPanel() {
                             update(el.id, {
                               gradient: el.gradient
                                 ? undefined
-                                : { from: el.fill, to: "#6366f1", angle: 90, type: "linear" },
+                                : { from: el.fill, to: "#2563eb", angle: 90, type: "linear" },
                             })
                           }
-                          className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:border-sky-300 hover:text-sky-700"
+                          className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-700"
                         >
                           {el.gradient ? "Remove" : "Add"}
                         </button>
@@ -2756,7 +2763,7 @@ export function PropertiesPanel() {
             {el.type === "embed" && (
               <Section title="Web embed">
                 <Field label="Embed URL">
-                  <div className="flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20">
+                  <div className="flex items-center rounded-md border border-slate-200 bg-white px-2.5 py-1 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
                     <Link2 className="mr-1.5 size-3.5 text-slate-400" />
                     <input
                       type="url"
@@ -2767,16 +2774,16 @@ export function PropertiesPanel() {
                     />
                   </div>
                   <p className="mt-1.5 text-[10px] leading-snug text-slate-400">
-                    Collez un lien YouTube, Spotify, SoundCloud, Google Maps, Figma ou Vimeo — il
-                    est converti en lecteur intégré.
+                    Paste a YouTube, Spotify, SoundCloud, Google Maps, Figma, or Vimeo link — it is
+                    converted into an embedded player.
                   </p>
                 </Field>
-                <Field label="Titre (fallback export)">
+                <Field label="Title (export fallback)">
                   <input
                     value={el.title ?? ""}
                     onChange={(e) => update(el.id, { title: e.target.value })}
-                    placeholder="Ex : Notre produit en vidéo"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-sky-500"
+                    placeholder="e.g. Product demo video"
+                    className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                   />
                 </Field>
                 <button
@@ -2785,12 +2792,12 @@ export function PropertiesPanel() {
                     const safeUrl = isSafeBrowserUrl(el.src);
                     if (safeUrl) window.open(safeUrl, "_blank", "noopener,noreferrer");
                   }}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                  className="w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                 >
-                  Ouvrir dans un nouvel onglet ↗
+                  Open in new tab ↗
                 </button>
                 <p className="text-[10px] leading-snug text-slate-400">
-                  Les exports PDF / PPTX remplacent l'embed par une carte cliquable.
+                  PDF / PPTX exports replace embeds with a clickable link card.
                 </p>
               </Section>
             )}
@@ -2826,9 +2833,9 @@ export function PropertiesPanel() {
                       <button
                         key={value}
                         onClick={() => update(el.id, { iconAnim: value } as never)}
-                        className={`rounded-lg border px-1 py-1.5 text-[9px] font-semibold transition ${
+                        className={`rounded-md border px-1 py-1.5 text-[9px] font-semibold transition ${
                           (el.iconAnim ?? "none") === value
-                            ? "border-sky-500 bg-sky-50/50 text-sky-700 ring-2 ring-sky-500/20"
+                            ? "border-blue-500 bg-blue-50/60 text-blue-700 ring-2 ring-blue-500/20"
                             : "border-slate-200 text-slate-500 hover:border-slate-300"
                         }`}
                       >
@@ -2853,7 +2860,7 @@ export function PropertiesPanel() {
                     />
                   </Field>
 
-                  <Field label="Fit (containance)">
+                  <Field label="Fit">
                     <SegmentedControl
                       value={el.fit ?? "cover"}
                       onChange={(fit) => update(el.id, { fit })}
@@ -2861,17 +2868,17 @@ export function PropertiesPanel() {
                         {
                           value: "cover",
                           label: "Cover",
-                          title: "Remplit la zone, rogne l'excédent",
+                          title: "Fills the frame, crops overflow",
                         },
                         {
                           value: "contain",
                           label: "Contain",
-                          title: "Image entière visible, letterbox",
+                          title: "Shows full image, letterboxed",
                         },
                         {
                           value: "fill",
                           label: "Fill",
-                          title: "Étirée pour remplir (peut déformer)",
+                          title: "Stretches to fill (may distort)",
                         },
                       ]}
                     />
@@ -2884,14 +2891,18 @@ export function PropertiesPanel() {
                         onClick={() =>
                           useEditor.getState().setCroppingId(croppingId === el.id ? null : el.id)
                         }
-                        className={`w-full rounded-lg px-2 py-2 text-[11px] font-semibold transition ${croppingId === el.id ? "bg-sky-600 text-white hover:bg-sky-500" : "bg-slate-900 text-white hover:bg-slate-700"}`}
+                        className={`w-full rounded-md px-2 py-2 text-[11px] font-semibold transition ${
+                          croppingId === el.id
+                            ? "border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
+                            : "bg-blue-600 text-white hover:bg-blue-700"
+                        }`}
                       >
-                        {croppingId === el.id ? "Terminer le recadrage" : "Recadrer sur le canvas"}
+                        {croppingId === el.id ? "Finish crop" : "Crop on canvas"}
                       </button>
                       {croppingId === el.id && (
                         <p className="text-[10px] leading-snug text-slate-400">
-                          Glissez l'image dans son cadre pour la déplacer, molette pour zoomer,
-                          Échap pour terminer.
+                          Drag the image inside its frame to pan, scroll to zoom, press Esc to
+                          finish.
                         </p>
                       )}
                       <SliderWithInput
@@ -2929,7 +2940,7 @@ export function PropertiesPanel() {
                             cropRect: undefined,
                           })
                         }
-                        className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                       >
                         Reset crop
                       </button>
@@ -2950,7 +2961,7 @@ export function PropertiesPanel() {
                       <button
                         type="button"
                         onClick={() => setRotoscopeOpen(true)}
-                        className="w-full rounded-lg bg-slate-900 px-2 py-2 text-[11px] font-semibold text-white transition hover:bg-slate-700"
+                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
                       >
                         {el.rotoscopeMask ? "Edit rotoscope mask" : "Open rotoscope editor"}
                       </button>
@@ -2958,7 +2969,7 @@ export function PropertiesPanel() {
                         <button
                           type="button"
                           onClick={() => update(el.id, { rotoscopeMask: undefined } as never)}
-                          className="w-full rounded-lg border border-rose-200 bg-rose-50 px-2 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-100"
+                          className="w-full rounded-md border border-rose-200 bg-rose-50 px-2 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-100"
                         >
                           Remove mask
                         </button>
@@ -2971,7 +2982,7 @@ export function PropertiesPanel() {
                   </Field>
 
                   <Field label="Replace image">
-                    <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50">
+                    <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50">
                       <Upload className="size-3.5" />
                       <span>Choose a photo or video</span>
                       <input
@@ -2982,6 +2993,7 @@ export function PropertiesPanel() {
                           const file = e.target.files?.[0];
                           e.target.value = "";
                           if (!file) return;
+                          setImageUploadError(null);
                           try {
                             if (file.type.startsWith("video/")) {
                               if (file.size > 25 * 1024 * 1024)
@@ -3018,17 +3030,21 @@ export function PropertiesPanel() {
                               });
                             }
                           } catch (err) {
-                            window.alert(
+                            setImageUploadError(
                               err instanceof Error ? err.message : "Could not load this file.",
                             );
                           }
                         }}
                       />
                     </label>
+                    {imageUploadError && (
+                      <p className="mt-1 text-[10px] font-medium text-rose-600">
+                        {imageUploadError}
+                      </p>
+                    )}
                     <p className="mt-1 text-[10px] leading-snug text-slate-400">
-                      La position, la taille et le masque sont conservés ; le recadrage est
-                      réinitialisé. Une vidéo (max 25 Mo) remplace l\'image sur place, en muet avec
-                      boucle.
+                      Position, size, and mask are preserved; crop is reset. A video (max 25 MB)
+                      replaces the image in place, muted and looped.
                     </p>
                   </Field>
 
@@ -3065,7 +3081,7 @@ export function PropertiesPanel() {
                               height: Math.max(20, Math.round(el.width / r.value)),
                             } as never)
                           }
-                          className="rounded-lg border border-slate-200 bg-white px-1 py-1.5 text-[10px] font-semibold text-slate-600 transition hover:border-sky-400 hover:text-sky-700"
+                          className="rounded-md border border-slate-200 bg-white px-1 py-1.5 text-[10px] font-semibold text-slate-600 transition hover:border-blue-400 hover:text-blue-700"
                         >
                           {r.label}
                         </button>
@@ -3082,10 +3098,10 @@ export function PropertiesPanel() {
                           onClick={() =>
                             update(el.id, { filters: { ...DEFAULT_FILTERS, ...preset.filters } })
                           }
-                          className="flex flex-col items-center rounded-lg border border-slate-200 p-1 transition hover:border-sky-500 hover:bg-slate-50"
+                          className="flex flex-col items-center rounded-md border border-slate-200 p-1 transition hover:border-blue-500 hover:bg-slate-50"
                         >
                           <div
-                            className="h-7 w-full rounded-sm bg-linear-to-tr from-sky-400 to-indigo-600"
+                            className="h-7 w-full rounded-sm bg-linear-to-tr from-blue-500 to-blue-700"
                             style={{ filter: preset.preview }}
                           />
                           <span className="mt-1 text-[9px] font-medium text-slate-600">
@@ -3307,7 +3323,7 @@ export function PropertiesPanel() {
                   />
 
                   <Field label="Border">
-                    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+                    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
                       <SliderWithInput
                         label="Border Width"
                         min={0}
@@ -3350,17 +3366,17 @@ export function PropertiesPanel() {
                       {
                         value: "cover",
                         label: "Cover",
-                        title: "Remplit la zone, rogne l'excédent",
+                        title: "Fills the frame, crops overflow",
                       },
                       {
                         value: "contain",
                         label: "Contain",
-                        title: "Vidéo entière visible, letterbox",
+                        title: "Shows full video, letterboxed",
                       },
                       {
                         value: "fill",
                         label: "Fill",
-                        title: "Étirée pour remplir (peut déformer)",
+                        title: "Stretches to fill (may distort)",
                       },
                     ]}
                   />
@@ -3377,6 +3393,7 @@ export function PropertiesPanel() {
                     <button
                       type="button"
                       onClick={() => {
+                        setImageUploadError(null);
                         const v = document.createElement("video");
                         v.src = el.src;
                         v.muted = true;
@@ -3392,20 +3409,23 @@ export function PropertiesPanel() {
                             c.getContext("2d")!.drawImage(v, 0, 0);
                             update(el.id, { poster: c.toDataURL("image/jpeg", 0.85) } as never);
                           } catch {
-                            window.alert("Could not capture a frame from this video.");
+                            setImageUploadError("Could not capture a frame from this video.");
                           }
                         };
-                        v.onerror = () => window.alert("Could not load this video.");
+                        v.onerror = () => setImageUploadError("Could not load this video.");
                       }}
-                      className="w-full rounded-lg bg-slate-900 px-2 py-2 text-[11px] font-semibold text-white transition hover:bg-slate-700"
+                      className="w-full rounded-md bg-blue-600 px-2 py-2 text-[11px] font-semibold text-white transition hover:bg-blue-700"
                     >
                       Capture current frame as poster
                     </button>
+                    {imageUploadError && (
+                      <p className="text-[10px] font-medium text-rose-600">{imageUploadError}</p>
+                    )}
                     {el.poster && (
                       <button
                         type="button"
                         onClick={() => update(el.id, { poster: undefined } as never)}
-                        className="w-full rounded-lg border border-rose-200 bg-rose-50 px-2 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-100"
+                        className="w-full rounded-md border border-rose-200 bg-rose-50 px-2 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-100"
                       >
                         Remove poster
                       </button>
@@ -3492,7 +3512,7 @@ export function PropertiesPanel() {
               <div className="space-y-2">
                 {/* Toolbar: count, total time, preview & clear */}
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">
+                  <span className="text-[10px] font-medium text-slate-500">
                     {sortedKfs.length} keyframe{sortedKfs.length === 1 ? "" : "s"} ·{" "}
                     {(kfTotal / 1000).toFixed(1)} s
                   </span>
@@ -3506,7 +3526,7 @@ export function PropertiesPanel() {
                         )
                       }
                       title="Play the animation on the canvas"
-                      className="flex items-center gap-1 rounded-md bg-slate-900 px-2 py-1 text-[9px] font-bold text-white transition hover:bg-slate-700 disabled:opacity-30"
+                      className="flex items-center gap-1 rounded-md bg-blue-600 px-2 py-1 text-[10px] font-semibold text-white transition hover:bg-blue-700 disabled:opacity-30"
                     >
                       <Play className="size-3" /> Preview
                     </button>
@@ -3538,9 +3558,9 @@ export function PropertiesPanel() {
                     setKfs([...kfs, nk]);
                     setSelectedKf(nk.id);
                   }}
-                  className="relative h-10 cursor-copy rounded-lg border border-slate-200 bg-slate-50 transition hover:border-sky-300 hover:bg-sky-50/60"
+                  className="relative h-10 cursor-copy rounded-lg border border-slate-200 bg-slate-50 transition hover:border-blue-300 hover:bg-blue-50/60"
                 >
-                  <div className="pointer-events-none absolute inset-x-1.5 top-1/2 h-0.5 -translate-y-1/2 rounded bg-gradient-to-r from-sky-300 to-indigo-300" />
+                  <div className="pointer-events-none absolute inset-x-1.5 top-1/2 h-0.5 -translate-y-1/2 rounded bg-gradient-to-r from-blue-300 to-blue-500" />
                   {sortedKfs.map((k, i) => (
                     <button
                       key={k.id}
@@ -3567,8 +3587,8 @@ export function PropertiesPanel() {
                       className="absolute top-1/2 z-10 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 cursor-grab rounded-[3px] border shadow-sm transition-transform hover:scale-125 active:cursor-grabbing"
                       style={{
                         left: `${(k.t / kfTotal) * 100}%`,
-                        backgroundColor: selectedKf === k.id ? "#0284c7" : "#ffffff",
-                        borderColor: selectedKf === k.id ? "#0369a1" : "#64748b",
+                        backgroundColor: selectedKf === k.id ? "#2563eb" : "#ffffff",
+                        borderColor: selectedKf === k.id ? "#1d4ed8" : "#64748b",
                       }}
                     />
                   ))}
@@ -3584,9 +3604,9 @@ export function PropertiesPanel() {
                   if (!k) return null;
                   const i = sortedKfs.indexOf(k);
                   return (
-                    <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-2">
+                    <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-sky-700">
+                        <span className="text-[10px] font-semibold text-blue-700">
                           Keyframe #{i + 1}
                         </span>
                         <div className="flex items-center gap-1">
@@ -3601,7 +3621,7 @@ export function PropertiesPanel() {
                               if (Number.isFinite(v) && v >= 0)
                                 setKfs(kfs.map((x) => (x.id === k.id ? { ...x, t: v } : x)));
                             }}
-                            className="w-16 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-right font-mono text-[10px] text-slate-700 outline-none"
+                            className="w-16 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-right font-mono text-[10px] text-slate-700 outline-none focus:border-blue-500"
                           />
                           <span className="text-[9px] text-slate-400">ms</span>
                           <span className="font-mono text-[9px] text-slate-400">
@@ -3610,7 +3630,7 @@ export function PropertiesPanel() {
                         </div>
                       </div>
                       <div className="mt-1.5 flex items-center gap-1.5">
-                        <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wide text-slate-500">
+                        <span className="shrink-0 text-[10px] font-medium text-slate-500">
                           Easing in
                         </span>
                         <select
@@ -3625,7 +3645,7 @@ export function PropertiesPanel() {
                               ),
                             )
                           }
-                          className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[10px] font-medium text-slate-700 outline-none focus:border-sky-400"
+                          className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[10px] font-medium text-slate-700 outline-none focus:border-blue-500"
                         >
                           {KEYFRAME_EASINGS.map((e) => (
                             <option key={e.value} value={e.value}>
@@ -3644,7 +3664,7 @@ export function PropertiesPanel() {
                               ),
                             );
                           }}
-                          className="rounded-md border border-slate-200 bg-white px-1 py-1 text-[9px] font-semibold text-slate-600 transition hover:border-sky-400 hover:text-sky-700"
+                          className="rounded-md border border-slate-200 bg-white px-1 py-1 text-[9px] font-semibold text-slate-600 transition hover:border-blue-400 hover:text-blue-700"
                         >
                           Capture
                         </button>
@@ -3685,7 +3705,7 @@ export function PropertiesPanel() {
                                 : {}),
                             } as never);
                           }}
-                          className="rounded-md border border-slate-200 bg-white px-1 py-1 text-[9px] font-semibold text-slate-600 transition hover:border-sky-400 hover:text-sky-700"
+                          className="rounded-md border border-slate-200 bg-white px-1 py-1 text-[9px] font-semibold text-slate-600 transition hover:border-blue-400 hover:text-blue-700"
                         >
                           Go to
                         </button>
@@ -3700,7 +3720,7 @@ export function PropertiesPanel() {
                             setKfs([...kfs, copy]);
                             setSelectedKf(copy.id);
                           }}
-                          className="rounded-md border border-slate-200 bg-white px-1 py-1 text-[9px] font-semibold text-slate-600 transition hover:border-sky-400 hover:text-sky-700"
+                          className="rounded-md border border-slate-200 bg-white px-1 py-1 text-[9px] font-semibold text-slate-600 transition hover:border-blue-400 hover:text-blue-700"
                         >
                           Duplicate
                         </button>
@@ -3730,7 +3750,7 @@ export function PropertiesPanel() {
                   const last = sortedKfs[sortedKfs.length - 1];
                   setKfs([...kfs, captureState(last ? last.t + 500 : 500)]);
                 }}
-                className="w-full rounded-lg border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-sky-400 hover:text-sky-700"
+                className="w-full rounded-md border border-dashed border-slate-300 py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-blue-400 hover:text-blue-700"
               >
                 + Add keyframe at current position
               </button>
@@ -3772,9 +3792,9 @@ export function PropertiesPanel() {
                           } as never)
                         }
                         className={
-                          "rounded-lg border px-1 py-1.5 text-[9px] font-semibold capitalize transition " +
+                          "rounded-md border px-1 py-1.5 text-[9px] font-semibold capitalize transition " +
                           (el.motionPath?.shape === s
-                            ? "border-sky-500 bg-sky-50/50 text-sky-700 ring-2 ring-sky-500/20"
+                            ? "border-blue-500 bg-blue-50/60 text-blue-700 ring-2 ring-blue-500/20"
                             : "border-slate-200 text-slate-500 hover:border-slate-300")
                         }
                       >
@@ -3894,7 +3914,7 @@ export function PropertiesPanel() {
                       audioCue: Number(e.target.value) > 0 ? Number(e.target.value) : undefined,
                     } as never)
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-700 outline-none focus:border-sky-400"
+                  className="w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                 />
                 <p className="mt-1 text-[10px] leading-snug text-slate-400">
                   Entrance, keyframes and motion path wait for this timestamp of the slide (and of

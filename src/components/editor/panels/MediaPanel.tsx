@@ -282,7 +282,7 @@ export function MediaPanel() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="panel-content space-y-3.5">
       <PanelHeader
         kicker="Media"
         title="Media uploads & grids"
@@ -290,32 +290,30 @@ export function MediaPanel() {
         icon={LayoutGrid}
       />
 
-      <div className="px-4">
-        <SegmentedControl
-          label="Media content"
-          value={tab}
-          onChange={setTab}
-          options={[
-            {
-              value: "uploads",
-              label: "Uploads",
-              icon: Upload,
-              title: "Import images, GIFs, videos and audio",
-            },
-            { value: "grids", label: "Grids", icon: LayoutGrid, title: "Photo grid layouts" },
-          ]}
-        />
-      </div>
+      <SegmentedControl
+        label="Media content"
+        value={tab}
+        onChange={setTab}
+        options={[
+          {
+            value: "uploads",
+            label: "Uploads",
+            icon: Upload,
+            title: "Import images, GIFs, videos and audio",
+          },
+          { value: "grids", label: "Grids", icon: LayoutGrid, title: "Photo grid layouts" },
+        ]}
+      />
 
       {tab === "uploads" ? (
-        <div className="space-y-3 px-4">
+        <div className="space-y-3">
           <label
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
               void importFiles(e.dataTransfer.files);
             }}
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center transition hover:border-sky-400 hover:bg-sky-50/50"
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center transition hover:border-blue-400 hover:bg-blue-50/40"
           >
             <Upload className="size-6 text-slate-400" />
             <span className="text-xs font-semibold text-slate-700">
@@ -341,7 +339,7 @@ export function MediaPanel() {
               type="button"
               onClick={() => void startRec("screen")}
               disabled={!!rec}
-              className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-[11px] font-semibold text-slate-700 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40"
+              className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white py-2.5 text-[11px] font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-40"
             >
               <Monitor className="size-4 text-slate-400" /> Record screen
             </button>
@@ -349,7 +347,7 @@ export function MediaPanel() {
               type="button"
               onClick={() => void startRec("cam")}
               disabled={!!rec}
-              className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-[11px] font-semibold text-slate-700 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40"
+              className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white py-2.5 text-[11px] font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-40"
             >
               <Video className="size-4 text-slate-400" /> Record webcam
             </button>
@@ -388,7 +386,7 @@ export function MediaPanel() {
             <p className="text-[11px] font-semibold text-slate-500">
               Background music (this slide)
             </p>
-            <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-[11px] font-semibold text-slate-700 transition hover:border-sky-300 hover:bg-sky-50">
+            <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-2 text-[11px] font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50">
               <Music className="size-3.5" /> {bgMusic ? "Replace music" : "Add music to this slide"}
               <input
                 type="file"
@@ -419,13 +417,13 @@ export function MediaPanel() {
                   onChange={(e) =>
                     useEditor.getState().setBgMusic({ ...bgMusic, volume: Number(e.target.value) })
                   }
-                  className="w-full accent-sky-600"
+                  className="w-full accent-blue-600"
                   aria-label="Music volume"
                 />
                 <button
                   type="button"
                   onClick={() => useEditor.getState().setBgMusic(undefined)}
-                  className="w-full rounded-lg border border-rose-200 bg-rose-50 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-100"
+                  className="w-full rounded-md border border-rose-200 bg-rose-50 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-100"
                 >
                   Remove music
                 </button>
@@ -437,9 +435,7 @@ export function MediaPanel() {
             )}
           </div>
           <div className="space-y-2">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-              Your library
-            </p>
+            <p className="text-[11px] font-semibold text-slate-500">Your library</p>
             {library.length === 0 ? (
               <p className="text-[10px] leading-snug text-slate-400">
                 Media you import is saved in this browser and shows up here, ready to reuse in any
@@ -453,7 +449,7 @@ export function MediaPanel() {
                       type="button"
                       onClick={() => insertFromLibrary(m)}
                       title={"Insert " + m.name}
-                      className="block w-full overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-sky-400"
+                      className="block w-full overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-blue-400"
                     >
                       {m.kind === "image" ? (
                         <img src={m.src} alt="" className="aspect-square w-full object-cover" />
@@ -489,7 +485,7 @@ export function MediaPanel() {
           </div>
         </div>
       ) : (
-        <div className="space-y-3 px-4">
+        <div className="space-y-3">
           <p className="text-[10px] leading-snug text-slate-400">
             Choose a layout: a grouped block of placeholder cells is inserted. Select a cell, then
             use "Replace image" in the inspector to drop in a photo or a video.
@@ -501,13 +497,13 @@ export function MediaPanel() {
                 type="button"
                 title={layout.label}
                 onClick={() => insertGrid(layout)}
-                className="group rounded-xl border border-slate-200 bg-white p-1.5 transition hover:border-sky-400 hover:bg-sky-50/50"
+                className="group rounded-lg border border-slate-200 bg-white p-1.5 transition hover:border-blue-400 hover:bg-blue-50/50"
               >
                 <div className="relative aspect-[16/10] w-full">
                   {layout.cells.map((c, i) => (
                     <div
                       key={i}
-                      className="absolute rounded-[4px] bg-slate-300 transition group-hover:bg-sky-300/70"
+                      className="absolute rounded-[4px] bg-slate-300 transition group-hover:bg-blue-300/70"
                       style={{
                         left: "calc(" + (c.x / layout.cols) * 100 + "% + 2px)",
                         top: "calc(" + (c.y / layout.rows) * 100 + "% + 2px)",

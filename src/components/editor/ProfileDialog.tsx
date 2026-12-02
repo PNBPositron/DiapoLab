@@ -60,6 +60,9 @@ export function ProfileDialog({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
+        data-editor-modal=""
+        role="dialog"
+        aria-modal="true"
         className="relative my-3 w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-2xl sm:my-6"
         onClick={(event) => event.stopPropagation()}
       >

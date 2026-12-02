@@ -291,13 +291,18 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
+        data-editor-modal=""
+        role="dialog"
+        aria-modal="true"
         className="relative my-3 max-h-[min(900px,calc(100vh-1.5rem))] w-full max-w-4xl overflow-y-auto overflow-x-hidden rounded-xl border border-slate-200 bg-white text-slate-800 shadow-2xl sm:my-6"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
         <header className="relative border-b border-slate-200 bg-white px-5 py-4 sm:px-6">
-          <div className="relative flex items-center gap-2.5 pr-12">
-            <SettingsIcon className="size-4 shrink-0 text-slate-500" />
+          <div className="relative flex items-center gap-3 pr-12">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
+              <SettingsIcon className="size-4.5" />
+            </span>
             <div className="min-w-0">
               <h2 className="text-base font-semibold tracking-tight text-slate-900">Settings</h2>
               <p className="mt-0.5 truncate text-xs text-slate-500">
@@ -369,7 +374,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             trailing={
               <button
                 onClick={resetPanels}
-                className="shrink-0 text-[10px] font-medium text-slate-400 underline transition-colors hover:text-slate-700"
+                className="shrink-0 text-[11px] font-medium text-slate-500 underline transition-colors hover:text-slate-800"
               >
                 Reset
               </button>
@@ -615,7 +620,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                       aria-label="Custom bar color"
                       className="size-4 cursor-pointer rounded border-0 bg-transparent p-0"
                     />
-                    <span className="font-mono text-[10px] uppercase text-slate-500">
+                    <span className="font-mono text-[10px] text-slate-500">
                       {barColor ?? "Custom"}
                     </span>
                   </label>

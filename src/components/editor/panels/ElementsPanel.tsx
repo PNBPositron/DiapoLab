@@ -4,7 +4,6 @@ import {
   Link2,
   Shapes,
   Star,
-  Search,
   UploadCloud,
   Loader2,
   Youtube,
@@ -34,7 +33,7 @@ import {
 import { ShapesPanel } from "./ShapesPanel";
 import { SMARTART_PRESETS } from "@/lib/smartart";
 import { prepareImage } from "@/lib/image-assets";
-import { PanelHeader } from "../ui/selectors";
+import { PanelHeader, SearchField } from "../ui/selectors";
 
 type ElementSection = "shapes" | "icons" | "embeds" | "diagrams" | null;
 
@@ -344,7 +343,7 @@ function ActionTile({
   return (
     <button
       onClick={onClick}
-      className={`group relative flex h-20 flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border transition-colors active:scale-[0.98] ${state}`}
+      className={`group relative flex h-20 flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border transition-colors active:scale-[0.98] ${state}`}
     >
       <span className={`grid size-8 place-items-center rounded-lg transition-colors ${chip}`}>
         <Icon className="size-4" />
@@ -381,7 +380,7 @@ export function ElementsPanel() {
     setUrlError(null);
     if (!trimmed) return;
     if (!/^https?:\/\//i.test(trimmed)) {
-      setUrlError("Lien invalide — doit commencer par http:// ou https://");
+      setUrlError("Invalid link — must start with http:// or https://");
       return;
     }
     add(newImage(trimmed));
@@ -449,7 +448,7 @@ export function ElementsPanel() {
 
       {/* Add image by URL — permanent, survives refresh & design sharing. */}
       <div className="space-y-1.5">
-        <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 transition-colors focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/15">
+        <label className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 transition-colors focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/15">
           <Link2 className="size-4 shrink-0 text-slate-400" />
           <input
             type="url"
@@ -463,7 +462,7 @@ export function ElementsPanel() {
           <button
             type="button"
             onClick={addByUrl}
-            className="shrink-0 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-slate-800"
+            className="shrink-0 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-blue-700"
           >
             Add
           </button>
@@ -521,10 +520,10 @@ export function ElementsPanel() {
               return (
                 <div
                   key={preset.id}
-                  className={`relative flex flex-col rounded-xl border p-3 transition-all duration-200 ${
+                  className={`relative flex flex-col rounded-lg border p-3 transition-colors ${
                     isEditing
-                      ? "border-blue-400 bg-white shadow-[0_10px_24px_-10px_rgba(37,99,235,0.35)]"
-                      : "border-slate-200/80 bg-white/80 hover:border-blue-300 hover:bg-white hover:shadow-[0_12px_26px_-10px_rgba(37,99,235,0.22)]"
+                      ? "border-blue-500 bg-blue-50/40"
+                      : "border-slate-200 bg-white hover:border-blue-300"
                   }`}
                 >
                   <button
@@ -574,7 +573,7 @@ export function ElementsPanel() {
                 });
               };
               return (
-                <div className="flex flex-col gap-2 rounded-xl border border-blue-200 bg-white p-3">
+                <div className="flex flex-col gap-2 rounded-lg border border-blue-200 bg-white p-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold text-slate-700">
                       {preset.label} — steps
@@ -644,7 +643,7 @@ export function ElementsPanel() {
             Paste a link — YouTube, Spotify, SoundCloud, Google Maps, Figma, Vimeo… It plays live on
             the slide.
           </p>
-          <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-slate-400 transition-all duration-200 focus-within:border-blue-400 focus-within:bg-white">
+          <label className="flex items-center gap-2.5 rounded-md border border-slate-200 bg-slate-50/80 px-3 py-2 text-slate-400 transition-colors focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/15">
             <Link2 className="size-4 shrink-0" />
             <input
               value={embedUrl}
@@ -667,11 +666,9 @@ export function ElementsPanel() {
               add(newEmbed(embedUrl));
               setEmbedUrl("");
             }}
-            className="rounded-lg bg-blue-600 py-2 text-xs font-semibold text-white transition hover:bg-blue-500 disabled:opacity-40"
+            className="rounded-md bg-blue-600 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40"
           >
-            {embedUrl.trim() && !toEmbedSrc(embedUrl)
-              ? "Lien invalide — vérifiez l'URL"
-              : "Add embed to canvas"}
+            {embedUrl.trim() && !toEmbedSrc(embedUrl) ? "Invalid embed URL" : "Add embed to canvas"}
           </button>
           <div className="grid grid-cols-3 gap-1.5 pt-1">
             <div className="flex flex-col items-center gap-1 rounded-lg border border-slate-200/80 bg-white/70 px-1 py-2 text-slate-500">
@@ -690,7 +687,7 @@ export function ElementsPanel() {
           <button
             type="button"
             onClick={() => add(newQr())}
-            className="flex w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left transition hover:border-blue-300 hover:bg-blue-50/40"
+            className="flex w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left transition hover:border-blue-300 hover:bg-blue-50/40"
           >
             <QrCode className="size-4 shrink-0 text-blue-600" />
             <span className="min-w-0">
@@ -709,16 +706,11 @@ export function ElementsPanel() {
 
       {section === "icons" && (
         <div className="flex flex-col gap-3">
-          <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-slate-400 transition-all duration-200 focus-within:border-blue-400 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(59,130,246,0.14)]">
-            <Search className="size-4" />
-            <input
-              value={iconQuery}
-              onChange={(event) => setIconQuery(event.target.value)}
-              placeholder="Search all Lucide icons"
-              aria-label="Search icons"
-              className="min-w-0 flex-1 bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400"
-            />
-          </label>
+          <SearchField
+            value={iconQuery}
+            onChange={setIconQuery}
+            placeholder="Search all Lucide icons"
+          />
           <div className="panel-section-label">Add to canvas</div>
           <div className="grid grid-cols-3 gap-2">
             {filteredIcons.map(({ name, label, Icon }) => (
@@ -726,7 +718,7 @@ export function ElementsPanel() {
                 key={name}
                 title={`Add ${label}`}
                 onClick={() => add(newIcon(name))}
-                className="group flex h-20 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-slate-200/80 bg-white/70 text-slate-500 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-blue-300 hover:bg-white hover:text-blue-600 hover:shadow-[0_10px_22px_-8px_rgba(37,99,235,0.28)] active:translate-y-0 active:scale-[0.97]"
+                className="group flex h-20 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-blue-300 hover:bg-blue-50/40 hover:text-blue-600 active:scale-[0.97]"
               >
                 <Icon
                   className="size-6 transition-transform duration-200 group-hover:scale-110"

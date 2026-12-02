@@ -6,21 +6,13 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
-import { fileURLToPath } from "node:url";
 import { loadEnv, type ConfigEnv } from "vite";
-
-const GENAI_WEB_ENTRY = fileURLToPath(
-  new URL("./node_modules/@google/genai/dist/web/index.mjs", import.meta.url),
-);
 
 function nitroCompatPlugin() {
   return {
     name: "nitro-vercel-compat",
     enforce: "pre" as const,
     resolveId(source: string) {
-      if (source === "@google/genai") {
-        return GENAI_WEB_ENTRY;
-      }
       if (source === "cloudflare:workers") {
         return { id: source, external: true };
       }
@@ -93,7 +85,6 @@ export default (configEnv: ConfigEnv) => {
           "react/jsx-runtime",
           "react/jsx-dev-runtime",
           "@tanstack/react-router",
-          "@tanstack/react-start",
           "@tanstack/react-query",
           "@astryxdesign/core/theme",
           "@astryxdesign/theme-neutral/built",

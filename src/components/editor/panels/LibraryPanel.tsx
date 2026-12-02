@@ -15,7 +15,7 @@ export function LibraryPanel() {
   const [tab, setTab] = useState<LibTab>("photos");
 
   return (
-    <div className="space-y-4">
+    <div className="panel-content space-y-3.5">
       <PanelHeader
         kicker="Library"
         title="Photos & illustrations"
@@ -23,22 +23,20 @@ export function LibraryPanel() {
         icon={Camera}
       />
 
-      <div className="px-4">
-        <SegmentedControl
-          label="Library content"
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: "photos", label: "Photos", icon: Camera, title: "Unsplash photos" },
-            {
-              value: "illus",
-              label: "Illus.",
-              icon: Shapes,
-              title: "Highlights, characters & 3D icons",
-            },
-          ]}
-        />
-      </div>
+      <SegmentedControl
+        label="Library content"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: "photos", label: "Photos", icon: Camera, title: "Unsplash photos" },
+          {
+            value: "illus",
+            label: "Illustrations",
+            icon: Shapes,
+            title: "Highlights, characters & 3D icons",
+          },
+        ]}
+      />
 
       {tab === "photos" ? <UnsplashPanel embedded /> : <IllustrationsPanel embedded />}
     </div>

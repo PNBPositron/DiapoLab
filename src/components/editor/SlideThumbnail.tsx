@@ -60,6 +60,7 @@ export function SlideThumbnail({
   return (
     <div
       ref={ref}
+      data-slide-thumb=""
       className={`relative overflow-hidden ${className ?? ""}`}
       style={{
         aspectRatio: `${canvasW} / ${canvasH}`,

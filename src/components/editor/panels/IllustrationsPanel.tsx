@@ -1,8 +1,8 @@
 import { useState, useMemo } from "react";
-import { Search, X, Check, Sparkles, User, Filter, Boxes } from "lucide-react";
+import { Check, Sparkles, User, Filter, Boxes } from "lucide-react";
 import { newImage, useEditor } from "@/store/editor";
 import { useSettings } from "@/store/settings";
-import { PanelHeader, SegmentedControl } from "../ui/selectors";
+import { PanelHeader, SearchField, SegmentedControl } from "../ui/selectors";
 
 const HIGHLIGHTS = [
   ...Array.from({ length: 17 }, (_, i) => `Arrow-${i + 1}.svg`),
@@ -146,10 +146,10 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
   };
 
   return (
-    <div className="flex h-full flex-col gap-3.5 p-1 text-slate-800 dark:text-slate-100">
+    <div className={embedded ? "space-y-3.5" : "panel-content space-y-3.5"}>
       {!embedded && (
         <PanelHeader
-          kicker="Illus."
+          kicker="Library"
           title="Illustrations"
           description="Hand-drawn highlights, characters and 3D icons for your slides."
           icon={Sparkles}
@@ -162,42 +162,27 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
         value={activeTab}
         onChange={setActiveTab}
         options={[
-          { value: "Highlights", label: "Highl.", icon: Sparkles, title: "Highlights" },
+          { value: "Highlights", label: "Highlights", icon: Sparkles, title: "Highlights" },
           {
             value: "Transhumans",
-            label: "Transhumans",
+            label: "Characters",
             icon: User,
             title: "Transhumans characters",
           },
           { value: "Icons", label: "3D", icon: Boxes, title: "3D icons" },
         ]}
       />
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={`Search ${
-            activeTab === "Icons"
-              ? "3d icons"
-              : activeTab === "Transhumans"
-                ? "transhumans"
-                : "highlights"
-          }...`}
-          className="w-full rounded-lg border border-slate-200/80 bg-slate-50/60 py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-slate-800 dark:bg-slate-850/60 dark:text-slate-200 dark:placeholder-slate-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-950/40"
-        />
-        {searchQuery && (
-          <button
-            type="button"
-            onClick={() => setSearchQuery("")}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-          >
-            <X className="size-3.5" />
-          </button>
-        )}
-      </div>
+      <SearchField
+        value={searchQuery}
+        onChange={setSearchQuery}
+        placeholder={`Search ${
+          activeTab === "Icons"
+            ? "3D icons"
+            : activeTab === "Transhumans"
+              ? "characters"
+              : "highlights"
+        }...`}
+      />
 
       {/* Grid */}
       <div className="relative min-h-[220px] flex-1">
@@ -222,7 +207,7 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
                   type="button"
                   onClick={() => handleInsert(file)}
                   title={name}
-                  className="group relative flex aspect-square flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md active:translate-y-0 active:scale-95 dark:border-slate-800 dark:bg-slate-850 dark:hover:border-indigo-500/50 dark:hover:shadow-slate-950/30"
+                  className="group relative flex aspect-square flex-col items-center justify-center rounded-lg border border-slate-200 bg-white p-2 transition-colors hover:border-blue-400 hover:bg-blue-50/30 active:scale-95"
                 >
                   <div className="flex size-full items-center justify-center">
                     <img
@@ -230,19 +215,19 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
                       alt={name}
                       loading="lazy"
                       decoding="async"
-                      className={`max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-110 ${
+                      className={`max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105 ${
                         activeTab === "Highlights" && isDark ? "invert" : ""
                       }`}
                     />
                   </div>
 
                   {isAdded && (
-                    <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-indigo-600/90 text-white backdrop-blur-[1px] animate-in fade-in zoom-in-75 duration-150">
+                    <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-blue-600/90 text-white backdrop-blur-[1px] animate-in fade-in zoom-in-75 duration-150">
                       <Check className="size-4 stroke-[3]" />
                     </div>
                   )}
 
-                  <span className="pointer-events-none absolute bottom-1 truncate px-1 text-[9px] font-medium text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 dark:text-slate-500">
+                  <span className="pointer-events-none absolute bottom-1 truncate px-1 text-[9px] font-medium text-slate-400 opacity-0 transition-opacity group-hover:opacity-100">
                     {name}
                   </span>
                 </button>

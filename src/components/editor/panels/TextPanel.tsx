@@ -17,7 +17,6 @@ import { useEditor, newText, type TextElement } from "@/store/editor";
 import { useSettings } from "@/store/settings";
 import { ensureFontFamily } from "@/lib/fontLoader";
 import { PanelHeader, SearchField, ChipGroup, SegmentedControl } from "../ui/selectors";
-export { PanelHeader } from "../ui/selectors";
 
 type TextPresetDef = {
   id: string;

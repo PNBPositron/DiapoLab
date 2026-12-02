@@ -784,6 +784,68 @@ aside.editor-ui {
   background: rgba(51, 65, 85, 0.95) !important;
 }
 
+/* ── Dark mode for body-portaled dialogs & overlays ──────────────────────── */
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) {
+  color-scheme: dark;
+  background-color: #101a2e !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+  color: #e2e8f0 !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) [class*="bg-white"]:not([data-slide-thumb]):not([data-slide-thumb] *):not([style*="background"]):not(.rounded-full) {
+  background-color: #16213a !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) [class*="bg-slate-50"]:not([data-slide-thumb]):not([data-slide-thumb] *):not([style*="background"]) {
+  background-color: #0d1629 !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is([class*="bg-slate-100"], [class*="bg-slate-200"]):not([data-slide-thumb]):not([data-slide-thumb] *):not([style*="background"]) {
+  background-color: rgba(148, 163, 184, 0.14) !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is([class*="bg-blue-50"], [class*="bg-blue-100"]):not([data-slide-thumb]):not([data-slide-thumb] *):not([style*="background"]) {
+  background-color: rgba(37, 99, 235, 0.18) !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is([class*="bg-rose-50"], [class*="bg-rose-100"]):not([data-slide-thumb]):not([data-slide-thumb] *) {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is([class*="bg-emerald-50"], [class*="bg-emerald-100"]):not([data-slide-thumb]):not([data-slide-thumb] *) {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is([class*="border-slate-1"], [class*="border-slate-2"], [class*="border-slate-3"], [class*="border-blue-1"], [class*="border-blue-2"]):not([data-slide-thumb]):not([data-slide-thumb] *) {
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is([class*="text-slate-3"], [class*="text-slate-4"], [class*="text-slate-5"]):not([data-slide-thumb]):not([data-slide-thumb] *):not([style*="color"]) {
+  color: #94a3b8 !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is([class*="text-slate-6"], [class*="text-slate-7"]):not([data-slide-thumb]):not([data-slide-thumb] *):not([style*="color"]) {
+  color: #cbd5e1 !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is([class*="text-slate-8"], [class*="text-slate-9"]):not([data-slide-thumb]):not([data-slide-thumb] *):not([style*="color"]) {
+  color: #f1f5f9 !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is([class*="text-blue-6"], [class*="text-blue-7"]):not([class*="bg-blue-6"]):not([data-slide-thumb]):not([data-slide-thumb] *):not([style*="color"]) {
+  color: #93c5fd !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is(input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select):not([data-slide-thumb] *) {
+  background-color: #0d1629 !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+  color: #f1f5f9 !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) :is(input, textarea)::placeholder {
+  color: #64748b !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) [class*="bg-blue-6"][class*="text-white"] {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
+body.editor-dark-modals :is([role="dialog"], [data-editor-modal]) [class*="bg-rose-6"][class*="text-white"] {
+  background-color: #e11d48 !important;
+  color: #ffffff !important;
+}
+body.editor-dark-modals [data-editor-color-popover] {
+  background-color: #101a2e !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+  color: #f1f5f9 !important;
+}
+
 /* ── Animated icons: micro-animations on the canvas and while presenting ── */
 .icon-anim-pulse { animation: diapolab-icon-pulse 1.6s ease-in-out infinite; transform-origin: center; }
 .icon-anim-spin { animation: diapolab-icon-spin 3.2s linear infinite; transform-origin: center; }

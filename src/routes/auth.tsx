@@ -91,11 +91,11 @@ function AuthPage() {
         </Link>
       </div>
 
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_16px_44px_-18px_rgba(15,23,42,0.12)] lg:grid-cols-2">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:grid-cols-2">
         {/* Left panel — brand & highlights */}
         <div className="hidden flex-col justify-between border-r border-slate-200 bg-slate-50/70 p-10 text-slate-900 lg:flex">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src="/favicon.ico" alt="DiapoLab" className="size-9 rounded-xl object-contain" />
+            <img src="/favicon.ico" alt="DiapoLab" className="size-9 rounded-lg object-contain" />
             <span className="font-display text-base font-semibold tracking-tight text-slate-900">
               DiapoLab
             </span>
@@ -125,7 +125,7 @@ function AuthPage() {
                   key={text}
                   className="flex items-center gap-3 text-xs font-medium text-slate-700"
                 >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-blue-600">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-blue-600">
                     <Icon className="size-4" />
                   </span>
                   {text}
@@ -162,7 +162,7 @@ function AuthPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ada Lovelace"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+                  className="w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                 />
               </Field>
             )}
@@ -173,7 +173,7 @@ function AuthPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+                className="w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
               />
             </Field>
             <Field label="Password">
@@ -185,7 +185,7 @@ function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+                  className="w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                 />
                 <button
                   type="button"

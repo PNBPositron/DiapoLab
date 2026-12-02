@@ -80,6 +80,7 @@ export function MyDesignsDialog({
       onClick={onClose}
     >
       <div
+        {...(!embedded ? { "data-editor-modal": "", role: "dialog", "aria-modal": true } : {})}
         className={
           embedded
             ? "w-full overflow-hidden bg-white"
@@ -151,7 +152,7 @@ export function MyDesignsDialog({
           )}
 
           {error && (
-            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-600">
+            <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-600">
               {error}
             </div>
           )}
@@ -164,8 +165,8 @@ export function MyDesignsDialog({
           )}
 
           {items && items.length === 0 && (
-            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 py-16 text-center">
-              <div className="flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-400">
+            <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50/50 py-16 text-center">
+              <div className="flex size-12 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400">
                 <FilePlus2 className="size-5" />
               </div>
               <div>
@@ -178,7 +179,7 @@ export function MyDesignsDialog({
           )}
 
           {filtered && items && items.length > 0 && filtered.length === 0 && (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 py-14 text-center">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-200 bg-slate-50/50 py-14 text-center">
               <p className="text-sm font-semibold text-slate-700">No matching projects</p>
               <p className="text-xs text-slate-500">No saved design matches “{query}”.</p>
             </div>

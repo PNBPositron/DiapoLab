@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useEditor, type Page } from "@/store/editor";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { PanelHeader } from "./TextPanel";
+import { PanelHeader } from "../ui/selectors";
 import {
   listPublicTemplates,
   listTemplateLikeCounts,
@@ -291,7 +291,7 @@ export function TemplatesPanel() {
         <label
           className={`group flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-2 py-3 text-center transition-colors hover:border-blue-300 hover:bg-white ${importingPptx ? "pointer-events-none opacity-60" : ""}`}
         >
-          <span className="grid size-8 place-items-center rounded-md bg-slate-100 text-slate-700 transition-colors group-hover:bg-slate-900 group-hover:text-white">
+          <span className="grid size-8 place-items-center rounded-md bg-slate-100 text-slate-700 transition-colors group-hover:bg-blue-600 group-hover:text-white">
             {importingPptx ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (

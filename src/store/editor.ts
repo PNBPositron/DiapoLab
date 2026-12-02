@@ -1166,7 +1166,6 @@ export function getOrientationLabel(w: number, h: number): "Square" | "Landscape
 
 export type Tool =
   | "home"
-  | "agent"
   | "text"
   | "elements"
   | "design"
@@ -1306,6 +1305,12 @@ type State = {
   togglePageHiddenInPresent: (index: number) => void;
   /** find & replace across every text field of the whole deck (one undo step) */
   replaceAllText: (find: string, replaceWith: string, matchCase?: boolean) => number;
+  /** apply translated slide(s) or duplicated translated pages in one undo step */
+  applyTranslatedPages: (
+    nextPages: Page[],
+    nextCurrentIndex: number,
+    keepSelection?: boolean,
+  ) => void;
   // Master style: push the current page's look to the whole deck
   applyBackgroundToDeck: () => void;
   applyTransitionToDeck: () => void;
@@ -2769,6 +2774,17 @@ export const useEditor = create<State>((set, get) => {
       pushHistory();
       set(syncCurrent(next, currentIndex));
       return count;
+    },
+    applyTranslatedPages: (nextPages, nextCurrentIndex, keepSelection) => {
+      if (!nextPages || nextPages.length === 0) return;
+      const safeIdx = Math.max(0, Math.min(nextPages.length - 1, nextCurrentIndex));
+      pushHistory();
+      const { selectedId, selectedIds } = get();
+      set({
+        ...syncCurrent(nextPages, safeIdx),
+        selectedId: keepSelection ? selectedId : null,
+        selectedIds: keepSelection ? selectedIds : [],
+      });
     },
 
     // ---- Master style: current page becomes the deck-wide template ----

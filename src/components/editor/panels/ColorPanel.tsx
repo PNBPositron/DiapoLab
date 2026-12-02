@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useEditor } from "@/store/editor";
 import { PanelHeader, SegmentedControl } from "../ui/selectors";
 import { ColorPicker } from "../ColorPicker";
-import { ImagePlus, X, Link2, Plus } from "lucide-react";
+import { ImagePlus, Palette, X, Link2, Plus } from "lucide-react";
 import { prepareImage } from "@/lib/image-assets";
 
 type GradientStop = { color: string; pos: number };
@@ -65,14 +65,12 @@ export function ColorPanel() {
   };
 
   return (
-    <div className="space-y-4">
-      <PanelHeader title="Background" />
+    <div className="panel-content space-y-3.5">
+      <PanelHeader kicker="Background" title="Slide fill & backdrop" icon={Palette} />
 
       {/* ------- Image de fond ------- */}
-      <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] mx-4">
-        <div className="text-[10px] font-semibold tracking-wide text-slate-500">
-          Background image
-        </div>
+      <div className="space-y-2.5 rounded-lg border border-slate-200 bg-white p-3">
+        <div className="text-[11px] font-semibold text-slate-500">Background image</div>
 
         {bgImage ? (
           <div className="relative">
@@ -83,7 +81,7 @@ export function ColorPanel() {
             />
             <button
               onClick={() => setBgImage(undefined)}
-              className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-white/90 text-slate-500 shadow-sm backdrop-blur transition hover:bg-red-50 hover:text-red-500"
+              className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-md bg-white/90 text-slate-500 shadow-sm backdrop-blur transition hover:bg-rose-50 hover:text-rose-500"
               title="Remove"
             >
               <X className="size-3" />
@@ -92,7 +90,7 @@ export function ColorPanel() {
         ) : (
           <button
             onClick={() => fileRef.current?.click()}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-2 py-2.5 text-[11px] text-slate-500 transition hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-600"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-2 py-2.5 text-[11px] text-slate-500 transition hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-600"
           >
             <ImagePlus className="size-3.5" /> {uploading ? "Preparing image…" : "Upload image"}
           </button>
@@ -113,7 +111,7 @@ export function ColorPanel() {
             {uploadError}
           </p>
         )}
-        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 transition focus-within:border-blue-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-500/10">
+        <div className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 transition focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/15">
           <Link2 className="size-3.5 shrink-0 text-slate-400" />
           <input
             type="url"
@@ -140,16 +138,14 @@ export function ColorPanel() {
       </div>
 
       {/* ------- Couleur de fond (palette) ------- */}
-      <div className="space-y-2.5 px-4">
-        <div className="text-[10px] font-semibold tracking-wide text-slate-500">
-          Background color
-        </div>
+      <div className="space-y-2.5">
+        <div className="text-[11px] font-semibold text-slate-500">Background color</div>
         <div className="flex gap-2">
           <button
             onClick={() => setOpenPicker(openPicker === "bg" ? null : "bg")}
-            className={`grid size-11 shrink-0 place-items-center rounded-xl border transition ${
+            className={`grid size-10 shrink-0 place-items-center rounded-md border transition ${
               openPicker === "bg"
-                ? "border-blue-500 ring-4 ring-blue-500/10"
+                ? "border-blue-500 ring-2 ring-blue-500/15"
                 : "border-slate-200 hover:border-blue-300"
             }`}
             style={{ background: bgColor.startsWith("#") ? bgColor : "#0a0f1f" }}
@@ -160,11 +156,11 @@ export function ColorPanel() {
             value={bgColor}
             onChange={(e) => setBg(e.target.value)}
             spellCheck={false}
-            className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
+            className="h-10 min-w-0 flex-1 rounded-md border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15"
           />
         </div>
         {openPicker === "bg" && (
-          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+          <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
             <ColorPicker
               value={bgColor.startsWith("#") ? bgColor : "#0a0f1f"}
               onChange={(hex) => setBg(hex)}
@@ -174,10 +170,8 @@ export function ColorPanel() {
       </div>
 
       {/* ------- Backdrop presets ------- */}
-      <div className="space-y-2 px-4">
-        <div className="text-[10px] font-semibold tracking-wide text-slate-500">
-          Backdrop presets
-        </div>
+      <div className="space-y-2">
+        <div className="text-[11px] font-semibold text-slate-500">Backdrop presets</div>
         <div className="grid grid-cols-5 gap-1.5">
           {SLIDE_BG_PRESETS.map((p) => {
             const active = bgColor === p.value && !bgImage;
@@ -191,7 +185,7 @@ export function ColorPanel() {
                   setBgImage(undefined);
                   setBg(p.value);
                 }}
-                className={`h-8 rounded-lg border transition ${
+                className={`h-8 rounded-md border transition ${
                   active
                     ? "border-blue-600 ring-2 ring-blue-500/30"
                     : "border-slate-200 hover:border-slate-400"
@@ -204,12 +198,10 @@ export function ColorPanel() {
       </div>
 
       {/* ------- Dégradé custom ------- */}
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] mx-4">
-        <div className="text-[10px] font-semibold tracking-wide text-slate-500">
-          Custom gradient
-        </div>
+      <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3">
+        <div className="text-[11px] font-semibold text-slate-500">Custom gradient</div>
         <button
-          className="h-16 w-full rounded-xl border border-slate-200 transition-all duration-300 hover:border-blue-300 hover:shadow-[0_8px_20px_rgba(37,99,235,0.15)]"
+          className="h-16 w-full rounded-lg border border-slate-200 transition-colors hover:border-blue-400"
           style={{ background: customGradient }}
           onClick={() => {
             setBgImage(undefined);
@@ -261,7 +253,7 @@ export function ColorPanel() {
             </div>
           ))}
           {openPicker !== null && openPicker !== "bg" && stops[openPicker] && (
-            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+            <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
               <ColorPicker
                 value={stops[openPicker].color}
                 onChange={(hex) =>

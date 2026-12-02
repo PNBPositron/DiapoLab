@@ -97,7 +97,7 @@ export function SelectionToolbar() {
             onClick={() =>
               update(el.id, { fontWeight: (text.fontWeight ?? 500) >= 700 ? 500 : 700 } as never)
             }
-            className={`${btn} ${(text.fontWeight ?? 500) >= 700 ? "!bg-slate-900 !text-white" : ""}`}
+            className={`${btn} ${(text.fontWeight ?? 500) >= 700 ? "!bg-blue-600 !text-white" : ""}`}
           >
             <Bold className="size-3.5" />
           </button>

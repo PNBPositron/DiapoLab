@@ -28,8 +28,8 @@ import {
   Scale,
   ShieldCheck,
   Search,
+  Languages,
   Wallpaper,
-  Sparkles,
 } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { saveDesign, publishAsTemplate, createPrivateShare } from "@/lib/designs";
@@ -421,6 +421,15 @@ export function Toolbar() {
           >
             <Search className="h-4 w-4" strokeWidth={2} />
           </button>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("diapolab:open-translate"))}
+            title="Translate slide"
+            aria-label="Translate slide"
+            className="flex h-7 w-7 items-center justify-center rounded text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <Languages className="h-4 w-4" strokeWidth={2} />
+          </button>
           <div className="relative" ref={bgRef}>
             <button
               type="button"
@@ -450,18 +459,6 @@ export function Toolbar() {
 
         {/* File & primary actions */}
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setTool("agent");
-              window.dispatchEvent(new CustomEvent("diapolab:open-sidebar"));
-            }}
-            title="Open AI Slide Agent"
-            className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md border border-blue-200 bg-blue-50/75 px-3 text-xs font-semibold text-blue-700 transition-colors hover:border-blue-300 hover:bg-blue-100/80"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-blue-600" strokeWidth={2} />
-            <span className="hidden sm:inline">AI Agent</span>
-          </button>
           {user ? (
             <button
               onClick={handleSave}
@@ -628,7 +625,12 @@ export function Toolbar() {
       {/* Published link notification */}
       {shareLink && (
         <div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/35 p-4">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl animate-in fade-in zoom-in-95">
+          <div
+            data-editor-modal=""
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl animate-in fade-in zoom-in-95"
+          >
             <div className="flex items-center gap-2 font-display text-sm font-semibold text-blue-600">
               <CheckCircle2 className="size-4" /> Published successfully
             </div>
@@ -704,9 +706,7 @@ function LargeModernHamburger({
         aria-label="Toggle Navigation Menu"
         title="Menu"
         className={`group relative flex h-7 w-7 items-center justify-center rounded transition-colors ${
-          open
-            ? "bg-slate-900 text-white"
-            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          open ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
         }`}
       >
         <div className="relative flex h-3 w-3.5 flex-col justify-between">
@@ -837,7 +837,7 @@ function MenuCardItem({
       onClick={onClick}
       disabled={disabled}
       className={`group flex w-full items-center justify-between rounded-md p-2 text-left transition-colors disabled:pointer-events-none disabled:opacity-50 ${
-        isDestructive ? "hover:bg-red-50/70" : "hover:bg-slate-100"
+        isDestructive ? "hover:bg-rose-50/70" : "hover:bg-slate-100"
       }`}
     >
       <div className="flex items-center gap-3">
@@ -849,7 +849,7 @@ function MenuCardItem({
         <div className="flex flex-col">
           <span
             className={`text-xs font-semibold leading-tight ${
-              isDestructive ? "text-red-700" : "text-slate-800"
+              isDestructive ? "text-rose-700" : "text-slate-800"
             }`}
           >
             {title}
@@ -911,7 +911,7 @@ function UserMenu({ email, onEditProfile }: { email: string; onEditProfile: () =
           </button>
           <button
             onClick={() => signOut()}
-            className="mt-0.5 flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+            className="mt-0.5 flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign out</span>
