@@ -65,7 +65,8 @@ export const Route = createFileRoute("/wiki")({
               name: "Where are my designs stored?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Locally in your browser, and in your account when you sign in. Publish or share to move them onto the server.",
+                text: "Locally in your browser, and in your account when you sign
+ in. Publish or share to move them onto the server.",
               },
             },
             {
@@ -107,7 +108,8 @@ const SECTIONS = [
   { id: "shortcuts", label: "Shortcuts", icon: <Keyboard className="size-3.5" /> },
   { id: "effects", label: "Effects & motion", icon: <WandSparkles className="size-3.5" /> },
   { id: "accessibility", label: "Dark mode & a11y", icon: <Moon className="size-3.5" /> },
-  { id: "publishing", label: "Publishing & sharing", icon: <Share2 className="size-3.5" /> },
+  { id: "publishing", l
+abel: "Publishing & sharing", icon: <Share2 className="size-3.5" /> },
   { id: "faq", label: "FAQ", icon: <CircleHelp className="size-3.5" /> },
 ];
 
@@ -159,7 +161,7 @@ const PANELS = [
   },
   {
     icon: <Sparkles className="size-4" />,
-    name: "AI Agent",
+    name: "Agent",
     desc: "Chat with the AI Slide Agent to generate or redesign slides on your canvas.",
   },
 ];
@@ -171,7 +173,8 @@ const ELEMENTS: Array<[string, string]> = [
   ],
   [
     "Shapes",
-    "Seventy-six vector shapes in six searchable categories (Basics, Arrows & Flow, Callouts, Stars & Nature, Cyber and Decorative), with five insert styles, plus fills, gradients, strokes and visual effects.",
+    "Seventy-six vector shapes in six searchable categories (Basics, Arrows & Flow, Callouts, Stars & Nature, Cyber and Decorative), with five insert styl
+es, plus fills, gradients, strokes and visual effects.",
   ],
   ["Icons", "A searchable icon library, recolorable per element, with animated icons."],
   [
@@ -220,7 +223,8 @@ const SHORTCUTS: Array<[string, string]> = [
   ["Ctrl K", "Toggle the command palette"],
   ["Ctrl Z", "Undo (Ctrl Shift Z redoes)"],
   ["Ctrl C / V", "Copy and paste the selection"],
-  ["Ctrl D", "Duplicate the selection"],
+  ["Ctrl D", "Du
+plicate the selection"],
   ["Del", "Delete the selection"],
   ["Ctrl F", "Find and replace across the whole deck"],
   ["Arrows", "Nudge the selection (Shift = 10 px steps)"],
@@ -264,7 +268,8 @@ function Wiki() {
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-600"
+              className="inline-flex items-center gap-1.5 rounded-full border 
+border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-600"
             >
               <ArrowLeft className="size-3.5" /> Back to editor
             </Link>
@@ -308,7 +313,8 @@ function Wiki() {
               {s.label}
             </a>
           ))}
-        </aside>
+     
+   </aside>
 
         {/* Content */}
         <main className="min-w-0 flex-1 space-y-6">
@@ -343,7 +349,8 @@ function Wiki() {
             </p>
             <p>
               Two more helpers live in the pages bar: the <strong>slide grid</strong> button opens
-              an overview of every slide, so you can jump anywhere or reorder the deck at a glance,
+       
+       an overview of every slide, so you can jump anywhere or reorder the deck at a glance,
               and the <strong>eye</strong> toggle on any slide hides it from the presentation — the
               deck keeps it while editing, but the audience never sees it during Present.
             </p>
@@ -385,7 +392,8 @@ function Wiki() {
               Hover the left rail to open the sidebar, or click a tool to pin it open. Each tool is
               a panel with its own job. Hide or show panels in{" "}
               <strong>Settings → Visible panels</strong>, and press <Kbd>Esc</Kbd> to unpin. Use the{" "}
-              <strong>Layers</strong> panel under Design to toggle visibility, lock, reorder and
+              <strong>Layers</strong> panel under Design to toggle vis
+ibility, lock, reorder and
               multi-select elements.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -424,7 +432,8 @@ function Wiki() {
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {ELEMENTS.map(([name, desc]) => (
-                <div
+   
+             <div
                   key={name}
                   className="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-slate-300"
                 >
@@ -458,7 +467,8 @@ function Wiki() {
               each plugin. Apps of type <strong>runtime</strong> run your HTML in a sandboxed iframe
               with a tiny <code>diapolab.insert()</code> API that places elements on the slide, and
               any imported plugin can be exported back to portable code to share or publish it.
-            </p>
+            
+</p>
             <Callout icon={<Zap className="size-3.5" />}>
               Plugin widgets behave like native elements: they are restyled by the inspector, group
               as one block, and can be saved inside any deck.
@@ -500,7 +510,8 @@ function Wiki() {
               Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> anywhere in the editor to open the command
               palette. It fuzzy-searches across actions, insertions, shortcuts, feature guides,
               add-on widgets and links, and remembers your recent commands. Type “insert chart”,
-              “group”, or “undo”, navigate with the arrow keys, run with <Kbd>↵</Kbd>, close with{" "}
+             
+ “group”, or “undo”, navigate with the arrow keys, run with <Kbd>↵</Kbd>, close with{" "}
               <Kbd>Esc</Kbd>.
             </p>
           </Section>
@@ -541,7 +552,8 @@ function Wiki() {
           "x": 140, "y": 180, "width": 1100, "height": 150,
           "text": "Ship better ideas",
           "fontSize": 76, "fontFamily": "Inter", "fontWeight": 700,
-          "color": "#0F172A", "align": "left"
+          "color": "#0F172A", "ali
+gn": "left"
         },
         {
           "id": "hero-1", "type": "shape",
@@ -586,7 +598,8 @@ function Wiki() {
               Choose how the agent applies its work with the action mode: <strong>Auto</strong>{" "}
               decides the best operation, <strong>Add</strong> inserts slides after the current one,{" "}
               <strong>Slide</strong> rebuilds the current slide, and <strong>Deck</strong> creates a
-              whole new deck. Pick a slide count (Auto, 1, 3, 5 or 7) and a visual style — Minimal,
+              whole new deck. Pick a slide count
+ (Auto, 1, 3, 5 or 7) and a visual style — Minimal,
               Editorial, Midnight, Aurora, Cyber, Glass, Nordic or Sunset — or leave both on Auto to
               match the topic and brand kit.
             </p>
@@ -623,7 +636,8 @@ function Wiki() {
               presenter view (notes, timer and next slide), <Kbd>R</Kbd> replays the slide
               animations, and <Kbd>Esc</Kbd> leaves the presentation.
             </p>
-            <p className="mt-3">
+      
+      <p className="mt-3">
               <strong>Presenter toolkit:</strong> the presentation HUD doubles as a live annotation
               layer. <Kbd>L</Kbd> turns the cursor into a <strong>laser pointer</strong> with a
               glowing trail, <Kbd>D</Kbd> lets you <strong>draw ink</strong> directly on the slide
@@ -633,7 +647,7 @@ function Wiki() {
               <strong>slide overview grid</strong>, just like in the editor.
             </p>
             <p className="mt-3">
-              The same HUC can <strong>auto-play</strong> the deck: set the interval in seconds,
+              The same HUD can <strong>auto-play</strong> the deck: set the interval in seconds,
               toggle looping, and the presentation advances on its own while respecting hidden
               slides. Settings gathers the matching display options: auto-hide the controls and
               cursor after inactivity, hide the ink annotations, the 3D stage button or the slide
@@ -654,7 +668,8 @@ function Wiki() {
                 five true 3D scene transitions rendered in WebGL:{" "}
                 <strong>cube, carousel, flip, fold and helix</strong>. Pick one per slide from the
                 dock under the canvas, with a live preview, and filter the picker by category —{" "}
-                <strong>All</strong>, <strong>Classic</strong>, <strong>Glitch</strong>,{" "}
+                <strong>All</strong>, <strong>Classic</strong>, <strong>Glitch</strong>,{
+" "}
                 <strong>Cinema</strong> or <strong>3D</strong> — to find the right transition
                 faster. A short sound can accompany each
                 transition: enable <strong>Slide sound effects</strong> in Settings and pick a soft
@@ -686,6 +701,7 @@ function Wiki() {
                 <strong>Audio & music</strong> — attach audio cues to elements, and set a background
                 music track per slide. Everything stays synced to the slide timeline while
                 presenting.
+
               </li>
               <li>
                 <strong>Keyframe animations</strong> — capture any element state on a timeline and
@@ -700,209 +716,6 @@ function Wiki() {
                 blobs and more.
               </li>
               <li>
-                <strong>Image filters</strong> — brightness, contrast, saturation, temperature and
-                tint, blur, sepia and hue-rotate, plus live glitch, pixelate, posterize and
-                film-grain noise effects.
-              </li>
-              <li>
-                <strong>Gradients</strong> — build multi-stop gradients with up to six color stops
-                and position sliders, for element fills and slide backgrounds alike.
-              </li>
-              <li>
-                <strong>3D transforms</strong> — add perspective, rotate on X/Y, and optional
-                cursor-following tilt in presentation mode.
-              </li>
-              <li>
-                <strong>Interactions</strong> — hover effects (glitch, color, gradient) and
-                click-to-jump so any element can navigate to another slide during a presentation.
-              </li>
-            </ul>
-          </Section>
+                <strong>Image filters</strong> — brightness, contrast, saturation, temperature a
 
-          <Section
-            id="accessibility"
-            icon={<Moon className="size-4" />}
-            kicker="Comfort"
-            title="Dark mode & accessibility"
-          >
-            <p>
-              Toggle <strong>dark mode</strong> with the moon/sun pill at the bottom of the tool
-              rail. The whole editor chrome switches to dark — panels, toolbar, zoom dock and
-              scrollbars — while the canvas keeps your slide's own colors, so what you design is
-              exactly what your audience sees.
-            </p>
-            <p>
-              The built-in <strong>accessibility checker</strong> (in Settings) checks the current
-              slide for WCAG contrast issues, fonts that are too small to read from a distance, and
-              elements that sit outside the visible canvas, so you can fix them before presenting.
-            </p>
-            <p>
-              Settings also gathers the rest of the comfort options: an{" "}
-              <strong>editor theme</strong> picker for the chrome, with a{" "}
-              <strong>Theme Studio</strong> to build a custom theme from color tokens and save it on
-              this device or publish it to the marketplace, plus{" "}
-              <strong>toolbar &amp; sidebar tints</strong> (a preset palette from Pure White and
-              Frost Slate to Obsidian and Midnight Blue) with a <strong>Liquid Glass</strong> option
-              for a translucent chrome, a <strong>canvas grid</strong> toggle, a{" "}
-              <strong>workspace background</strong> behind the canvas (a preset backdrop, a solid
-              tint or your own image), and <strong>reduced motion</strong> controls with duration
-              and spring sliders for panel animations. Preferences are stored on the device.
-            </p>
-          </Section>
-
-          <Section
-            id="publishing"
-            icon={<Share2 className="size-4" />}
-            kicker="Community"
-            title="Publishing & sharing"
-          >
-            <p>
-              <FileUp className="mr-1 inline size-3.5 text-blue-500" />
-              <strong>Publish a template</strong> — from the toolbar menu, share your deck with the
-              community. It appears in the Home panel and on the{" "}
-              <Link to="/marketplace" className="font-medium text-blue-600 underline">
-                marketplace
-              </Link>
-              , and you can rename or unpublish it at any time from{" "}
-              <strong>Settings → My published templates</strong>.
-            </p>
-            <p className="mt-2">
-              <Presentation className="mr-1 inline size-3.5 text-blue-500" />
-              <strong>Share a deck</strong> — the share button copies a private share link. Anyone
-              with the link opens a clean view-only page with a Present button and a page counter,
-              without ever seeing your editor. Manage your links from{" "}
-              <strong>Settings → Private share links</strong>: copy them again or revoke any link,
-              cutting off access instantly.
-            </p>
-            <p className="mt-2">
-              <strong>Export & import</strong> — the Export menu saves the current slide as PNG or
-              JPG, the whole deck as PDF, PPTX, HTML, Markdown or MP4, an animated GIF, or the editable JSON
-              source file. The import button brings .pptx decks and .json designs back into the
-              editor.
-            </p>
-            <p className="mt-2">
-              <strong>Creator profiles</strong> — sign in to set a username, display name and
-              avatar. Your published templates appear on your public profile page, and other users
-              can follow your work by subscribing to you from the marketplace and their profile
-              pages.
-            </p>
-            <p className="mt-2">
-              <Plug className="mr-1 inline size-3.5 text-blue-500" />
-              <strong>Cloud saving</strong> — sign in to save your designs online and reopen them
-              from the Projects panel on any device.
-            </p>
-          </Section>
-
-          <Section
-            id="faq"
-            icon={<CircleHelp className="size-4" />}
-            kicker="FAQ"
-            title="Frequently asked questions"
-          >
-            <Faq q="Is DiapoLab free?">
-              Yes. The editor, templates and themes are free to use and remix.
-            </Faq>
-            <Faq q="Where are my designs stored?">
-              Locally in your browser, and in your account when you sign in. Publish or share to
-              move them onto the server.
-            </Faq>
-            <Faq q="Can I import and export PowerPoint files?">
-              Yes. The import button brings a .pptx into the editor, and the Export menu writes
-              .pptx, PDF and more.
-            </Faq>
-            <Faq q="How do I report a bug?">
-              Open an issue directly on{" "}
-              <a
-                href="https://github.com/PNBPositron/DiapoLab/issues"
-                className="font-medium text-blue-600 underline"
-              >
-                GitHub
-              </a>
-              , or use the command palette (<Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>) and search “report a bug”.
-            </Faq>
-          </Section>
-
-          <footer className="border-t border-slate-200 pt-6">
-            <div className="flex flex-wrap gap-2">
-              {[
-                { to: "/" as const, label: "Editor" },
-                { to: "/marketplace" as const, label: "Marketplace" },
-                { to: "/mcp-guide" as const, label: "MCP guide" },
-                { to: "/privacypolicy" as const, label: "Privacy policy" },
-                { to: "/license" as const, label: "License" },
-              ].map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 transition hover:border-blue-300 hover:text-blue-600"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </footer>
-        </main>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Small building blocks ---------- */
-
-function Section({
-  id,
-  icon,
-  kicker,
-  title,
-  children,
-}: {
-  id: string;
-  icon: React.ReactNode;
-  kicker: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} className="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6">
-      <div className="flex items-center gap-2">
-        <span className="grid size-8 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
-          {icon}
-        </span>
-        <p className="text-xs font-semibold text-blue-600">{kicker}</p>
-      </div>
-      <h2 className="mt-2 font-display text-lg font-semibold tracking-tight text-slate-900">
-        {title}
-      </h2>
-      <div className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600">{children}</div>
-    </section>
-  );
-}
-
-function Kbd({ children }: { children: React.ReactNode }) {
-  return (
-    <kbd className="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-700">
-      {children}
-    </kbd>
-  );
-}
-
-function Callout({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50/50 px-4 py-3 text-xs leading-relaxed text-blue-900">
-      <span className="mt-0.5 shrink-0 text-blue-600">{icon}</span>
-      <span>{children}</span>
-    </div>
-  );
-}
-
-function Faq({ q, children }: { q: string; children: React.ReactNode }) {
-  return (
-    <details className="group rounded-2xl border border-slate-200 bg-white px-4 py-3 [&_summary::-webkit-details-marker]:hidden">
-      <summary className="flex cursor-pointer items-center justify-between gap-3 text-xs font-semibold text-slate-800">
-        {q}
-        <ChevronRight className="size-3.5 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
-      </summary>
-      <p className="mt-2 text-xs leading-relaxed text-slate-600">{children}</p>
-    </details>
-  );
-}
+... [Content truncated]
