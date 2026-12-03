@@ -113,6 +113,9 @@ export default (configEnv: ConfigEnv) => {
     },
     tanstackStart: {
       server: { entry: "server" },
+      router: {
+        routeFileIgnorePattern: "^api\\.slide-agent\\.ts$",
+      },
     },
   })(configEnv);
 };
