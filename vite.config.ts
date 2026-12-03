@@ -12,9 +12,12 @@ function nitroCompatPlugin() {
   return {
     name: "nitro-vercel-compat",
     enforce: "pre" as const,
-    resolveId(source: string) {
+    resolveId(this: { environment?: { config?: { consumer?: string } } }, source: string) {
       if (source === "cloudflare:workers") {
         return { id: source, external: true };
+      }
+      if (source === "https" && this.environment?.config?.consumer === "server") {
+        return { id: "node:https", external: true };
       }
       return null;
     },
