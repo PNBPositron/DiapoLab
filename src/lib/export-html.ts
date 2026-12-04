@@ -2082,7 +2082,10 @@ export async function exportHTML(name: string): Promise<void> {
 
   const title = designName || name || "DiapoLab presentation";
   const fontLinks = collectGoogleFontUrls(slidesToExport.map((s) => s.page))
-    .map((href) => `<link rel="stylesheet" href="${escapeHtmlAttr(href)}" />`)
+    .map((href) => {
+      const safeHref = escapeHtmlAttr(href);
+      return `<link rel="stylesheet" href="${safeHref}" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="${safeHref}" /></noscript>`;
+    })
     .join("\n  ");
   const appCss = collectDocumentCss().replaceAll("</style", "<\\/style");
   const extraCss = PLAYER_EXTRA_CSS.replaceAll("</style", "<\\/style");
