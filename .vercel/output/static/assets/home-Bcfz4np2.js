@@ -1,0 +1,1 @@
+import{j as e,a8 as t}from"./index-gO8kuSBG.js";function s(){return e.jsxDEV(t,{to:"/"},void 0,!1,{fileName:"/app/applet/src/routes/home.tsx?tsr-split=component",lineNumber:3,columnNumber:10},this)}export{s as component};
