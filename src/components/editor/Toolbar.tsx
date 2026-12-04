@@ -45,7 +45,6 @@ import {
   exportJPG,
   exportPPTX,
   exportPDF,
-  exportHTML,
   exportGIF,
   exportMarkdown,
   exportJSON,
@@ -165,7 +164,7 @@ export function Toolbar() {
   }, [savedAt]);
 
   const [exporting, setExporting] = useState<
-    null | "png" | "jpg" | "pdf" | "pptx" | "html" | "gif" | "markdown" | "json"
+    null | "png" | "jpg" | "pdf" | "pptx" | "gif" | "markdown" | "json"
   >(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [bgOpen, setBgOpen] = useState(false);
@@ -177,9 +176,7 @@ export function Toolbar() {
   const titleInputRef = useRef<HTMLInputElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
 
-  const runExport = async (
-    kind: "png" | "jpg" | "pdf" | "pptx" | "html" | "gif" | "markdown" | "json",
-  ) => {
+  const runExport = async (kind: "png" | "jpg" | "pdf" | "pptx" | "gif" | "markdown" | "json") => {
     setExportOpen(false);
     setExporting(kind);
     try {
@@ -188,7 +185,6 @@ export function Toolbar() {
       else if (kind === "jpg") await exportJPG(n);
       else if (kind === "pdf") await exportPDF(n);
       else if (kind === "pptx") await exportPPTX(n);
-      else if (kind === "html") await exportHTML(n);
       else if (kind === "markdown") exportMarkdown(n);
       else if (kind === "json") exportJSON(n);
       else await exportGIF(n);
@@ -512,28 +508,24 @@ export function Toolbar() {
                 <div className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-400">
                   Export format
                 </div>
-                {(["png", "jpg", "pdf", "pptx", "html", "markdown", "json", "gif"] as const).map(
-                  (k) => (
-                    <button
-                      key={k}
-                      onClick={() => runExport(k)}
-                      className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs text-slate-700 transition-colors hover:bg-slate-100"
-                    >
-                      <span className="font-semibold text-slate-800">.{k.toUpperCase()}</span>
-                      <span className="font-mono text-[11px] tabular-nums text-slate-400">
-                        {k === "png"
-                          ? "Current slide"
-                          : k === "html"
-                            ? "Interactive"
-                            : k === "gif"
-                              ? "Animated"
-                              : k === "json"
-                                ? "Source file"
-                                : "All slides"}
-                      </span>
-                    </button>
-                  ),
-                )}
+                {(["png", "jpg", "pdf", "pptx", "markdown", "json", "gif"] as const).map((k) => (
+                  <button
+                    key={k}
+                    onClick={() => runExport(k)}
+                    className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs text-slate-700 transition-colors hover:bg-slate-100"
+                  >
+                    <span className="font-semibold text-slate-800">.{k.toUpperCase()}</span>
+                    <span className="font-mono text-[11px] tabular-nums text-slate-400">
+                      {k === "png"
+                        ? "Current slide"
+                        : k === "gif"
+                          ? "Animated"
+                          : k === "json"
+                            ? "Source file"
+                            : "All slides"}
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
