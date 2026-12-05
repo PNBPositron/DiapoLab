@@ -776,7 +776,7 @@ function Wiki() {
             </p>
             <p className="mt-2">
               <strong>Export &amp; import</strong> — the Export menu saves the current slide as PNG
-              or JPG, the whole deck as PDF, PPTX, HTML, Markdown or MP4, an animated GIF, or the{" "}
+              or JPG, the whole deck as PDF, PPTX, Markdown or MP4, an animated GIF, or the{" "}
               editable JSON source file. The import button brings .pptx decks and .json designs back
               into the editor.
             </p>
