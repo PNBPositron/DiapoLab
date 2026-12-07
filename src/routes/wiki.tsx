@@ -27,6 +27,7 @@ import {
   Scissors,
   Puzzle,
   Plug,
+  Languages,
 } from "lucide-react";
 import { buildBreadcrumbJsonLd, buildPageHead, absoluteUrl, SITE_NAME } from "@/lib/seo";
 
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/wiki")({
     buildPageHead({
       title: "DiapoLab Wiki – Documentation, Shortcuts & Guides",
       description:
-        "Learn DiapoLab features including the AI Slide Agent, canvas formats, interactive widgets, 3D scene transitions, PowerPoint import, keyboard shortcuts, and sharing.",
+        "Learn DiapoLab features including the AI Slide Agent, canvas formats, interactive widgets, 3D scene transitions, slide translation, PowerPoint import, keyboard shortcuts, and sharing.",
       path: "/wiki",
       ogType: "article",
       jsonLd: [
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/wiki")({
           "@type": "TechArticle",
           headline: "DiapoLab Documentation, Shortcuts & Guides",
           description:
-            "Learn DiapoLab features including the AI Slide Agent, canvas formats, interactive widgets, 3D scene transitions, PowerPoint import, keyboard shortcuts, and sharing.",
+            "Learn DiapoLab features including the AI Slide Agent, canvas formats, interactive widgets, 3D scene transitions, slide translation, PowerPoint import, keyboard shortcuts, and sharing.",
           url: absoluteUrl("/wiki"),
           author: { "@type": "Organization", name: SITE_NAME },
           publisher: { "@type": "Organization", name: SITE_NAME },
@@ -106,6 +107,7 @@ const SECTIONS = [
   { id: "agent", label: "AI Slide Agent", icon: <Sparkles className="size-3.5" /> },
   { id: "shortcuts", label: "Shortcuts", icon: <Keyboard className="size-3.5" /> },
   { id: "effects", label: "Effects & motion", icon: <WandSparkles className="size-3.5" /> },
+  { id: "translate", label: "Translate slides", icon: <Languages className="size-3.5" /> },
   { id: "accessibility", label: "Dark mode & a11y", icon: <Moon className="size-3.5" /> },
   { id: "publishing", label: "Publishing & sharing", icon: <Share2 className="size-3.5" /> },
   { id: "faq", label: "FAQ", icon: <CircleHelp className="size-3.5" /> },
@@ -717,6 +719,37 @@ function Wiki() {
                 click-to-jump so any element can navigate to another slide during a presentation.
               </li>
             </ul>
+          </Section>
+
+          <Section
+            id="translate"
+            icon={<Languages className="size-4" />}
+            kicker="Localization"
+            title="Translate slides"
+          >
+            <p>
+              The <strong>Translate slide</strong> dialog rewrites the text of a deck in 29 languages
+              while keeping the layout untouched. Open it from the pages bar or the command palette (
+              <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>, type “translate”). Choose a scope — the current slide,
+              the whole deck, or just the selected elements — pick a source language (auto-detect is
+              the default) and a target language, and include <strong>speaker notes</strong> if you
+              want them translated too. Text inside titles, paragraphs, buttons, tables, charts,
+              widgets and UI components is all translatable, and right-to-left languages such as
+              Arabic and Hebrew are handled.
+            </p>
+            <p>
+              Hit <strong>Preview</strong> to review every translation in an editable list — adjust
+              any line before applying — then choose a delivery mode:{' '}
+              <strong>replace in place</strong> rewrites the original slides, while{' '}
+              <strong>duplicate</strong> adds a translated copy of the slide (or a full translated
+              copy of the deck) next to the original. Applied translations land in the undo history,
+              so <Kbd>Ctrl</Kbd> + <Kbd>Z</Kbd> reverts them.
+            </p>
+            <Callout icon={<Zap className="size-3.5" />}>
+              Localizing for a multilingual audience? Translate the deck once per language with{' '}
+              <strong>Duplicate translated deck</strong>: you get one fully editable deck per
+              language, all sharing the same design.
+            </Callout>
           </Section>
 
           <Section
