@@ -76,7 +76,7 @@ function Editor() {
     };
   }, [editorDark]);
 
-  // ⌘K / Ctrl+K toggles the command palette from anywhere in the editor.
+  // ⌘K / Ctrl+K or toolbar button toggles the command palette from anywhere in the editor.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -84,8 +84,13 @@ function Editor() {
         setPaletteOpen((v) => !v);
       }
     };
+    const onOpen = () => setPaletteOpen(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("diapolab:open-palette", onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("diapolab:open-palette", onOpen);
+    };
   }, []);
 
   return (
@@ -97,7 +102,7 @@ function Editor() {
     >
       <WorkspaceBackgroundLayer />
 
-      <h1 className="sr-only">DiapoLab — NextGen Open Source Presentation Editor</h1>
+      <h1 className="sr-only">DiapoLab — Open-Source Presentation & Slide Editor</h1>
       <Toolbar />
       <div className="relative z-10 flex min-h-0 flex-1 bg-transparent">
         <Sidebar />

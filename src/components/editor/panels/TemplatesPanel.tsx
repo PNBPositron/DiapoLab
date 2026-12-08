@@ -30,6 +30,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { ensureFontsForPages } from "@/lib/fontLoader";
 import { importPPTXFile } from "@/lib/import-pptx";
 import { BUILTIN_TEMPLATES } from "@/lib/builtin-templates";
+import { toast } from "sonner";
 
 const BUILTIN_LIKES_KEY = "diapolab.builtin-likes";
 function readBuiltinLikes(): Set<string> {
@@ -186,17 +187,25 @@ export function TemplatesPanel() {
     setImportingPptx(true);
     try {
       await importPPTXFile(file);
+      toast.success(`Imported "${file.name}"`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "PPTX import failed");
+      const msg = e instanceof Error ? e.message : "PPTX import failed";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setImportingPptx(false);
     }
   };
 
   const loadTemplate = (c: PublicTemplate) => {
-    if (!window.confirm(`Load "${c.name}" — this replaces your current pages.`)) return;
     useEditor.getState().loadPages(c.pages as Page[]);
     useEditor.getState().setCanvasSize(c.canvas_w, c.canvas_h);
+    toast.success(`Loaded "${c.name}"`, {
+      action: {
+        label: "Undo",
+        onClick: () => useEditor.getState().undo(),
+      },
+    });
   };
 
   const filteredCommunity = filterTemplates(community, {
@@ -583,17 +592,13 @@ function TemplateSkeleton() {
     <div className="space-y-3">
       {[0, 1, 2].map((i) => (
         <div key={i} className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-          <div className="aspect-video min-h-[130px] animate-pulse bg-slate-100" />
+          <div className="aspect-video min-h-[130px] bg-slate-100" />
           <div className="space-y-1.5 px-3.5 py-3">
-            <div className="h-3 w-2/3 animate-pulse rounded bg-slate-100" />
-            <div className="h-2.5 w-1/3 animate-pulse rounded bg-slate-100" />
+            <div className="h-3 w-2/3 rounded bg-slate-100" />
+            <div className="h-2.5 w-1/3 rounded bg-slate-100" />
           </div>
         </div>
       ))}
-      <div className="flex items-center justify-center gap-2 py-1 text-[11px] text-slate-400">
-        <Loader2 className="size-3.5 animate-spin text-blue-500" />
-        Loading templates…
-      </div>
     </div>
   );
 }

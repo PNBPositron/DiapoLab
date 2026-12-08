@@ -74,9 +74,7 @@ function Section({
             onClick={() => setOpen((o) => !o)}
             className="flex min-w-0 items-center gap-3 text-left"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-500">
-              {icon}
-            </span>
+            <span className="shrink-0 text-slate-500">{icon}</span>
             <span className="min-w-0">
               <span className={`flex items-center gap-1.5 ${title}`}>
                 {label}
@@ -89,9 +87,7 @@ function Section({
           </button>
         ) : (
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-500">
-              {icon}
-            </span>
+            <span className="shrink-0 text-slate-500">{icon}</span>
             <div className="min-w-0">
               <div className={title}>{label}</div>
               {desc && <p className={help}>{desc}</p>}

@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
-  Loader2,
   LayoutTemplate,
   Search,
   ArrowRight,
   ArrowUpRight,
-  Calendar,
-  Layers,
-  BookOpen,
   Puzzle,
   Trash2,
   Check,
@@ -16,6 +12,7 @@ import {
   Wand2,
   PackageOpen,
 } from "lucide-react";
+import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SlideThumbnail } from "@/components/editor/SlideThumbnail";
 import { listPublicTemplates, type PublicTemplate } from "@/lib/designs";
@@ -56,7 +53,6 @@ function Marketplace() {
   const [tab, setTab] = useState<Tab>("templates");
   const [templates, setTemplates] = useState<PublicTemplate[] | null>(null);
   const [query, setQuery] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const plugins = usePlugins((s) => s.plugins);
@@ -90,7 +86,7 @@ function Marketplace() {
     try {
       const plugin = usePlugins.getState().importPlugin(pluginCode);
       setImportSuccess(
-        `✓ Imported "${plugin.name}" — ${plugin.widgets.length} widget${plugin.widgets.length === 1 ? "" : "s"}`,
+        `Imported "${plugin.name}" with ${plugin.widgets.length} widget${plugin.widgets.length === 1 ? "" : "s"}.`,
       );
       setPluginCode("");
     } catch (e) {
@@ -111,52 +107,21 @@ function Marketplace() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
-      {/* Top navigation */}
-      <nav className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-900"
-            >
-              <img src="/favicon.ico" alt="DiapoLab" className="size-6 rounded-md object-contain" />
-              <span>DiapoLab</span>
-            </Link>
-            <span className="text-slate-300">/</span>
-            <span className="text-xs font-medium text-slate-500">Marketplace</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/wiki"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-            >
-              <BookOpen className="size-3.5" /> Wiki
-            </Link>
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-            >
-              <ArrowLeft /> Back to editor
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <SiteHeader />
 
-      {/* Header */}
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-10">
+        <div className="mx-auto max-w-6xl px-6 py-10 sm:py-12">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-slate-500">Community &amp; extensions</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            <p className="text-xs font-medium text-blue-600">Community &amp; extensions</p>
+            <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-slate-950 [text-wrap:balance] sm:text-4xl">
               Marketplace
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-              Community templates and user-made add-ons. Everything is free — load it, remix it,
-              make it yours.
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Starter decks, community templates, and custom widget packs. Open any deck directly in
+              the editor or install add-on presets locally.
             </p>
           </div>
 
-          {/* Search bar */}
           <div className="mt-6 flex max-w-xl items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
             <Search className="size-4 shrink-0 text-slate-400" />
             <input
@@ -181,7 +146,6 @@ function Marketplace() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-8">
-        {/* Tabs */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
             {(
@@ -214,18 +178,12 @@ function Marketplace() {
                 setImportError(null);
                 setImportSuccess(null);
               }}
-              className="flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700"
+              className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
             >
               <Code2 className="size-3.5" /> Import add-on code
             </button>
           )}
         </div>
-
-        {error && (
-          <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-600">
-            {error}
-          </div>
-        )}
 
         {tab === "templates" ? (
           templates === null ? (
@@ -236,12 +194,12 @@ function Marketplace() {
               title="No templates found"
               text={
                 templates.length === 0
-                  ? "Nothing published yet — be the first to share a deck from the editor toolbar."
+                  ? "Nothing published yet — share a deck from the editor toolbar."
                   : `No template matches “${query}”.`
               }
             />
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredTemplates.map((t) => (
                 <div
                   key={t.id}
@@ -273,27 +231,26 @@ function Marketplace() {
                       </span>
                     </div>
                   </div>
-                  <div className="flex flex-1 items-center justify-between gap-3 px-4 py-3">
+                  <div className="flex flex-1 items-center justify-between gap-3 px-4 py-3.5">
                     <div className="min-w-0">
                       <button
                         onClick={() => applyTemplate(t)}
-                        className="block max-w-full truncate text-left text-xs font-semibold text-slate-900 hover:text-blue-600"
+                        className="block max-w-full truncate text-left text-sm font-semibold text-slate-900 hover:text-blue-600"
                         title={t.name}
                       >
                         {t.name}
                       </button>
-                      <div className="mt-1 flex items-center gap-1 text-[11px] tabular-nums text-slate-500">
-                        <Layers className="size-3" /> {t.pages?.length ?? 0} slides
-                        <span className="mx-1">·</span>
-                        <Calendar className="size-3" /> {formatUtcDate(t.created_at)}
+                      <div className="mt-1 text-xs tabular-nums text-slate-500">
+                        {t.pages?.length ?? 0} {t.pages?.length === 1 ? "slide" : "slides"} ·{" "}
+                        {formatUtcDate(t.created_at)}
                       </div>
                       {t.creator_profile?.username && (
                         <Link
                           to="/profile/$username"
                           params={{ username: t.creator_profile.username }}
-                          className="mt-2 inline-flex max-w-full items-center gap-1.5 text-[11px] font-medium text-blue-600 hover:underline"
+                          className="mt-2 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-blue-600 hover:underline"
                         >
-                          <span className="grid size-4 shrink-0 place-items-center overflow-hidden rounded-full bg-blue-50 text-[8px] font-semibold text-blue-600">
+                          <span className="grid size-4 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 text-[9px] font-semibold text-slate-700">
                             {t.creator_profile.avatar_url ? (
                               <img
                                 src={t.creator_profile.avatar_url}
@@ -304,7 +261,7 @@ function Marketplace() {
                               profileLabel(t.creator_profile).slice(0, 1).toUpperCase()
                             )}
                           </span>
-                          <span className="truncate">by {profileLabel(t.creator_profile)}</span>
+                          <span className="truncate">{profileLabel(t.creator_profile)}</span>
                         </Link>
                       )}
                     </div>
@@ -336,14 +293,14 @@ function Marketplace() {
                   setImportError(null);
                   setImportSuccess(null);
                 }}
-                className="mt-1 flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700"
+                className="mt-1 flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
               >
                 <Code2 className="size-3.5" /> Import add-on code
               </button>
             }
           />
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredPlugins.map((p) => (
               <PluginCard
                 key={p.id}
@@ -354,29 +311,12 @@ function Marketplace() {
             ))}
           </div>
         )}
-
-        {/* Footer nav */}
-        <nav className="mt-14 flex flex-wrap gap-5 border-t border-slate-200 pt-6 text-xs">
-          {[
-            { to: "/" as const, label: "Editor" },
-            { to: "/wiki" as const, label: "Wiki" },
-            { to: "/privacypolicy" as const, label: "Privacy policy" },
-            { to: "/license" as const, label: "License" },
-          ].map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="font-medium text-slate-500 transition-colors hover:text-slate-900"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
       </main>
 
-      {/* Import dialog */}
+      <SiteFooter />
+
       <Dialog open={importOpen} onOpenChange={setImportOpen}>
-        <DialogContent className="max-w-2xl rounded-xl sm:rounded-xl border border-slate-200 bg-white p-0 shadow-2xl">
+        <DialogContent className="max-w-2xl rounded-xl border border-slate-200 bg-white p-0 shadow-2xl sm:rounded-xl">
           <DialogHeader className="border-b border-slate-200 bg-white px-5 py-3.5">
             <DialogTitle className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <Code2 className="size-4 text-slate-500" />
@@ -409,11 +349,14 @@ function Marketplace() {
               </div>
             )}
             {importSuccess && (
-              <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
-                {importSuccess}{" "}
-                <Link to="/" className="font-semibold underline">
-                  Open the editor →
-                </Link>
+              <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+                <Check className="size-3.5 shrink-0" />
+                <span>
+                  {importSuccess}{" "}
+                  <Link to="/" className="font-semibold underline">
+                    Open the editor
+                  </Link>
+                </span>
               </div>
             )}
             <div className="flex items-center justify-between gap-3 pt-1">
@@ -438,23 +381,6 @@ function Marketplace() {
   );
 }
 
-function ArrowLeft() {
-  return (
-    <svg
-      className="size-3.5"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M19 12H5" />
-      <path d="m12 19-7-7 7-7" />
-    </svg>
-  );
-}
-
 function PluginCard({
   plugin,
   onToggle,
@@ -465,21 +391,18 @@ function PluginCard({
   onRemove: () => void;
 }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white transition-colors hover:border-slate-300">
-      {/* Preview */}
-      <div className="flex h-24 items-center justify-center border-b border-slate-200 bg-slate-50/70">
-        <span className="grid size-10 place-items-center rounded-md border border-slate-200 bg-white text-blue-600">
-          <Puzzle className="size-4.5" />
-        </span>
-      </div>
-      <div className="px-4 py-3.5">
+    <div className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300">
+      <div>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="truncate text-xs font-semibold text-slate-900" title={plugin.name}>
-              {plugin.name}
+            <div className="flex items-center gap-2">
+              <Puzzle className="size-3.5 shrink-0 text-blue-600" />
+              <div className="truncate text-sm font-semibold text-slate-900" title={plugin.name}>
+                {plugin.name}
+              </div>
             </div>
-            <div className="mt-1 truncate text-[11px] tabular-nums text-slate-500">
-              {plugin.author ? `by ${plugin.author}` : "Unknown author"}
+            <div className="mt-1 truncate text-xs tabular-nums text-slate-500">
+              {plugin.author ? `by ${plugin.author}` : "Community"}
               {plugin.version ? ` · v${plugin.version}` : ""} · {formatUtcDate(plugin.importedAt)}
             </div>
           </div>
@@ -492,47 +415,50 @@ function PluginCard({
           </button>
         </div>
         {plugin.description && (
-          <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
+          <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
             {plugin.description}
           </p>
         )}
-        <p className="mt-2.5 truncate text-[11px] text-slate-500">
+        <p className="mt-2.5 truncate font-mono text-[11px] text-slate-500">
           {plugin.widgets
             .slice(0, 4)
             .map((w) => w.name)
             .join(" · ")}
           {plugin.widgets.length > 4 ? ` · +${plugin.widgets.length - 4} more` : ""}
         </p>
-        <button
-          onClick={onToggle}
-          className={`mt-3 flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-            plugin.enabled
-              ? "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70"
-              : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          {plugin.enabled ? <>✓ Enabled — widgets in Presets</> : <>Disabled</>}
-        </button>
       </div>
+      <button
+        onClick={onToggle}
+        className={`mt-4 flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+          plugin.enabled
+            ? "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70"
+            : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+        }`}
+      >
+        {plugin.enabled ? (
+          <>
+            <Check className="size-3.5" /> Enabled in Presets
+          </>
+        ) : (
+          "Disabled"
+        )}
+      </button>
     </div>
   );
 }
 
 function Loading() {
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {[0, 1, 2].map((i) => (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
         <div key={i} className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-          <div className="aspect-video w-full animate-pulse bg-slate-100" />
+          <div className="aspect-video w-full bg-slate-100" />
           <div className="space-y-2 px-4 py-3.5">
-            <div className="h-3 w-2/3 animate-pulse rounded bg-slate-100" />
-            <div className="h-2.5 w-1/3 animate-pulse rounded bg-slate-100" />
+            <div className="h-3.5 w-2/3 rounded bg-slate-100" />
+            <div className="h-3 w-1/3 rounded bg-slate-100" />
           </div>
         </div>
       ))}
-      <div className="col-span-full flex items-center justify-center gap-2 py-4 text-xs text-slate-500">
-        <Loader2 className="size-3.5 animate-spin text-blue-600" /> Loading…
-      </div>
     </div>
   );
 }
@@ -550,9 +476,7 @@ function Empty({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50/50 py-14 text-center">
-      <span className="grid size-10 place-items-center rounded-md border border-slate-200 bg-white text-slate-400">
-        {icon}
-      </span>
+      <span className="text-slate-400">{icon}</span>
       <div>
         <p className="text-sm font-semibold text-slate-800">{title}</p>
         <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500">{text}</p>

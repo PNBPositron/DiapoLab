@@ -8,6 +8,7 @@ import {
   requestPresentationFullscreen,
 } from "@/components/editor/PresentationMode";
 import { SlideThumbnail } from "@/components/editor/SlideThumbnail";
+import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
 import { formatTransitionLabel, isThreeTransition } from "@/lib/motion-catalog";
 import { buildBreadcrumbJsonLd, buildPageHead, absoluteUrl, SITE_NAME } from "@/lib/seo";
 import {
@@ -345,57 +346,26 @@ function SharedTemplate() {
 
   return (
     <div className="min-h-screen bg-[#fafafa] text-slate-900">
-      {/* Three-zone Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-8 px-6 lg:px-10">
-          <Link
-            to="/"
-            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-base font-semibold tracking-tight text-slate-950"
+      <SiteHeader
+        maxWidthClass="max-w-[1360px]"
+        rightSlot={
+          <button
+            type="button"
+            disabled={!ready || Boolean(error)}
+            onClick={() => startPresentation()}
+            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-45"
           >
-            <img src="/favicon.svg" alt="" className="size-6 shrink-0 rounded-md object-contain" />
-            <span>DiapoLab</span>
-          </Link>
-
-          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-            <Link
-              to="/marketplace"
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4"
-            >
-              Marketplace
-            </Link>
-            <Link
-              to="/wiki"
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4"
-            >
-              Documentation
-            </Link>
-            <Link
-              to="/"
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4"
-            >
-              Workspace
-            </Link>
-          </nav>
-
-          <div className="flex shrink-0 items-center">
-            <button
-              type="button"
-              disabled={!ready || Boolean(error)}
-              onClick={() => startPresentation()}
-              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-45"
-            >
-              {ready ? (
-                <Play className="size-3.5 fill-white" />
-              ) : error ? (
-                <MonitorPlay className="size-3.5" />
-              ) : (
-                <Loader2 className="size-3.5 animate-spin" />
-              )}
-              <span>{ready ? "Present deck" : error ? "Unavailable" : "Loading"}</span>
-            </button>
-          </div>
-        </div>
-      </header>
+            {ready ? (
+              <Play className="size-3.5 fill-white" />
+            ) : error ? (
+              <MonitorPlay className="size-3.5" />
+            ) : (
+              <Loader2 className="size-3.5 animate-spin" />
+            )}
+            <span>{ready ? "Present deck" : error ? "Unavailable" : "Loading"}</span>
+          </button>
+        }
+      />
 
       <main className="mx-auto max-w-[1360px] px-6 py-8 lg:px-10 lg:py-10">
         {error ? (
@@ -425,12 +395,12 @@ function SharedTemplate() {
         ) : !ready ? (
           <div className="space-y-6">
             <div className="space-y-3">
-              <div className="h-9 w-72 animate-pulse rounded-lg bg-slate-200/80" />
-              <div className="h-4 w-56 animate-pulse rounded bg-slate-200/60" />
+              <div className="h-9 w-72 rounded-lg bg-slate-200/70" />
+              <div className="h-4 w-56 rounded bg-slate-200/50" />
             </div>
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="aspect-video w-full animate-pulse rounded-xl border border-slate-200 bg-white" />
-              <div className="h-80 animate-pulse rounded-xl border border-slate-200 bg-white" />
+              <div className="aspect-video w-full rounded-xl border border-slate-200 bg-white" />
+              <div className="h-80 rounded-xl border border-slate-200 bg-white" />
             </div>
           </div>
         ) : (
@@ -892,22 +862,7 @@ function SharedTemplate() {
         )}
       </main>
 
-      <footer className="mx-auto mt-10 flex max-w-[1360px] items-center justify-between border-t border-slate-200/80 px-6 py-6 text-xs text-slate-500 lg:px-10">
-        <span>
-          Shared via{" "}
-          <Link to="/" className="font-medium text-slate-700 hover:text-blue-600">
-            DiapoLab
-          </Link>
-        </span>
-        <span className="flex items-center gap-4">
-          <Link to="/marketplace" className="hover:text-slate-900">
-            Marketplace
-          </Link>
-          <Link to="/wiki" className="hover:text-slate-900">
-            Documentation
-          </Link>
-        </span>
-      </footer>
+      <SiteFooter maxWidthClass="max-w-[1360px]" />
 
       <PresentationMode />
     </div>

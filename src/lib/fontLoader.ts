@@ -7,8 +7,9 @@
 const loadedLinks = new Set<string>();
 const loadedFonts = new Set<string>();
 
-// User-uploaded fonts (Brand Kit): name (lowercased) -> data URL.
+// User-uploaded fonts (Brand Kit): name (lowercased) -> data URL & original family name.
 const customFontUrls = new Map<string, string>();
+const customFontNames = new Map<string, string>();
 const customFontFaces = new Map<string, FontFace>();
 
 /** Register a user-uploaded font file (data URL) as a usable CSS family. */
@@ -16,6 +17,7 @@ export function registerCustomFont(name: string, dataUrl: string): Promise<void>
   const key = name.toLowerCase();
   if (customFontUrls.has(key)) return Promise.resolve();
   customFontUrls.set(key, dataUrl);
+  customFontNames.set(key, name);
   try {
     const face = new FontFace(name, `url(${dataUrl})`);
     return face
@@ -30,10 +32,23 @@ export function registerCustomFont(name: string, dataUrl: string): Promise<void>
   }
 }
 
+/** Return @font-face CSS rules for all registered custom fonts (used by HTML export). */
+export function getCustomFontCss(): string {
+  const rules: string[] = [];
+  for (const [key, url] of customFontUrls.entries()) {
+    const family = customFontNames.get(key) ?? key;
+    const safeFamily = family.replace(/["\\]/g, "\\$&");
+    const safeUrl = url.replace(/"/g, "%22");
+    rules.push(`@font-face{font-family:"${safeFamily}";src:url("${safeUrl}");font-display:swap;}`);
+  }
+  return rules.join("\n");
+}
+
 /** Remove a previously registered custom font (Brand Kit deletion). */
 export function unregisterCustomFont(name: string) {
   const key = name.toLowerCase();
   customFontUrls.delete(key);
+  customFontNames.delete(key);
   const face = customFontFaces.get(key);
   if (face) {
     try {

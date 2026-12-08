@@ -1,4 +1,5 @@
 import { useEditor } from "@/store/editor";
+import { useSettings } from "@/store/settings";
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -16,6 +17,8 @@ import {
   Lock,
   Minus,
   Plus,
+  Sliders,
+  Sparkles,
   Trash2,
   Ungroup,
   Unlock,
@@ -29,8 +32,7 @@ const GRID_PRESETS = [
   { label: "3×1", cols: 3, rows: 1, title: "Grid 3 columns × 1 row" },
 ];
 
-/* Doory-style contextual bar: the most common actions for the current
- * selection float above the canvas, one click away. */
+/* Contextual floating bar for multi-selection — aligns cleanly with single-element HUD. */
 export function SelectionToolbar() {
   const {
     presenting,
@@ -44,9 +46,11 @@ export function SelectionToolbar() {
     ungroupSelected,
     alignSelected,
     distributeSelected,
+    autoArrangeSelected,
     bringForward,
     sendBackward,
   } = useEditor();
+  const editorDark = useSettings((s) => s.editorDark);
 
   if (presenting || !selectedId || selectedIds.length <= 1) return null;
   const el = elements.find((e) => e.id === selectedId);
@@ -61,6 +65,7 @@ export function SelectionToolbar() {
   const isText = el.type === "text" || el.type === "button";
   const text = el as { fontSize?: number; fontWeight?: number };
   const btn = "grid size-7 place-items-center rounded-md transition";
+  const divider = `mx-1 h-4 w-px ${editorDark ? "bg-slate-700" : "bg-slate-200"}`;
   const clampFont = (v: number) => Math.max(8, Math.min(400, Math.round(v)));
 
   // Arrange the multi-selection into a photo grid over its bounding box,
@@ -84,11 +89,15 @@ export function SelectionToolbar() {
   };
 
   return (
-    <div className="selection-toolbar studio-dock absolute left-1/2 top-4 z-30 flex max-w-[92vw] -translate-x-1/2 flex-wrap items-center gap-0.5 px-2 py-1">
-      <span className="px-2 text-xs font-semibold tabular-nums text-slate-600">
+    <div className="selection-toolbar studio-dock fixed left-1/2 top-[3.75rem] z-30 flex max-w-[92vw] -translate-x-1/2 flex-wrap items-center gap-0.5 px-2 py-1 animate-in slide-in-from-top-2 duration-200">
+      <span
+        className={`px-2 font-mono text-[11px] font-semibold tabular-nums ${
+          editorDark ? "text-slate-300" : "text-slate-600"
+        }`}
+      >
         {selectedIds.length} selected
       </span>
-      <span className="mx-1 h-4 w-px bg-slate-200" />
+      <span className={divider} />
       {isText && (
         <>
           <button
@@ -111,7 +120,11 @@ export function SelectionToolbar() {
           >
             <Minus className="size-3.5" />
           </button>
-          <span className="min-w-7 text-center font-mono text-[11px] font-semibold tabular-nums text-slate-600">
+          <span
+            className={`min-w-7 text-center font-mono text-[11px] font-semibold tabular-nums ${
+              editorDark ? "text-slate-300" : "text-slate-600"
+            }`}
+          >
             {text.fontSize ?? 16}
           </span>
           <button
@@ -124,107 +137,125 @@ export function SelectionToolbar() {
           >
             <Plus className="size-3.5" />
           </button>
-          <span className="mx-1 h-4 w-px bg-slate-200" />
+          <span className={divider} />
         </>
       )}
-      {selectedIds.length > 1 && (
+      <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          title="Align left"
+          onClick={() => alignSelected("left")}
+          className={btn}
+        >
+          <AlignStartVertical className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          title="Align center horizontally"
+          onClick={() => alignSelected("center-h")}
+          className={btn}
+        >
+          <AlignCenterVertical className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          title="Align right"
+          onClick={() => alignSelected("right")}
+          className={btn}
+        >
+          <AlignEndVertical className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          title="Align top"
+          onClick={() => alignSelected("top")}
+          className={btn}
+        >
+          <AlignStartHorizontal className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          title="Align middle vertically"
+          onClick={() => alignSelected("middle")}
+          className={btn}
+        >
+          <AlignCenterHorizontal className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          title="Align bottom"
+          onClick={() => alignSelected("bottom")}
+          className={btn}
+        >
+          <AlignEndHorizontal className="size-3.5" />
+        </button>
+      </div>
+      {selectedIds.length >= 3 && (
         <>
-          <div className="flex items-center gap-0.5">
-            <button
-              type="button"
-              title="Align left"
-              onClick={() => alignSelected("left")}
-              className={btn}
-            >
-              <AlignStartVertical className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              title="Align center horizontally"
-              onClick={() => alignSelected("center-h")}
-              className={btn}
-            >
-              <AlignCenterVertical className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              title="Align right"
-              onClick={() => alignSelected("right")}
-              className={btn}
-            >
-              <AlignEndVertical className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              title="Align top"
-              onClick={() => alignSelected("top")}
-              className={btn}
-            >
-              <AlignStartHorizontal className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              title="Align middle vertically"
-              onClick={() => alignSelected("middle")}
-              className={btn}
-            >
-              <AlignCenterHorizontal className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              title="Align bottom"
-              onClick={() => alignSelected("bottom")}
-              className={btn}
-            >
-              <AlignEndHorizontal className="size-3.5" />
-            </button>
-          </div>
-          {selectedIds.length >= 3 && (
-            <>
-              <span className="mx-1 h-4 w-px bg-slate-200" />
-              <button
-                type="button"
-                title="Distribute horizontally"
-                onClick={() => distributeSelected("h")}
-                className={btn}
-              >
-                <AlignHorizontalSpaceBetween className="size-3.5" />
-              </button>
-              <button
-                type="button"
-                title="Distribute vertically"
-                onClick={() => distributeSelected("v")}
-                className={btn}
-              >
-                <AlignVerticalSpaceBetween className="size-3.5" />
-              </button>
-            </>
-          )}
-          <span className="mx-1 h-4 w-px bg-slate-200" />
-          <div className="flex items-center gap-0.5 rounded-md bg-slate-100 p-0.5">
-            {GRID_PRESETS.map((g) => (
-              <button
-                key={g.label}
-                type="button"
-                title={g.title}
-                onClick={() => applyGrid(g.cols, g.rows)}
-                className="rounded px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-white hover:text-slate-900"
-              >
-                {g.label}
-              </button>
-            ))}
-          </div>
-          <span className="mx-1 h-4 w-px bg-slate-200" />
+          <span className={divider} />
           <button
             type="button"
-            title={isGrouped ? "Ungroup selection" : "Group selection"}
-            onClick={isGrouped ? ungroupSelected : groupSelected}
-            className={`${btn} ${isGrouped ? "!bg-blue-50 !text-blue-600" : ""}`}
+            title="Distribute horizontally"
+            onClick={() => distributeSelected("h")}
+            className={btn}
           >
-            {isGrouped ? <Ungroup className="size-3.5" /> : <Group className="size-3.5" />}
+            <AlignHorizontalSpaceBetween className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            title="Distribute vertically"
+            onClick={() => distributeSelected("v")}
+            className={btn}
+          >
+            <AlignVerticalSpaceBetween className="size-3.5" />
           </button>
         </>
       )}
+      <span className={divider} />
+      <div
+        className={`flex items-center gap-0.5 rounded-md p-0.5 ${
+          editorDark ? "bg-slate-800/80" : "bg-slate-100"
+        }`}
+      >
+        {GRID_PRESETS.map((g) => (
+          <button
+            key={g.label}
+            type="button"
+            title={g.title}
+            onClick={() => applyGrid(g.cols, g.rows)}
+            className={`rounded px-2 py-1 font-mono text-[11px] font-medium transition ${
+              editorDark
+                ? "text-slate-300 hover:bg-slate-700 hover:text-white"
+                : "text-slate-600 hover:bg-white hover:text-slate-900"
+            }`}
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        title="Auto-arrange selected elements cleanly"
+        onClick={() => autoArrangeSelected({ scope: "selected" })}
+        className={btn}
+      >
+        <Sparkles className="size-3.5" />
+      </button>
+      <span className={divider} />
+      <button
+        type="button"
+        title={isGrouped ? "Ungroup selection" : "Group selection"}
+        onClick={isGrouped ? ungroupSelected : groupSelected}
+        className={`${btn} ${
+          isGrouped
+            ? editorDark
+              ? "!bg-blue-500/20 !text-blue-300"
+              : "!bg-blue-50 !text-blue-600"
+            : ""
+        }`}
+      >
+        {isGrouped ? <Ungroup className="size-3.5" /> : <Group className="size-3.5" />}
+      </button>
       <button
         type="button"
         title="Bring forward"
@@ -252,14 +283,23 @@ export function SelectionToolbar() {
       >
         {el.locked ? <Lock className="size-3.5" /> : <Unlock className="size-3.5" />}
       </button>
-      <span className="mx-1 h-4 w-px bg-slate-200" />
+      <span className={divider} />
       <button
         type="button"
         title="Delete"
         onClick={removeSelected}
-        className="grid size-7 place-items-center rounded-md text-slate-600 transition hover:!bg-rose-50 hover:!text-rose-600"
+        className="grid size-7 place-items-center rounded-md text-slate-500 transition hover:!bg-rose-500/10 hover:!text-rose-500"
       >
         <Trash2 className="size-3.5" />
+      </button>
+      <span className={divider} />
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent("diapolab:toggle-inspector"))}
+        className="flex items-center gap-1.5 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+      >
+        <Sliders className="size-3.5" />
+        <span>Inspector</span>
       </button>
     </div>
   );

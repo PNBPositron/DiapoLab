@@ -884,6 +884,7 @@ export function PropertiesPanel() {
   const {
     elements,
     selectedId,
+    selectedIds,
     update,
     remove,
     duplicate,
@@ -892,10 +893,12 @@ export function PropertiesPanel() {
     alignSelected,
     distributeSelected,
   } = useEditor();
+  const editorDark = useSettings((s) => s.editorDark);
   const [imageUploadError, setImageUploadError] = useState<string | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [colorPaletteOpen, setColorPaletteOpen] = useState(false);
   const [imageFilterOpen, setImageFilterOpen] = useState(false);
+  const [alignOpen, setAlignOpen] = useState(false);
   const [rotoscopeOpen, setRotoscopeOpen] = useState(false);
   const [jsonDraft, setJsonDraft] = useState("");
   const [jsonError, setJsonError] = useState<string | null>(null);
@@ -911,8 +914,13 @@ export function PropertiesPanel() {
   // Double-clicking an element on the canvas opens this inspector.
   useEffect(() => {
     const onOpen = () => setAdvancedOpen(true);
+    const onToggle = () => setAdvancedOpen((prev) => !prev);
     window.addEventListener("diapolab:open-inspector", onOpen);
-    return () => window.removeEventListener("diapolab:open-inspector", onOpen);
+    window.addEventListener("diapolab:toggle-inspector", onToggle);
+    return () => {
+      window.removeEventListener("diapolab:open-inspector", onOpen);
+      window.removeEventListener("diapolab:toggle-inspector", onToggle);
+    };
   }, []);
 
   // Reset popovers + JSON draft ONLY when the selection changes — not on
@@ -923,6 +931,7 @@ export function PropertiesPanel() {
     setAdvancedOpen(false);
     setColorPaletteOpen(false);
     setImageFilterOpen(false);
+    setAlignOpen(false);
     setImageUploadError(null);
     setJsonError(null);
     const current = useEditor.getState().elements.find((e) => e.id === selectedId);
@@ -1025,7 +1034,10 @@ export function PropertiesPanel() {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setColorPaletteOpen(!colorPaletteOpen)}
+                onClick={() => {
+                  setColorPaletteOpen(!colorPaletteOpen);
+                  setAlignOpen(false);
+                }}
                 className={`grid size-7 place-items-center rounded-md transition ${
                   colorPaletteOpen ? "!bg-slate-100 ring-2 ring-blue-600/20" : ""
                 }`}
@@ -1037,7 +1049,14 @@ export function PropertiesPanel() {
                 />
               </button>
               {colorPaletteOpen && (
-                <div className="absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl animate-in slide-in-from-top-2 duration-150">
+                <div
+                  data-editor-modal=""
+                  className={`absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-xl border p-3 shadow-xl animate-in slide-in-from-top-2 duration-150 ${
+                    editorDark
+                      ? "border-slate-700 bg-slate-900 text-slate-100"
+                      : "border-slate-200 bg-white text-slate-900"
+                  }`}
+                >
                   <ModernColorPicker
                     value={el.color}
                     onChange={(c) => update(el.id, { color: c })}
@@ -1144,7 +1163,10 @@ export function PropertiesPanel() {
           <div className="relative">
             <button
               type="button"
-              onClick={() => setColorPaletteOpen(!colorPaletteOpen)}
+              onClick={() => {
+                setColorPaletteOpen(!colorPaletteOpen);
+                setAlignOpen(false);
+              }}
               className={`grid size-8 place-items-center rounded-md transition hover:bg-slate-100 ${colorPaletteOpen ? "bg-slate-100 ring-2 ring-blue-500/20" : ""}`}
               title="Shape color"
             >
@@ -1154,7 +1176,14 @@ export function PropertiesPanel() {
               />
             </button>
             {colorPaletteOpen && (
-              <div className="absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
+              <div
+                data-editor-modal=""
+                className={`absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-xl border p-3 shadow-xl ${
+                  editorDark
+                    ? "border-slate-700 bg-slate-900 text-slate-100"
+                    : "border-slate-200 bg-white text-slate-900"
+                }`}
+              >
                 <ModernColorPicker
                   value={el.fill ?? "#0ea5e9"}
                   onChange={(color) => update(el.id, { fill: color })}
@@ -1181,14 +1210,24 @@ export function PropertiesPanel() {
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setImageFilterOpen(!imageFilterOpen)}
+                onClick={() => {
+                  setImageFilterOpen(!imageFilterOpen);
+                  setAlignOpen(false);
+                }}
                 className={`grid size-8 place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 ${imageFilterOpen ? "bg-slate-100 ring-2 ring-blue-500/20" : ""}`}
                 title="Image filter"
               >
                 <SlidersHorizontal className="size-3.5" />
               </button>
               {imageFilterOpen && (
-                <div className="absolute left-1/2 top-full z-50 mt-2 grid w-44 -translate-x-1/2 grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                <div
+                  data-editor-modal=""
+                  className={`absolute left-1/2 top-full z-50 mt-2 grid w-44 -translate-x-1/2 grid-cols-2 gap-1.5 rounded-xl border p-2 shadow-xl ${
+                    editorDark
+                      ? "border-slate-700 bg-slate-900 text-slate-100"
+                      : "border-slate-200 bg-white text-slate-900"
+                  }`}
+                >
                   {IMAGE_FILTER_PRESETS.map((preset) => (
                     <button
                       key={preset.name}
@@ -1197,7 +1236,11 @@ export function PropertiesPanel() {
                         update(el.id, { filters: { ...DEFAULT_FILTERS, ...preset.filters } });
                         setImageFilterOpen(false);
                       }}
-                      className="rounded-md border border-slate-100 px-2 py-1.5 text-left text-[10px] text-slate-600 hover:border-blue-300 hover:bg-blue-50"
+                      className={`rounded-md border px-2 py-1.5 text-left text-[10px] ${
+                        editorDark
+                          ? "border-slate-700 text-slate-200 hover:border-blue-500 hover:bg-slate-800"
+                          : "border-slate-100 text-slate-600 hover:border-blue-300 hover:bg-blue-50"
+                      }`}
                     >
                       {preset.name}
                     </button>
@@ -1209,6 +1252,78 @@ export function PropertiesPanel() {
         )}
 
         {/* Universal actions */}
+        {/* Align to slide */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setAlignOpen(!alignOpen);
+              setColorPaletteOpen(false);
+              setImageFilterOpen(false);
+            }}
+            className={`grid size-8 place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 ${
+              alignOpen ? "bg-slate-100 ring-2 ring-blue-500/20" : ""
+            }`}
+            title="Align to slide"
+            aria-label="Align to slide"
+          >
+            <AlignCenterVertical className="size-3.5" />
+          </button>
+          {alignOpen && (
+            <div
+              data-editor-modal=""
+              className={`absolute left-1/2 top-full z-50 mt-2 w-44 -translate-x-1/2 rounded-xl border p-2 shadow-xl ${
+                editorDark
+                  ? "border-slate-700 bg-slate-900 text-slate-100"
+                  : "border-slate-200 bg-white text-slate-900"
+              }`}
+            >
+              <div
+                className={`mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wide ${
+                  editorDark ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
+                Align to slide
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                {[
+                  { mode: "left" as const, title: "Align left edge", Icon: AlignStartVertical },
+                  {
+                    mode: "center-h" as const,
+                    title: "Center horizontally",
+                    Icon: AlignCenterVertical,
+                  },
+                  { mode: "right" as const, title: "Align right edge", Icon: AlignEndVertical },
+                  { mode: "top" as const, title: "Align top edge", Icon: AlignStartHorizontal },
+                  {
+                    mode: "middle" as const,
+                    title: "Center vertically",
+                    Icon: AlignCenterHorizontal,
+                  },
+                  { mode: "bottom" as const, title: "Align bottom edge", Icon: AlignEndHorizontal },
+                ].map(({ mode, title, Icon }) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    title={title}
+                    onClick={() => {
+                      alignSelected(mode);
+                      setAlignOpen(false);
+                    }}
+                    className={`grid h-8 place-items-center rounded-md border text-xs transition ${
+                      editorDark
+                        ? "border-slate-700 bg-slate-800/70 text-slate-200 hover:border-blue-500 hover:bg-slate-800"
+                        : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-blue-400 hover:bg-blue-50"
+                    }`}
+                  >
+                    <Icon className="size-3.5" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Layer order */}
         <button
           onClick={() => bringForward(el.id)}
@@ -1273,8 +1388,10 @@ export function PropertiesPanel() {
               : "bg-blue-600 text-white hover:bg-blue-700"
           }`}
         >
-          <Sliders className="size-3.5" />
-          <span>{advancedOpen ? "Hide" : "Inspector"}</span>
+          <Sliders className={`size-3.5 ${!advancedOpen ? "!text-white" : ""}`} />
+          <span className={!advancedOpen ? "!text-white" : undefined}>
+            {advancedOpen ? "Hide" : "Inspector"}
+          </span>
         </button>
       </div>
     </div>
@@ -1282,7 +1399,7 @@ export function PropertiesPanel() {
 
   return (
     <>
-      {floatingHUD}
+      {selectedIds.length <= 1 && floatingHUD}
 
       {advancedOpen && (
         <aside className="editor-inspector fixed right-3 top-[4.75rem] bottom-3 z-40 flex w-[280px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl transition-all duration-200">

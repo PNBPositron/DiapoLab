@@ -30,7 +30,9 @@ import {
   Search,
   Languages,
   Wallpaper,
+  Command,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { saveDesign, publishAsTemplate, createPrivateShare } from "@/lib/designs";
 import { PublishMetaDialog, type PublishMeta } from "./PublishMetaDialog";
@@ -180,7 +182,7 @@ export function Toolbar() {
     setExportOpen(false);
     setExporting(kind);
     try {
-      const n = designName || "positron";
+      const n = designName || "diapolab-deck";
       if (kind === "png") await exportPNG(n);
       else if (kind === "jpg") await exportJPG(n);
       else if (kind === "pdf") await exportPDF(n);
@@ -188,9 +190,10 @@ export function Toolbar() {
       else if (kind === "markdown") exportMarkdown(n);
       else if (kind === "json") exportJSON(n);
       else await exportGIF(n);
+      toast.success(`Exported .${kind.toUpperCase()}`);
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : "Export failed");
+      toast.error(e instanceof Error ? e.message : "Export failed");
     } finally {
       setExporting(null);
     }
@@ -200,11 +203,13 @@ export function Toolbar() {
     try {
       if (/\.pptx$/i.test(file.name)) {
         await importPPTXFile(file);
+        toast.success(`Imported "${file.name}"`);
         return;
       }
       await importJSONFile(file);
+      toast.success(`Loaded "${file.name}"`);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Import failed");
+      toast.error(e instanceof Error ? e.message : "Import failed");
     }
   };
 
@@ -222,10 +227,11 @@ export function Toolbar() {
       });
       setDesignMeta({ id: saved.id, name: saved.name });
       setSavedAt(Date.now());
+      toast.success("Design saved");
       return saved.id;
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : "Failed to save");
+      toast.error(e instanceof Error ? e.message : "Failed to save");
       return null;
     } finally {
       setSaving(false);
@@ -245,9 +251,10 @@ export function Toolbar() {
       const link = `${window.location.origin}/t/${encodeURIComponent(id)}?share=${encodeURIComponent(token)}`;
       setShareLink(link);
       await navigator.clipboard.writeText(link).catch(() => {});
+      toast.success("Private share link copied");
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : "Failed to create the private link");
+      toast.error(e instanceof Error ? e.message : "Failed to create the private link");
     } finally {
       setPublishing(false);
     }
@@ -414,6 +421,18 @@ export function Toolbar() {
             }}
           />
           <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("diapolab:open-palette"))}
+            title="Command palette (Ctrl+K)"
+            aria-label="Open command palette"
+            className="flex h-7 items-center gap-1.5 rounded px-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <Command className="h-3.5 w-3.5" strokeWidth={2} />
+            <span className="hidden font-mono text-[10px] font-medium text-slate-400 lg:inline">
+              Ctrl+K
+            </span>
+          </button>
+          <button
             onClick={() => window.dispatchEvent(new CustomEvent("diapolab:open-find"))}
             title="Find & replace (Ctrl+F)"
             aria-label="Find & replace"
@@ -504,11 +523,21 @@ export function Toolbar() {
             </button>
 
             {exportOpen && (
-              <div className="toolbar-flyout absolute right-0 top-10 z-50 w-60 rounded-xl border border-slate-200 bg-white p-1.5 animate-in fade-in zoom-in-95">
+              <div className="toolbar-flyout absolute right-0 top-10 z-50 w-64 rounded-xl border border-slate-200 bg-white p-1.5 animate-in fade-in zoom-in-95">
                 <div className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-400">
                   Export format
                 </div>
-                {(["png", "jpg", "pdf", "pptx", "markdown", "json", "gif"] as const).map((k) => (
+                {(
+                  [
+                    { k: "png", desc: "Current slide image" },
+                    { k: "jpg", desc: "Compressed image" },
+                    { k: "pdf", desc: "Print-ready deck" },
+                    { k: "pptx", desc: "PowerPoint file" },
+                    { k: "markdown", desc: "Slide text outline" },
+                    { k: "json", desc: "Editable project" },
+                    { k: "gif", desc: "Animated slideshow" },
+                  ] as const
+                ).map(({ k, desc }) => (
                   <button
                     key={k}
                     onClick={() => runExport(k)}
@@ -516,13 +545,7 @@ export function Toolbar() {
                   >
                     <span className="font-semibold text-slate-800">.{k.toUpperCase()}</span>
                     <span className="font-mono text-[11px] tabular-nums text-slate-400">
-                      {k === "png"
-                        ? "Current slide"
-                        : k === "gif"
-                          ? "Animated"
-                          : k === "json"
-                            ? "Source file"
-                            : "All slides"}
+                      {desc}
                     </span>
                   </button>
                 ))}
@@ -739,14 +762,22 @@ function LargeModernHamburger({
             subtitle="Start a blank presentation"
             onClick={() => handleAction(onNewDesign)}
           />
+          <MenuCardItem
+            icon={Command}
+            title="Command palette"
+            subtitle="Search actions & shortcuts"
+            badge="Ctrl+K"
+            onClick={() =>
+              handleAction(() => window.dispatchEvent(new CustomEvent("diapolab:open-palette")))
+            }
+          />
 
           {isAuthenticated && (
             <MenuCardItem
               icon={publishing ? Loader2 : Upload}
               iconColor="text-blue-600"
-              iconBg="bg-blue-50 group-hover:bg-blue-100"
               title={publishing ? "Publishing…" : "Publish template"}
-              subtitle="Share this deck in the marketplace"
+              subtitle="Share this deck in Marketplace"
               disabled={publishing}
               onClick={() => handleAction(onPublish)}
             />
@@ -758,32 +789,24 @@ function LargeModernHamburger({
 
           <MenuCardItem
             icon={LayoutTemplate}
-            iconColor="text-slate-600"
-            iconBg="bg-slate-100 group-hover:bg-slate-200/70"
             title="Marketplace"
             subtitle="Community templates & add-ons"
             onClick={() => handleAction(() => navigate({ to: "/marketplace" }))}
           />
           <MenuCardItem
             icon={BookOpen}
-            iconColor="text-slate-600"
-            iconBg="bg-slate-100 group-hover:bg-slate-200/70"
-            title="Wiki"
+            title="Documentation"
             subtitle="Guides, shortcuts & FAQ"
             onClick={() => handleAction(() => navigate({ to: "/wiki" }))}
           />
           <MenuCardItem
             icon={Scale}
-            iconColor="text-slate-600"
-            iconBg="bg-slate-100 group-hover:bg-slate-200/70"
             title="License"
-            subtitle="Terms & usage rights"
+            subtitle="MIT terms & usage rights"
             onClick={() => handleAction(() => navigate({ to: "/license" }))}
           />
           <MenuCardItem
             icon={ShieldCheck}
-            iconColor="text-slate-600"
-            iconBg="bg-slate-100 group-hover:bg-slate-200/70"
             title="Privacy policy"
             subtitle="How your data is handled"
             onClick={() => handleAction(() => navigate({ to: "/privacypolicy" }))}
@@ -794,9 +817,8 @@ function LargeModernHamburger({
           <MenuCardItem
             icon={Trash2}
             iconColor="text-rose-600"
-            iconBg="bg-rose-50 group-hover:bg-rose-100"
             title="Clear canvas"
-            subtitle="Reset this slide to zero"
+            subtitle="Reset this slide to blank"
             variant="destructive"
             onClick={() => handleAction(onClear)}
           />
@@ -806,13 +828,9 @@ function LargeModernHamburger({
   );
 }
 
-/**
- * Modern card-style menu button — icon chip, arrow reveal on hover
- */
 function MenuCardItem({
   icon: Icon,
-  iconColor = "text-slate-600",
-  iconBg = "bg-slate-100 group-hover:bg-slate-200/80",
+  iconColor = "text-slate-500",
   title,
   subtitle,
   badge,
@@ -822,7 +840,6 @@ function MenuCardItem({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   iconColor?: string;
-  iconBg?: string;
   title: string;
   subtitle: string;
   badge?: string;
@@ -836,45 +853,32 @@ function MenuCardItem({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`group flex w-full items-center justify-between rounded-md p-2 text-left transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+      className={`group flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left transition-colors disabled:pointer-events-none disabled:opacity-50 ${
         isDestructive ? "hover:bg-rose-50/70" : "hover:bg-slate-100"
       }`}
     >
-      <div className="flex items-center gap-3">
-        <div
-          className={`flex size-8 items-center justify-center rounded-md transition-colors ${iconBg}`}
-        >
-          <Icon className={`size-4 ${iconColor}`} />
-        </div>
-        <div className="flex flex-col">
-          <span
-            className={`text-xs font-semibold leading-tight ${
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Icon
+          className={`size-4 shrink-0 transition-colors ${
+            isDestructive ? "text-rose-600" : `${iconColor} group-hover:text-slate-900`
+          }`}
+        />
+        <div className="min-w-0">
+          <div
+            className={`truncate text-xs font-medium leading-tight ${
               isDestructive ? "text-rose-700" : "text-slate-800"
             }`}
           >
             {title}
-          </span>
-          <span className="text-[11px] leading-tight text-slate-400">{subtitle}</span>
+          </div>
+          <div className="truncate text-[11px] leading-tight text-slate-400">{subtitle}</div>
         </div>
       </div>
 
-      {badge ? (
-        <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
+      {badge && (
+        <kbd className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500">
           {badge}
-        </span>
-      ) : (
-        <svg
-          className="size-3.5 -translate-x-1 text-slate-300 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M6 3.5 10.5 8 6 12.5" />
-        </svg>
+        </kbd>
       )}
     </button>
   );
