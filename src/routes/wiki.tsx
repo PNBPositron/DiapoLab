@@ -100,6 +100,7 @@ const SECTIONS = [
   { id: "formats", label: "Canvas formats", icon: <MonitorPlay className="size-3.5" /> },
   { id: "panels", label: "Panels", icon: <LayoutGrid className="size-3.5" /> },
   { id: "elements", label: "Elements", icon: <Shapes className="size-3.5" /> },
+  { id: "blocks", label: "Saved blocks", icon: <Layers3 className="size-3.5" /> },
   { id: "plugins", label: "Plugins & packs", icon: <Puzzle className="size-3.5" /> },
   { id: "rotoscope", label: "Rotoscope", icon: <Scissors className="size-3.5" /> },
   { id: "palette", label: "Command palette", icon: <Command className="size-3.5" /> },
@@ -142,7 +143,7 @@ const PANELS = [
   {
     icon: <Layers className="size-4" />,
     name: "Presets",
-    desc: "Ready-made widgets, whole-slide blocks and layout presets.",
+    desc: "Ready-made widgets, whole-slide blocks, layout presets and your own saved blocks (My blocks).",
   },
   {
     icon: <Palette className="size-4" />,
@@ -435,6 +436,32 @@ function Wiki() {
                 </div>
               ))}
             </div>
+          </Section>
+
+          <Section
+            id="blocks"
+            icon={<Layers3 className="size-4" />}
+            kicker="Reuse"
+            title="Saved blocks (My blocks)"
+          >
+            <p>
+              Save any selection of elements as a named block in the <strong>Components</strong>{' '}
+              panel and reuse it in every design: headers, footers, FlowCraft groups, anything you
+              build more than once. Each saved block shows a short summary of its content ("3
+              elements · text + shape + chart"), can be renamed or deleted at any time, and
+              inserting one deep-clones the elements with fresh ids, so groups stay linked while the
+              copy stays fully independent of the original.
+            </p>
+            <p>
+              Whole <strong>slides</strong> can be saved as blocks too, background included, and
+              re-inserted as a new page in any deck. Blocks live in your browser's local storage (up
+              to 60 element blocks and 40 slide blocks), so they survive reloads without needing an
+              account.
+            </p>
+            <Callout icon={<Zap className="size-3.5" />}>
+              Build a slide footer or a recurring chart layout once, save it as a block, then drop
+              it on any slide of any deck instead of copying it between designs.
+            </Callout>
           </Section>
 
           <Section
