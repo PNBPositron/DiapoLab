@@ -28,7 +28,6 @@ import {
   Scale,
   ShieldCheck,
   Search,
-  Languages,
   Wallpaper,
 } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
@@ -420,15 +419,6 @@ export function Toolbar() {
             className="flex h-7 w-7 items-center justify-center rounded text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
             <Search className="h-4 w-4" strokeWidth={2} />
-          </button>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("diapolab:open-translate"))}
-            title="Translate slide"
-            aria-label="Translate slide"
-            className="flex h-7 w-7 items-center justify-center rounded text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-          >
-            <Languages className="h-4 w-4" strokeWidth={2} />
           </button>
           <div className="relative" ref={bgRef}>
             <button

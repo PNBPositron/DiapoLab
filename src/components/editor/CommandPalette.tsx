@@ -42,7 +42,6 @@ import {
   ExternalLink,
   FolderGit2,
   BookOpen,
-  Languages,
   Command as CommandIcon,
 } from "lucide-react";
 
@@ -243,28 +242,6 @@ export function CommandPalette({
         icon: <Plus className="size-4" />,
         keywords: "new slide page add",
         run: () => store.addPage(),
-      },
-      {
-        id: "translate-slide",
-        label: "Translate current slide",
-        group: "Actions",
-        icon: <Languages className="size-4" />,
-        keywords: "translate language localize spanish french german",
-        run: () =>
-          window.dispatchEvent(
-            new CustomEvent("diapolab:open-translate", { detail: { scope: "slide" } }),
-          ),
-      },
-      {
-        id: "translate-deck",
-        label: "Translate all slides",
-        group: "Actions",
-        icon: <Languages className="size-4" />,
-        keywords: "translate deck all slides language localize",
-        run: () =>
-          window.dispatchEvent(
-            new CustomEvent("diapolab:open-translate", { detail: { scope: "deck" } }),
-          ),
       },
       {
         id: "present",
