@@ -26,26 +26,15 @@ export function useAuthInit() {
     if (initialized) return;
     initialized = true;
 
-    let unsubscribe: (() => void) | undefined;
-    try {
-      const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-        useAuthStore.getState().set(session?.user ?? null, session);
-      });
-      unsubscribe = () => sub.subscription.unsubscribe();
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      useAuthStore.getState().set(session?.user ?? null, session);
+    });
 
-      supabase.auth
-        .getSession()
-        .then(({ data }) => {
-          useAuthStore.getState().set(data.session?.user ?? null, data.session);
-        })
-        .catch(() => {
-          useAuthStore.getState().set(null, null);
-        });
-    } catch {
-      useAuthStore.getState().set(null, null);
-    }
+    supabase.auth.getSession().then(({ data }) => {
+      useAuthStore.getState().set(data.session?.user ?? null, data.session);
+    });
 
-    return () => unsubscribe?.();
+    return () => sub.subscription.unsubscribe();
   }, []);
 }
 

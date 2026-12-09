@@ -66,7 +66,7 @@ function ErrorComponent({ error, reset }: import("@tanstack/react-router").Error
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-6 flex flex-wrap justify-content gap-2">
           <button
             onClick={() => {
               router.invalidate();
@@ -188,13 +188,9 @@ function RootComponent() {
   useAuthInit();
 
   useEffect(() => {
-    try {
-      loadCustomUiTheme();
-    } catch {
-      /* ignore custom theme storage failures */
-    }
-    void Promise.resolve(useSettings.persist.rehydrate()).catch(() => {});
-    void Promise.resolve(usePlugins.persist.rehydrate()).catch(() => {});
+    loadCustomUiTheme();
+    void useSettings.persist.rehydrate();
+    void usePlugins.persist.rehydrate();
   }, []);
 
   return (

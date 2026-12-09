@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AnyElement } from "@/store/editor";
-import { safePersistStorage } from "@/lib/safe-storage";
 // (widget-pack element groups below are plain AnyElement literals —
 // ids are placeholders, replaced on insert by instantiateWidget)
 
@@ -1183,25 +1182,7 @@ export const usePlugins = create<PluginsState>()(
           plugins: s.plugins.map((p) => (p.id === id ? { ...p, enabled: !p.enabled } : p)),
         })),
     }),
-    {
-      name: "diapolab.plugins.v1",
-      skipHydration: true,
-      storage: safePersistStorage,
-      merge: (persistedState, currentState) => {
-        const persisted = persistedState as { plugins?: unknown } | undefined;
-        const validPlugins = Array.isArray(persisted?.plugins)
-          ? persisted.plugins.filter(
-              (p): p is EditorPlugin =>
-                typeof p === "object" &&
-                p !== null &&
-                typeof (p as EditorPlugin).id === "string" &&
-                typeof (p as EditorPlugin).name === "string" &&
-                Array.isArray((p as EditorPlugin).widgets),
-            )
-          : currentState.plugins;
-        return { ...currentState, plugins: validPlugins };
-      },
-    },
+    { name: "diapolab.plugins.v1", skipHydration: true },
   ),
 );
 

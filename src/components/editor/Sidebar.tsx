@@ -85,10 +85,9 @@ export function Sidebar() {
       '"Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif',
     );
     root.style.setProperty("--font-mono", '"JetBrains Mono", ui-monospace, monospace');
-    const custom =
-      editorTheme.startsWith(CUSTOM_THEME_PREFIX) && Array.isArray(customThemes)
-        ? customThemes.find((t) => `${CUSTOM_THEME_PREFIX}${t.id}` === editorTheme)
-        : undefined;
+    const custom = editorTheme.startsWith(CUSTOM_THEME_PREFIX)
+      ? customThemes.find((t) => `${CUSTOM_THEME_PREFIX}${t.id}` === editorTheme)
+      : undefined;
     root.dataset.editorTheme = custom ? "custom" : editorTheme;
     for (const key of Object.keys(themeCssVars(DEFAULT_THEME_TOKENS)))
       root.style.removeProperty(key);
@@ -98,16 +97,11 @@ export function Sidebar() {
   }, [editorTheme, customThemes]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setSystemReduced(mq.matches);
     sync();
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", sync);
-      return () => mq.removeEventListener("change", sync);
-    }
-    mq.addListener(sync);
-    return () => mq.removeListener(sync);
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
   const noMotion = reduceMotion || systemReduced;

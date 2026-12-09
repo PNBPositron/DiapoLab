@@ -65,7 +65,6 @@ function Editor() {
 
   // Re-register user-uploaded fonts (from the Brand Kit) on every load.
   useEffect(() => {
-    if (!Array.isArray(customFonts)) return;
     for (const f of customFonts) void registerCustomFont(f.name, f.dataUrl);
   }, [customFonts]);
 
