@@ -6,15 +6,19 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
-import { loadEnv, type ConfigEnv } from "vite";
+import { isBuiltin } from "node:module";
+import { loadEnv, type ConfigEnv, type Plugin } from "vite";
 
-function nitroCompatPlugin() {
+function nitroCompatPlugin(): Plugin {
   return {
     name: "nitro-vercel-compat",
-    enforce: "pre" as const,
-    resolveId(source: string) {
+    enforce: "pre",
+    resolveId(source) {
       if (source === "cloudflare:workers") {
         return { id: source, external: true };
+      }
+      if (process.env.VERCEL && this.environment.name === "nitro" && isBuiltin(source)) {
+        return { id: source.startsWith("node:") ? source : `node:${source}`, external: true };
       }
       return null;
     },
