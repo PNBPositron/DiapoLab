@@ -188,9 +188,13 @@ function RootComponent() {
   useAuthInit();
 
   useEffect(() => {
-    loadCustomUiTheme();
-    void useSettings.persist.rehydrate();
-    void usePlugins.persist.rehydrate();
+    try {
+      loadCustomUiTheme();
+    } catch {
+      /* ignore custom theme storage failures */
+    }
+    void Promise.resolve(useSettings.persist.rehydrate()).catch(() => {});
+    void Promise.resolve(usePlugins.persist.rehydrate()).catch(() => {});
   }, []);
 
   return (

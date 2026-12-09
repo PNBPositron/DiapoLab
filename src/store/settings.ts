@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ThemeTokens } from "@/lib/themes";
+import { safePersistStorage } from "@/lib/safe-storage";
 
 export type PanelId =
   | "home"
@@ -158,6 +159,158 @@ const ALL_ON: Record<PanelId, boolean> = {
   "my-designs": true,
 };
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function sanitizePersistedSettings(raw: unknown): Partial<SettingsState> {
+  const previous = (isPlainRecord(raw) ? raw : {}) as Partial<SettingsState> & {
+    panels?: Record<string, boolean | undefined> | null;
+  };
+  // Unsplash + Illustrations merged into the Library panel — carry the
+  // old visibility flags over so the rail button stays visible.
+  const prevPanels: Record<string, unknown> = isPlainRecord(previous.panels) ? previous.panels : {};
+  const panels = { ...ALL_ON } as Record<PanelId, boolean>;
+  for (const key of Object.keys(ALL_ON) as PanelId[]) {
+    if (typeof prevPanels[key] === "boolean") panels[key] = prevPanels[key];
+  }
+  if (typeof prevPanels.library !== "boolean") {
+    panels.library =
+      typeof prevPanels.unsplash === "boolean"
+        ? prevPanels.unsplash
+        : typeof prevPanels.illustrations === "boolean"
+          ? prevPanels.illustrations
+          : true;
+  }
+
+  const prevBg = previous.workspaceBg as string | undefined;
+  const validBgs: WorkspaceBgId[] = [
+    "clean",
+    "aurora",
+    "warm-paper",
+    "sage-mist",
+    "custom-color",
+    "custom-image",
+  ];
+  const workspaceBg: WorkspaceBgId =
+    prevBg && validBgs.includes(prevBg as WorkspaceBgId)
+      ? (prevBg as WorkspaceBgId)
+      : DEFAULT_WORKSPACE_BG;
+
+  const cleanTextStyle = (rawStyle: unknown, fallback: TextStyle): TextStyle => {
+    const rec = isPlainRecord(rawStyle) ? rawStyle : {};
+    return {
+      fontFamily: typeof rec.fontFamily === "string" ? rec.fontFamily : fallback.fontFamily,
+      fontSize:
+        typeof rec.fontSize === "number" && Number.isFinite(rec.fontSize)
+          ? rec.fontSize
+          : fallback.fontSize,
+      fontWeight:
+        typeof rec.fontWeight === "number" && Number.isFinite(rec.fontWeight)
+          ? rec.fontWeight
+          : fallback.fontWeight,
+      color: typeof rec.color === "string" ? rec.color : fallback.color,
+    };
+  };
+
+  const prevTextStyles: Record<string, unknown> = isPlainRecord(previous.textStyles)
+    ? previous.textStyles
+    : {};
+  const textStyles: Record<"title" | "subtitle" | "body", TextStyle> = {
+    title: cleanTextStyle(prevTextStyles.title, DEFAULT_TEXT_STYLES.title),
+    subtitle: cleanTextStyle(prevTextStyles.subtitle, DEFAULT_TEXT_STYLES.subtitle),
+    body: cleanTextStyle(prevTextStyles.body, DEFAULT_TEXT_STYLES.body),
+  };
+
+  const prevBrand: Record<string, unknown> = isPlainRecord(previous.brandKit)
+    ? previous.brandKit
+    : {};
+  const brandKit: BrandKit = {
+    primary: typeof prevBrand.primary === "string" ? prevBrand.primary : DEFAULT_BRAND_KIT.primary,
+    secondary:
+      typeof prevBrand.secondary === "string" ? prevBrand.secondary : DEFAULT_BRAND_KIT.secondary,
+    accent: typeof prevBrand.accent === "string" ? prevBrand.accent : DEFAULT_BRAND_KIT.accent,
+    bg: typeof prevBrand.bg === "string" ? prevBrand.bg : DEFAULT_BRAND_KIT.bg,
+    text: typeof prevBrand.text === "string" ? prevBrand.text : DEFAULT_BRAND_KIT.text,
+    headingFont:
+      typeof prevBrand.headingFont === "string"
+        ? prevBrand.headingFont
+        : DEFAULT_BRAND_KIT.headingFont,
+    bodyFont:
+      typeof prevBrand.bodyFont === "string" ? prevBrand.bodyFont : DEFAULT_BRAND_KIT.bodyFont,
+    ...(typeof prevBrand.locked === "boolean" ? { locked: prevBrand.locked } : {}),
+  };
+
+  const customFonts = Array.isArray(previous.customFonts)
+    ? previous.customFonts.filter(
+        (f): f is CustomFont =>
+          isPlainRecord(f) &&
+          typeof f.id === "string" &&
+          typeof f.name === "string" &&
+          typeof f.dataUrl === "string",
+      )
+    : [];
+
+  const customThemes = Array.isArray(previous.customThemes)
+    ? previous.customThemes.filter(
+        (t): t is CustomTheme =>
+          isPlainRecord(t) &&
+          typeof t.id === "string" &&
+          typeof t.name === "string" &&
+          isPlainRecord(t.tokens),
+      )
+    : [];
+
+  return {
+    autoHidePanel: typeof previous.autoHidePanel === "boolean" ? previous.autoHidePanel : false,
+    customFonts,
+    panels,
+    customThemes,
+    panelDurationMs:
+      typeof previous.panelDurationMs === "number" && Number.isFinite(previous.panelDurationMs)
+        ? previous.panelDurationMs
+        : DEFAULT_PANEL_DURATION,
+    panelStiffness:
+      typeof previous.panelStiffness === "number" && Number.isFinite(previous.panelStiffness)
+        ? previous.panelStiffness
+        : DEFAULT_PANEL_STIFFNESS,
+    // Editor chrome is intentionally light; reset removed dark and legacy values.
+    editorTheme: DEFAULT_EDITOR_THEME,
+    reduceMotion: typeof previous.reduceMotion === "boolean" ? previous.reduceMotion : true,
+    transitionSound:
+      typeof previous.transitionSound === "boolean" ? previous.transitionSound : true,
+    transitionSoundStyle: previous.transitionSoundStyle === "click" ? "click" : "whoosh",
+    editorDark: typeof previous.editorDark === "boolean" ? previous.editorDark : false,
+    workspaceBg,
+    workspaceBgColor:
+      typeof previous.workspaceBgColor === "string" ? previous.workspaceBgColor : "#e8eef7",
+    workspaceBgImage:
+      typeof previous.workspaceBgImage === "string" ? previous.workspaceBgImage : null,
+    workspaceBgOpacity:
+      typeof previous.workspaceBgOpacity === "number" &&
+      Number.isFinite(previous.workspaceBgOpacity)
+        ? previous.workspaceBgOpacity
+        : 100,
+    barColor: typeof previous.barColor === "string" ? previous.barColor : null,
+    barLiquidGlass: typeof previous.barLiquidGlass === "boolean" ? previous.barLiquidGlass : false,
+    a11yCheck: typeof previous.a11yCheck === "boolean" ? previous.a11yCheck : false,
+    canvasGrid: typeof previous.canvasGrid === "boolean" ? previous.canvasGrid : false,
+    presentHideHud: typeof previous.presentHideHud === "boolean" ? previous.presentHideHud : false,
+    presentHide3dButton:
+      typeof previous.presentHide3dButton === "boolean" ? previous.presentHide3dButton : false,
+    presentAutoHideHud:
+      typeof previous.presentAutoHideHud === "boolean" ? previous.presentAutoHideHud : false,
+    presentHideInk: typeof previous.presentHideInk === "boolean" ? previous.presentHideInk : false,
+    presentHideSlideCounter:
+      typeof previous.presentHideSlideCounter === "boolean"
+        ? previous.presentHideSlideCounter
+        : false,
+    appAccent: typeof previous.appAccent === "string" ? previous.appAccent : "#4f46e5",
+    textStyles,
+    brandKit,
+  };
+}
+
 export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
@@ -258,62 +411,12 @@ export const useSettings = create<SettingsState>()(
       name: "positron.settings",
       version: 15,
       skipHydration: true,
-      migrate: (state) => {
-        const previous = state as SettingsState;
-        // Unsplash + Illustrations merged into the Library panel — carry the
-        // old visibility flags over so the rail button stays visible.
-        const prevPanels = (previous?.panels ?? {}) as Record<string, boolean | undefined>;
-        const panels = { ...prevPanels } as Record<PanelId, boolean>;
-        delete (panels as Record<string, boolean | undefined>).unsplash;
-        delete (panels as Record<string, boolean | undefined>).illustrations;
-        delete (panels as Record<string, boolean | undefined>).plugins;
-        delete (panels as Record<string, boolean | undefined>).agent;
-        if (panels.library === undefined)
-          panels.library = prevPanels.unsplash ?? prevPanels.illustrations ?? true;
-        if (panels.media === undefined) panels.media = true;
-        if (panels.layers === undefined) panels.layers = true;
-        const prevBg = previous?.workspaceBg as string | undefined;
-        const validBgs: WorkspaceBgId[] = [
-          "clean",
-          "aurora",
-          "warm-paper",
-          "sage-mist",
-          "custom-color",
-          "custom-image",
-        ];
-        const workspaceBg: WorkspaceBgId =
-          prevBg && validBgs.includes(prevBg as WorkspaceBgId)
-            ? (prevBg as WorkspaceBgId)
-            : DEFAULT_WORKSPACE_BG;
-        return {
-          ...previous,
-          customFonts: previous?.customFonts ?? [],
-          panels,
-          customThemes: previous?.customThemes ?? [],
-          // Editor chrome is intentionally light; reset removed dark and legacy values.
-          editorTheme: DEFAULT_EDITOR_THEME,
-          reduceMotion: true,
-          transitionSound: previous?.transitionSound ?? true,
-          transitionSoundStyle: previous?.transitionSoundStyle ?? "whoosh",
-          editorDark: previous?.editorDark ?? false,
-          workspaceBg,
-          workspaceBgColor: previous?.workspaceBgColor ?? "#e8eef7",
-          workspaceBgImage: previous?.workspaceBgImage ?? null,
-          workspaceBgOpacity:
-            typeof previous?.workspaceBgOpacity === "number" ? previous.workspaceBgOpacity : 100,
-          barColor: previous?.barColor ?? null,
-          barLiquidGlass: previous?.barLiquidGlass ?? false,
-          a11yCheck: previous?.a11yCheck ?? false,
-          canvasGrid: previous?.canvasGrid ?? false,
-          presentHideHud: previous?.presentHideHud ?? false,
-          presentHide3dButton: previous?.presentHide3dButton ?? false,
-          presentAutoHideHud: previous?.presentAutoHideHud ?? false,
-          presentHideInk: previous?.presentHideInk ?? false,
-          presentHideSlideCounter: previous?.presentHideSlideCounter ?? false,
-          textStyles: previous?.textStyles ?? { ...DEFAULT_TEXT_STYLES },
-          brandKit: { ...DEFAULT_BRAND_KIT, ...(previous?.brandKit ?? {}) },
-        };
-      },
+      storage: safePersistStorage,
+      migrate: (state) => sanitizePersistedSettings(state),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...sanitizePersistedSettings(persistedState),
+      }),
     },
   ),
 );

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { DEFAULT_PAGES } from "@/lib/default-deck";
 import { DEFAULT_THREE_SCENE, resolveThreeScene, type ThreeSceneConfig } from "@/lib/three-scene";
 import { computeAutoArrange, type ArrangeOptions } from "@/lib/auto-arrange";
+import { safeLocalGet, safeLocalSet } from "@/lib/safe-storage";
 
 /** One custom animation keyframe: the element state at time t (ms).
  *  Undefined fields inherit the first keyframe value at play time. */
@@ -963,21 +964,21 @@ const CUSTOM_THEME_KEY = "diapolab.custom-ui-theme";
 /** Overwrite the "custom" style pack from the theme creator and persist it. */
 export function saveCustomUiTheme(theme: UiTheme) {
   UI_STYLE_THEMES.custom = { ...theme, label: "Custom" };
-  try {
-    localStorage.setItem(CUSTOM_THEME_KEY, JSON.stringify(theme));
-  } catch {
-    /* storage unavailable — theme still applies for this session */
-  }
+  safeLocalSet(CUSTOM_THEME_KEY, JSON.stringify(theme));
 }
 
 /** Restore the last saved custom theme (called on client mount). */
 export function loadCustomUiTheme() {
-  if (typeof localStorage === "undefined") return;
   try {
-    const raw = localStorage.getItem(CUSTOM_THEME_KEY);
+    const raw = safeLocalGet(CUSTOM_THEME_KEY);
     if (!raw) return;
-    const parsed = JSON.parse(raw) as Partial<UiTheme>;
-    UI_STYLE_THEMES.custom = { ...UI_STYLE_THEMES.custom, ...parsed, label: "Custom" };
+    const parsed = JSON.parse(raw) as unknown;
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return;
+    UI_STYLE_THEMES.custom = {
+      ...UI_STYLE_THEMES.custom,
+      ...(parsed as Partial<UiTheme>),
+      label: "Custom",
+    };
   } catch {
     /* corrupted entry — keep the defaults */
   }
