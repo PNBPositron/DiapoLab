@@ -1388,10 +1388,8 @@ export function PropertiesPanel() {
               : "bg-blue-600 text-white hover:bg-blue-700"
           }`}
         >
-          <Sliders className={`size-3.5 ${!advancedOpen ? "!text-white" : ""}`} />
-          <span className={!advancedOpen ? "!text-white" : undefined}>
-            {advancedOpen ? "Hide" : "Inspector"}
-          </span>
+          <Sliders className="size-3.5" />
+          <span>{advancedOpen ? "Hide" : "Inspector"}</span>
         </button>
       </div>
     </div>
