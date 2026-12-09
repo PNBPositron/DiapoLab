@@ -330,7 +330,7 @@ export function WelcomeDialog() {
                       }`}
                     >
                       <span
-                        className={`grid size-8 shrink-0 place-items-center rounded-md ${active ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"}`}
+                        className={`grid size-8 shrink-0 place-items-center rounded-md ${active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500"}`}
                       >
                         <Icon className="size-4" />
                       </span>

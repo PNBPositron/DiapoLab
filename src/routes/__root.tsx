@@ -16,7 +16,6 @@ import { useAuthInit } from "@/hooks/use-auth";
 import { useSettings } from "@/store/settings";
 import { usePlugins } from "@/lib/plugins";
 import { loadCustomUiTheme } from "@/store/editor";
-import { Toaster } from "@/components/ui/sonner";
 import {
   SITE_URL,
   SITE_NAME,
@@ -184,7 +183,6 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const editorDark = useSettings((s) => s.editorDark);
   useAuthInit();
 
   useEffect(() => {
@@ -197,7 +195,6 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <Theme theme={neutralTheme} mode="system">
         <Outlet />
-        <Toaster theme={editorDark ? "dark" : "light"} richColors position="bottom-right" />
       </Theme>
     </QueryClientProvider>
   );

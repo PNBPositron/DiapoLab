@@ -170,16 +170,16 @@ export function VideoAppDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         docked={minimized}
-        className={`gap-0 border border-slate-200 bg-white p-0 shadow-2xl sm:rounded-xl ${
+        className={`gap-0 border border-slate-200/70 bg-white p-0 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.28)] sm:rounded-3xl ${
           maximized
             ? "h-[92vh] w-[96vw] max-w-none overflow-hidden sm:rounded-none"
             : minimized
-              ? "overflow-hidden sm:rounded-lg"
+              ? "overflow-hidden sm:rounded-2xl"
               : "max-h-[88vh] max-w-xl overflow-y-auto"
         }`}
       >
         <DialogHeader
-          className={`border-b border-slate-200 bg-white ${minimized ? "flex-row items-center gap-3 border-b-0 px-3 py-2" : "px-5 py-4"}`}
+          className={`border-b border-slate-100 bg-gradient-to-r from-indigo-50/60 via-white to-slate-50 ${minimized ? "flex-row items-center gap-3 border-b-0 px-3 py-2" : "px-5 py-4"}`}
         >
           <div className={`${minimized ? "mb-0" : "mb-2"} flex items-center justify-between`}>
             <TrafficLights
@@ -190,13 +190,13 @@ export function VideoAppDialog({
               onMaximize={() => (minimized ? setMinimized(false) : setMaximized((m) => !m))}
             />
           </div>
-          <DialogTitle className="flex items-center gap-2.5 text-sm font-semibold text-slate-900">
-            <span className="grid size-8 place-items-center rounded-lg bg-blue-600 text-white">
+          <DialogTitle className="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-[0_6px_14px_rgba(79,70,229,0.35)]">
               <Clapperboard className="size-4" />
             </span>
             Video
             {!minimized && app.description && (
-              <span className="truncate text-[11px] font-normal text-slate-500">
+              <span className="truncate text-[11px] font-medium text-slate-400">
                 — {app.description}
               </span>
             )}
@@ -216,20 +216,20 @@ export function VideoAppDialog({
             {!src ? (
               <button
                 onClick={() => fileRef.current?.click()}
-                className="flex flex-col items-center justify-center gap-2.5 rounded-lg border border-dashed border-slate-300 bg-slate-50/70 py-14 text-center transition-colors hover:border-blue-400 hover:bg-blue-50/40"
+                className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-b from-slate-50 to-white py-14 text-center transition-all hover:border-indigo-400 hover:bg-indigo-50/40 hover:shadow-[0_10px_30px_-12px_rgba(79,70,229,0.25)]"
               >
-                <span className="grid size-11 place-items-center rounded-lg bg-blue-600 text-white">
+                <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-[0_8px_18px_rgba(79,70,229,0.35)]">
                   <Upload className="size-5" />
                 </span>
                 <span className="text-xs font-semibold text-slate-700">Upload a video</span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[10px] text-slate-400">
                   MP4, WebM, MOV… — stays on your device
                 </span>
               </button>
             ) : (
               <>
                 {/* preview */}
-                <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-[0_10px_30px_-12px_rgba(15,23,42,0.4)]">
                   <video
                     ref={videoRef}
                     src={src}
@@ -247,29 +247,29 @@ export function VideoAppDialog({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={togglePlay}
-                    className="grid size-8 shrink-0 place-items-center rounded-md bg-blue-600 text-white transition-colors hover:bg-blue-700"
+                    className="grid size-8 shrink-0 place-items-center rounded-lg bg-indigo-600 text-white shadow-[0_4px_10px_rgba(79,70,229,0.4)] transition-transform hover:-translate-y-0.5"
                     title={playing ? "Pause" : "Play"}
                   >
                     {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
                   </button>
                   <span
-                    className="min-w-0 flex-1 truncate text-[11px] font-medium text-slate-700"
+                    className="min-w-0 flex-1 truncate text-[11px] font-medium text-slate-600"
                     title={fileName}
                   >
                     {fileName}
                   </span>
-                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-slate-500">
+                  <span className="shrink-0 text-[10px] font-semibold tabular-nums text-slate-400">
                     {fmt(cur)} / {fmt(duration)}
                   </span>
                 </div>
 
                 {/* trim */}
-                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
-                  <span className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-2.5">
+                  <span className="mb-1.5 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">
                     <Scissors className="size-3" /> Trim
                     {trimmed && (
-                      <span className="rounded bg-blue-100 px-1.5 py-px font-mono text-[10px] font-semibold text-blue-700">
-                        {fmt(start)}–{fmt(end)}
+                      <span className="rounded-md bg-indigo-100 px-1 py-px text-[9px] font-bold text-indigo-600">
+                        cut to {fmt(start)}–{fmt(end)}
                       </span>
                     )}
                   </span>
@@ -282,7 +282,7 @@ export function VideoAppDialog({
                         setStart(t);
                       }}
                       title="Set the trim start at the current frame"
-                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700"
+                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[9px] font-semibold text-slate-500 transition hover:border-indigo-300 hover:text-indigo-600"
                     >
                       Start = playhead
                     </button>
@@ -294,7 +294,7 @@ export function VideoAppDialog({
                         setEnd(t);
                       }}
                       title="Set the trim end at the current frame"
-                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700"
+                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[9px] font-semibold text-slate-500 transition hover:border-indigo-300 hover:text-indigo-600"
                     >
                       End = playhead
                     </button>
@@ -305,14 +305,14 @@ export function VideoAppDialog({
                       }}
                       disabled={!trimmed}
                       title="Reset the trim window to the full clip"
-                      className="ml-auto flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-500 transition-colors hover:border-rose-300 hover:text-rose-600 disabled:opacity-40"
+                      className="ml-auto flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[9px] font-semibold text-slate-400 transition hover:border-rose-300 hover:text-rose-500 disabled:opacity-40"
                     >
                       <RotateCcw className="size-2.5" />
                       Reset
                     </button>
                   </div>
-                  <label className="flex items-center gap-2 text-[11px] font-medium text-slate-600">
-                    Start
+                  <label className="flex items-center gap-2 text-[10px] font-medium text-slate-500">
+                    start
                     <input
                       type="range"
                       min={0}
@@ -324,12 +324,12 @@ export function VideoAppDialog({
                         setStart(Math.max(0, v));
                         if (videoRef.current) videoRef.current.currentTime = Math.max(0, v);
                       }}
-                      className="h-1 flex-1 cursor-pointer accent-blue-600"
+                      className="h-1 flex-1 cursor-pointer accent-indigo-600"
                     />
-                    <span className="w-10 text-right font-mono tabular-nums">{fmt(start)}</span>
+                    <span className="w-10 text-right tabular-nums">{fmt(start)}</span>
                   </label>
-                  <label className="mt-1 flex items-center gap-2 text-[11px] font-medium text-slate-600">
-                    End
+                  <label className="mt-1 flex items-center gap-2 text-[10px] font-medium text-slate-500">
+                    end
                     <input
                       type="range"
                       min={0}
@@ -340,21 +340,21 @@ export function VideoAppDialog({
                         const v = Math.max(Number(e.target.value), start + 0.1);
                         setEnd(Math.min(duration, v));
                       }}
-                      className="h-1 flex-1 cursor-pointer accent-blue-600"
+                      className="h-1 flex-1 cursor-pointer accent-indigo-600"
                     />
-                    <span className="w-10 text-right font-mono tabular-nums">{fmt(end)}</span>
+                    <span className="w-10 text-right tabular-nums">{fmt(end)}</span>
                   </label>
                 </div>
 
-                {/* options */}
-                <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/70 p-2">
+                {/* options — floating island */}
+                <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_4px_16px_-8px_rgba(15,23,42,0.12)]">
                   <button
                     onClick={() => setMuted((m) => !m)}
                     title={muted ? "Muted" : "Sound on"}
-                    className={`flex items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                    className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition-all ${
                       muted
-                        ? "border-slate-200 bg-white text-slate-600"
-                        : "border-blue-600 bg-blue-50 text-blue-700"
+                        ? "border-slate-200 bg-white text-slate-500"
+                        : "border-indigo-600 bg-indigo-50 text-indigo-600"
                     }`}
                   >
                     {muted ? <VolumeX className="size-3" /> : <Volume2 className="size-3" />}
@@ -363,10 +363,10 @@ export function VideoAppDialog({
                   <button
                     onClick={() => setLoop((l) => !l)}
                     title={loop ? "Loops" : "Plays once"}
-                    className={`flex items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                    className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition-all ${
                       loop
-                        ? "border-blue-600 bg-blue-50 text-blue-700"
-                        : "border-slate-200 bg-white text-slate-600"
+                        ? "border-indigo-600 bg-indigo-50 text-indigo-600"
+                        : "border-slate-200 bg-white text-slate-500"
                     }`}
                   >
                     <Repeat className="size-3" />
@@ -376,10 +376,10 @@ export function VideoAppDialog({
                     <button
                       key={f}
                       onClick={() => setFit(f)}
-                      className={`rounded-md border px-2 py-1.5 text-[11px] font-medium capitalize transition-colors ${
+                      className={`rounded-lg border px-2 py-1.5 text-[10px] font-semibold capitalize transition-all ${
                         fit === f
-                          ? "border-blue-600 bg-blue-50 text-blue-700"
-                          : "border-slate-200 bg-white text-slate-600"
+                          ? "border-indigo-600 bg-indigo-50 text-indigo-600"
+                          : "border-slate-200 bg-white text-slate-500"
                       }`}
                     >
                       {f}
@@ -392,10 +392,10 @@ export function VideoAppDialog({
                       key={r}
                       onClick={() => setRate(r)}
                       title={`Play at ${r}× speed`}
-                      className={`rounded-md border px-2 py-1.5 font-mono text-[11px] font-medium transition-colors ${
+                      className={`rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition-all ${
                         rate === r
-                          ? "border-blue-600 bg-blue-50 text-blue-700"
-                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                          ? "border-indigo-600 bg-indigo-50 text-indigo-600"
+                          : "border-slate-200 bg-white text-slate-500 hover:border-indigo-300"
                       }`}
                     >
                       ×{r}
@@ -410,16 +410,16 @@ export function VideoAppDialog({
                       value={volume}
                       onChange={(e) => setVolume(Number(e.target.value))}
                       title="Preview volume"
-                      className="h-1 w-16 cursor-pointer accent-blue-600"
+                      className="h-1 w-16 cursor-pointer accent-indigo-600"
                     />
                   )}
                   <button
                     onClick={capturePoster}
                     title="Use the current frame as poster (shown before playback)"
-                    className={`flex items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                    className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition-all ${
                       poster
-                        ? "border-blue-600 bg-blue-50 text-blue-700"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                        ? "border-blue-500 bg-blue-50 text-blue-600"
+                        : "border-slate-200 bg-white text-slate-500 hover:border-indigo-300"
                     }`}
                   >
                     <ImageDown className="size-3" />
@@ -427,22 +427,22 @@ export function VideoAppDialog({
                   </button>
                 </div>
 
-                <p className="text-[11px] leading-relaxed text-slate-500">
+                <p className="text-[9px] leading-relaxed text-slate-400">
                   The clip plays inside the selected window{trimmed ? " (trim applied)" : ""}
                   {rate !== 1 ? ` at ${rate}× speed` : ""} while presenting. Videos are local to
                   this browser session — export the deck or keep the tab open to keep them.
                 </p>
 
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2">
+                <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_4px_16px_-8px_rgba(15,23,42,0.12)]">
                   <button
                     onClick={() => fileRef.current?.click()}
-                    className="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-500 transition hover:border-indigo-300"
                   >
                     Change video
                   </button>
                   <button
                     onClick={insert}
-                    className="flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+                    className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-2 text-xs font-bold text-white shadow-[0_8px_20px_rgba(37,99,235,0.35)] transition-transform hover:-translate-y-0.5"
                   >
                     <Check className="size-3.5" />
                     Insert on slide

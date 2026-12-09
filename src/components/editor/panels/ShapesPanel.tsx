@@ -245,7 +245,7 @@ export function ShapesPanel({ embedded = false }: { embedded?: boolean }) {
   );
 
   return (
-    <div className={embedded ? "space-y-3.5" : "panel-content space-y-3.5"}>
+    <div className="space-y-3.5">
       {!embedded && (
         <PanelHeader
           title="Shapes"
@@ -281,7 +281,7 @@ export function ShapesPanel({ embedded = false }: { embedded?: boolean }) {
                 title={`${s.label} style`}
                 onClick={() => setStyleId(s.id)}
                 className={
-                  "flex flex-col items-center gap-1 rounded-lg border px-1.5 py-2 text-[10px] font-medium transition " +
+                  "flex flex-col items-center gap-1 rounded-xl border px-1.5 py-2 text-[10px] font-medium transition " +
                   (active
                     ? "border-blue-500 bg-blue-50/70 text-blue-700 ring-1 ring-blue-500/30"
                     : "border-slate-200/80 bg-white text-slate-600 hover:border-slate-300")

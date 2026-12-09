@@ -68,15 +68,7 @@ function Editor() {
     for (const f of customFonts) void registerCustomFont(f.name, f.dataUrl);
   }, [customFonts]);
 
-  // Sync dark editor mode to body so Radix/createPortal dialogs render in dark mode.
-  useEffect(() => {
-    document.body.classList.toggle("editor-dark-modals", editorDark);
-    return () => {
-      document.body.classList.remove("editor-dark-modals");
-    };
-  }, [editorDark]);
-
-  // ⌘K / Ctrl+K or toolbar button toggles the command palette from anywhere in the editor.
+  // ⌘K / Ctrl+K toggles the command palette from anywhere in the editor.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -84,13 +76,8 @@ function Editor() {
         setPaletteOpen((v) => !v);
       }
     };
-    const onOpen = () => setPaletteOpen(true);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("diapolab:open-palette", onOpen);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("diapolab:open-palette", onOpen);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return (

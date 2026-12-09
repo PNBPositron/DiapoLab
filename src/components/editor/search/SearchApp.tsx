@@ -286,7 +286,7 @@ export function SearchAppDialog({
             />
           </div>
           <DialogTitle className="relative flex items-center gap-3">
-            <span className="grid size-8 place-items-center rounded-lg bg-blue-600 text-white">
+            <span className="grid size-8 place-items-center rounded-lg border border-slate-200 bg-slate-900 text-white">
               <Globe className="size-4" />
             </span>
             <span className="flex flex-col">
@@ -344,7 +344,7 @@ export function SearchAppDialog({
                       sandbox="allow-same-origin"
                     />
                   ) : preview.error ? (
-                    <p className="m-6 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-600">
+                    <p className="m-6 flex items-center gap-2 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-600">
                       <CircleAlert className="size-4 shrink-0" /> {preview.error}
                     </p>
                   ) : (

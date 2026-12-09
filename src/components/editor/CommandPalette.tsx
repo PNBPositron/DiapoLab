@@ -44,11 +44,7 @@ import {
   BookOpen,
   Languages,
   Command as CommandIcon,
-  Sparkles,
-  Maximize2,
-  LayoutTemplate,
 } from "lucide-react";
-import { SLIDE_LAYOUTS, createLayoutPage } from "@/lib/slide-layouts";
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -271,27 +267,6 @@ export function CommandPalette({
           ),
       },
       {
-        id: "fit-canvas",
-        label: "Fit canvas to screen",
-        group: "Actions",
-        shortcut: ["Ctrl", "0"],
-        icon: <Maximize2 className="size-4" />,
-        keywords: "zoom fit reset scale viewport canvas",
-        run: () => window.dispatchEvent(new CustomEvent("diapolab:fit-canvas")),
-      },
-      {
-        id: "auto-arrange",
-        label: "Auto-arrange elements",
-        group: "Actions",
-        icon: <Sparkles className="size-4" />,
-        hint: store.selectedIds.length > 1 ? "Selected elements" : "All elements on slide",
-        keywords: "arrange tidy align layout organize",
-        run: () =>
-          store.autoArrangeSelected({
-            scope: store.selectedIds.length > 1 ? "selected" : "all",
-          }),
-      },
-      {
         id: "present",
         label: "Start presentation",
         group: "Actions",
@@ -303,18 +278,6 @@ export function CommandPalette({
     ];
 
     const insert: Command[] = [
-      ...SLIDE_LAYOUTS.filter((l) => l.id !== "blank").map((layout) => ({
-        id: `insert-layout-${layout.id}`,
-        label: `Insert slide: ${layout.label}`,
-        group: "Insert" as CommandGroup,
-        hint: layout.description,
-        icon: <LayoutTemplate className="size-4" />,
-        keywords: `layout slide template ${layout.label} ${layout.description}`,
-        run: () =>
-          store.insertPageAfter(
-            createLayoutPage(layout.id, store.canvasW, store.canvasH, store.bgColor),
-          ),
-      })),
       {
         id: "insert-text",
         label: "Insert text",
@@ -654,7 +617,6 @@ export function CommandPalette({
       }}
     >
       <div
-        data-editor-modal=""
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"

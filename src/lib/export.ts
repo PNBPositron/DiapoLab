@@ -3,8 +3,6 @@ import { toJpeg, toPng } from "html-to-image";
 import { useEditor, UI_STYLE_THEMES, TABLE_STYLE_RECIPES, type Page } from "@/store/editor";
 import { ensureFontsForPages } from "@/lib/fontLoader";
 
-export { exportHTML } from "@/lib/export-html";
-
 export function exportJSON(name: string) {
   const { pages, canvasW, canvasH, designName } = useEditor.getState();
   const payload = {

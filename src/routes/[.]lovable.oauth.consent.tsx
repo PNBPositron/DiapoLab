@@ -68,40 +68,37 @@ function Consent() {
     window.location.href = result.data?.redirect_url ?? result.data?.redirect_to ?? "/";
   };
   return (
-    <main className="grid min-h-screen place-items-center bg-white p-6 text-slate-900">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5 flex items-center gap-2.5">
-          <img src="/favicon.ico" alt="DiapoLab" className="size-8 rounded-lg object-contain" />
-          <div className="font-display text-base font-semibold tracking-tight text-slate-900">
-            DiapoLab
-          </div>
+    <main className="grid min-h-screen place-items-center bg-ink p-6">
+      <div className="brutal-border-2 brutal-shadow-lg w-full max-w-md bg-surface p-6">
+        <div className="mb-5 flex items-center gap-3">
+          <img
+            src="/favicon.ico"
+            alt="DiapoLab"
+            className="h-10 w-10 rounded-lg border border-teal/20 object-contain"
+          />
+          <div className="font-display text-xl tracking-[0.18em] text-teal text-glow">DIAPOLAB</div>
         </div>
-        <h1 className="font-display text-xl font-semibold tracking-tight text-slate-900">
-          Connect {details?.client?.name ?? "this app"}
+        <h1 className="font-display text-xl uppercase tracking-[0.2em] text-teal">
+          // Connect {details?.client?.name ?? "this app"}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-500">
-          This app is requesting permission to access DiapoLab on your behalf.
+        <p className="mt-2 font-mono text-[11px] text-teal/70">
+          &gt; This app wants to use DiapoLab as you.
         </p>
-        {error && (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-600">
-            {error}
-          </div>
-        )}
+        {error && <p className="mt-3 font-mono text-[10px] text-[#ff0080]">! {error}</p>}
         <div className="mt-6 flex gap-3">
           <button
             disabled={busy}
             onClick={() => decide(true)}
-            className="flex flex-1 items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700 disabled:pointer-events-none disabled:opacity-60"
+            className="brutal-border brutal-press flex flex-1 items-center justify-center gap-2 bg-blue px-4 py-2.5 font-display text-xs tracking-[0.2em] text-ink"
           >
-            {busy && <Loader2 className="size-3.5 animate-spin" />}
-            Approve
+            {busy && <Loader2 className="size-3.5 animate-spin" />} APPROVE
           </button>
           <button
             disabled={busy}
             onClick={() => decide(false)}
-            className="flex-1 rounded-md border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-60"
+            className="brutal-border brutal-press flex-1 bg-paper px-4 py-2.5 font-display text-xs tracking-[0.2em] text-ink"
           >
-            Deny
+            DENY
           </button>
         </div>
       </div>

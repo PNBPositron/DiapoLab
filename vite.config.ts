@@ -12,12 +12,9 @@ function nitroCompatPlugin() {
   return {
     name: "nitro-vercel-compat",
     enforce: "pre" as const,
-    resolveId(this: { environment?: { config?: { consumer?: string } } }, source: string) {
+    resolveId(source: string) {
       if (source === "cloudflare:workers") {
         return { id: source, external: true };
-      }
-      if (source === "https" && this.environment?.config?.consumer === "server") {
-        return { id: "node:https", external: true };
       }
       return null;
     },
@@ -113,9 +110,6 @@ export default (configEnv: ConfigEnv) => {
     },
     tanstackStart: {
       server: { entry: "server" },
-      router: {
-        routeFileIgnorePattern: "^api\\.slide-agent\\.ts$",
-      },
     },
   })(configEnv);
 };

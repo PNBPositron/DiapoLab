@@ -11,9 +11,6 @@ import {
   Image,
   Sun,
   Moon,
-  Pin,
-  PinOff,
-  X,
 } from "lucide-react";
 import { useEditor } from "@/store/editor";
 import { useSettings, springEasing, type PanelId } from "@/store/settings";
@@ -62,19 +59,14 @@ export function Sidebar() {
   // Escape unpins the side panel; a click on the active rail tool toggles it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setPinned(false);
-        setHovering(false);
-      }
+      if (e.key === "Escape") setPinned(false);
     };
     const onOpen = () => setPinned(true);
     window.addEventListener("keydown", onKey);
     window.addEventListener("diapolab:open-sidebar", onOpen);
-    window.addEventListener("diapolab:pin-sidebar", onOpen);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("diapolab:open-sidebar", onOpen);
-      window.removeEventListener("diapolab:pin-sidebar", onOpen);
     };
   }, []);
 
@@ -108,7 +100,6 @@ export function Sidebar() {
   const primaryTools = visible.filter((t) => t.id !== "my-designs");
   const bottomTools = visible.filter((t) => t.id === "my-designs");
   const visibleKey = visible.map((t) => t.id).join(",");
-  const activeToolLabel = TOOLS.find((t) => t.id === tool)?.label ?? "Tools";
 
   useEffect(() => {
     const ids = visibleKey.split(",").filter(Boolean);
@@ -202,65 +193,20 @@ export function Sidebar() {
       <div
         aria-hidden={!panelOpen}
         style={{ transition: panelTransition }}
-        className={`editor-side-panel absolute left-[84px] top-2.5 z-40 flex h-[calc(100%-1.25rem)] w-[300px] origin-left flex-col overflow-hidden rounded-xl border border-slate-200 bg-white will-change-[transform,opacity] ${
+        className={`editor-side-panel absolute left-[84px] top-2.5 z-40 h-[calc(100%-1.25rem)] w-[300px] origin-left overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 will-change-[transform,opacity] ${
           panelOpen
             ? "translate-x-0 opacity-100"
             : "pointer-events-none -translate-x-[104%] opacity-0"
         }`}
       >
-        <div
-          className={`flex shrink-0 items-center justify-between border-b px-4 py-2.5 ${
-            editorDark ? "border-slate-800" : "border-slate-100"
-          }`}
-        >
-          <span className="text-xs font-semibold tracking-tight">{activeToolLabel}</span>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setPinned((v) => !v)}
-              title={pinned ? "Unpin drawer (hover mode)" : "Pin drawer open"}
-              aria-label={pinned ? "Unpin drawer" : "Pin drawer open"}
-              aria-pressed={pinned}
-              className={`grid size-6 place-items-center rounded-md transition ${
-                pinned
-                  ? editorDark
-                    ? "bg-blue-500/20 text-blue-300"
-                    : "bg-blue-50 text-blue-600"
-                  : editorDark
-                    ? "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
-                    : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              }`}
-            >
-              {pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPinned(false);
-                setHovering(false);
-              }}
-              title="Close drawer (Esc)"
-              aria-label="Close drawer"
-              className={`grid size-6 place-items-center rounded-md transition ${
-                editorDark
-                  ? "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
-                  : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              }`}
-            >
-              <X className="size-3.5" />
-            </button>
-          </div>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          {tool === "home" && <TemplatesPanel />}
-          {tool === "text" && <TextPanel />}
-          {tool === "elements" && <ElementsPanel />}
-          {tool === "library" && <LibraryPanel />}
-          {tool === "media" && <MediaPanel />}
-          {tool === "components" && <ComponentsPanel />}
-          {tool === "design" && <DesignPanel />}
-          {tool === "layers" && <LayersPanel />}
-        </div>
+        {tool === "home" && <TemplatesPanel />}
+        {tool === "text" && <TextPanel />}
+        {tool === "elements" && <ElementsPanel />}
+        {tool === "library" && <LibraryPanel />}
+        {tool === "media" && <MediaPanel />}
+        {tool === "components" && <ComponentsPanel />}
+        {tool === "design" && <DesignPanel />}
+        {tool === "layers" && <LayersPanel />}
       </div>
       {tool === "my-designs" && <MyDesignsDialog onClose={() => setTool("home")} />}
     </aside>

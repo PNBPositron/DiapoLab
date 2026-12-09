@@ -235,7 +235,7 @@ export function LayersPanel() {
   };
 
   return (
-    <div className="panel-content space-y-3.5">
+    <div className="space-y-3.5">
       <PanelHeader
         kicker="Layers"
         title="Slide layers"
@@ -273,7 +273,7 @@ export function LayersPanel() {
         </button>
 
         {overlayOpen && (
-          <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
             <label
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
@@ -305,7 +305,9 @@ export function LayersPanel() {
             {error && <p className="text-[10px] font-medium text-rose-600">{error}</p>}
 
             <div className="space-y-1.5">
-              <span className="block text-[11px] font-semibold text-slate-500">Coverage</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Coverage
+              </span>
               <SegmentedControl
                 label="Overlay coverage"
                 value={placement}
@@ -320,7 +322,7 @@ export function LayersPanel() {
 
             {activeEl && (
               <div className="space-y-1.5">
-                <span className="block text-[11px] font-semibold text-slate-500">
+                <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   Stack position
                 </span>
                 <SegmentedControl
@@ -341,7 +343,9 @@ export function LayersPanel() {
 
             <div className="grid grid-cols-2 gap-2">
               <label className="space-y-1">
-                <span className="block text-[11px] font-semibold text-slate-500">Blend mode</span>
+                <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  Blend mode
+                </span>
                 <select
                   value={blendMode}
                   onChange={(e) => setBlendMode(e.target.value)}
@@ -356,7 +360,7 @@ export function LayersPanel() {
               </label>
 
               <label className="space-y-1">
-                <span className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                <span className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   <span>Opacity</span>
                   <span className="font-mono tabular-nums text-slate-600">{opacityPct}%</span>
                 </span>
@@ -385,7 +389,7 @@ export function LayersPanel() {
 
             {libraryImages.length > 0 && (
               <div className="space-y-1.5">
-                <span className="block text-[11px] font-semibold text-slate-500">
+                <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   From your library
                 </span>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -497,7 +501,7 @@ export function LayersPanel() {
       {activeImage && (
         <div className="space-y-2 rounded-lg border border-slate-200/90 bg-slate-50/70 p-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               {activeImage.isOverlay ? "Overlay controls" : "Image overlay"}
             </span>
             <div className="flex items-center gap-1">

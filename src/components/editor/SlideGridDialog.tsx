@@ -232,7 +232,7 @@ export function SlideGridDialog({
                             ? "Show slide in present mode"
                             : "Hide slide in present mode"
                         }
-                        className={`grid size-6 place-items-center rounded-md transition ${
+                        className={`grid size-6 place-items-center rounded-lg transition ${
                           p.hiddenInPresent
                             ? "bg-amber-500/20 text-amber-500"
                             : editorDark
@@ -251,7 +251,7 @@ export function SlideGridDialog({
                         disabled={idx === 0}
                         onClick={() => movePage(idx, idx - 1)}
                         title="Move slide earlier"
-                        className={`grid size-6 place-items-center rounded-md transition disabled:opacity-30 ${
+                        className={`grid size-6 place-items-center rounded-lg transition disabled:opacity-30 ${
                           editorDark
                             ? "text-slate-300 hover:bg-slate-700"
                             : "text-slate-600 hover:bg-slate-200/80"
@@ -264,7 +264,7 @@ export function SlideGridDialog({
                         disabled={idx === pages.length - 1}
                         onClick={() => movePage(idx, idx + 1)}
                         title="Move slide later"
-                        className={`grid size-6 place-items-center rounded-md transition disabled:opacity-30 ${
+                        className={`grid size-6 place-items-center rounded-lg transition disabled:opacity-30 ${
                           editorDark
                             ? "text-slate-300 hover:bg-slate-700"
                             : "text-slate-600 hover:bg-slate-200/80"
@@ -276,7 +276,7 @@ export function SlideGridDialog({
                         type="button"
                         onClick={() => duplicatePage(idx)}
                         title="Duplicate slide"
-                        className={`grid size-6 place-items-center rounded-md transition ${
+                        className={`grid size-6 place-items-center rounded-lg transition ${
                           editorDark
                             ? "text-blue-300 hover:bg-blue-500/20"
                             : "text-blue-600 hover:bg-blue-50"
@@ -289,7 +289,7 @@ export function SlideGridDialog({
                           type="button"
                           onClick={() => removePage(idx)}
                           title="Delete slide"
-                          className={`grid size-6 place-items-center rounded-md transition ${
+                          className={`grid size-6 place-items-center rounded-lg transition ${
                             editorDark
                               ? "text-rose-300 hover:bg-rose-500/20"
                               : "text-rose-600 hover:bg-rose-50"

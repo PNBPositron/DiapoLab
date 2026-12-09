@@ -442,16 +442,16 @@ export function PaintAppDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         docked={minimized}
-        className={`gap-0 border border-slate-200 bg-white p-0 shadow-2xl sm:rounded-xl ${
+        className={`gap-0 border border-slate-200/70 bg-white p-0 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.28)] sm:rounded-3xl ${
           maximized
             ? "h-[92vh] w-[96vw] max-w-none overflow-hidden sm:rounded-none"
             : minimized
-              ? "overflow-hidden sm:rounded-lg"
+              ? "overflow-hidden sm:rounded-2xl"
               : "max-h-[88vh] max-w-xl overflow-y-auto"
         }`}
       >
         <DialogHeader
-          className={`border-b border-slate-200 bg-white ${minimized ? "flex-row items-center gap-3 border-b-0 px-3 py-2" : "px-5 py-4"}`}
+          className={`border-b border-slate-100 bg-gradient-to-r from-indigo-50/60 via-white to-slate-50 ${minimized ? "flex-row items-center gap-3 border-b-0 px-3 py-2" : "px-5 py-4"}`}
         >
           <div className={`${minimized ? "mb-0" : "mb-2"} flex items-center justify-between`}>
             <TrafficLights
@@ -462,13 +462,13 @@ export function PaintAppDialog({
               onMaximize={() => (minimized ? setMinimized(false) : setMaximized((m) => !m))}
             />
           </div>
-          <DialogTitle className="flex items-center gap-2.5 text-sm font-semibold text-slate-900">
-            <span className="grid size-8 place-items-center rounded-lg bg-blue-600 text-white">
+          <DialogTitle className="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-[0_6px_14px_rgba(79,70,229,0.35)]">
               <Brush className="size-4" />
             </span>
             Paint
             {!minimized && app.description && (
-              <span className="truncate text-[11px] font-normal text-slate-500">
+              <span className="truncate text-[11px] font-medium text-slate-400">
                 — {app.description}
               </span>
             )}
@@ -477,17 +477,17 @@ export function PaintAppDialog({
 
         {!minimized && (
           <div className="flex flex-col gap-3 p-4">
-            {/* Tools row */}
-            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/70 p-2">
+            {/* Tools row — floating toolbar island */}
+            <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_4px_16px_-8px_rgba(15,23,42,0.12)]">
               {TOOLS.map(({ tool: t, label, Icon }) => (
                 <button
                   key={t}
                   title={label}
                   onClick={() => setTool(t)}
-                  className={`grid size-8 place-items-center rounded-md border transition-colors ${
+                  className={`grid size-9 place-items-center rounded-lg border transition-all ${
                     tool === t
-                      ? "border-blue-600 bg-blue-600 text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                      ? "border-indigo-600 bg-indigo-600 text-white shadow-[0_4px_10px_rgba(79,70,229,0.4)]"
+                      : "border-slate-200 bg-white text-slate-500 hover:border-indigo-300 hover:bg-indigo-50"
                   }`}
                 >
                   <Icon className="size-4" />
@@ -504,10 +504,10 @@ export function PaintAppDialog({
                   tool === "text"
                 }
                 onClick={() => setFilled((f) => !f)}
-                className={`grid size-8 place-items-center rounded-md border transition-colors disabled:opacity-30 ${
+                className={`grid size-9 place-items-center rounded-lg border transition-all disabled:opacity-30 ${
                   filled
-                    ? "border-blue-600 bg-blue-50 text-blue-600"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    ? "border-indigo-600 bg-indigo-50 text-indigo-600"
+                    : "border-slate-200 bg-white text-slate-500 hover:border-indigo-300"
                 }`}
               >
                 <PaintBucket className="size-4" />
@@ -519,10 +519,10 @@ export function PaintAppDialog({
                   key={s}
                   title={`Size ${s}px`}
                   onClick={() => setSize(s)}
-                  className={`grid size-8 place-items-center rounded-md border transition-colors ${
+                  className={`grid size-9 place-items-center rounded-lg border transition-all ${
                     size === s
-                      ? "border-blue-600 bg-blue-50"
-                      : "border-slate-200 bg-white hover:border-slate-300"
+                      ? "border-indigo-600 bg-indigo-50"
+                      : "border-slate-200 bg-white hover:border-indigo-300"
                   }`}
                 >
                   <span
@@ -539,7 +539,7 @@ export function PaintAppDialog({
                 title="Undo"
                 disabled={strokes.length === 0}
                 onClick={undo}
-                className="grid size-8 place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-40"
+                className="grid size-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all hover:border-indigo-300 disabled:opacity-40"
               >
                 <Undo2 className="size-4" />
               </button>
@@ -547,7 +547,7 @@ export function PaintAppDialog({
                 title="Redo"
                 disabled={redoStack.length === 0}
                 onClick={redo}
-                className="grid size-8 place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-40"
+                className="grid size-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all hover:border-indigo-300 disabled:opacity-40"
               >
                 <Redo2 className="size-4" />
               </button>
@@ -555,7 +555,7 @@ export function PaintAppDialog({
                 title="Clear all"
                 disabled={strokes.length === 0}
                 onClick={clearAll}
-                className="grid size-8 place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:border-rose-300 hover:text-rose-600 disabled:opacity-40"
+                className="grid size-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all hover:border-rose-300 hover:text-rose-500 disabled:opacity-40"
               >
                 <Trash2 className="size-4" />
               </button>
@@ -563,7 +563,7 @@ export function PaintAppDialog({
 
             {/* Pad — height capped so the dialog always fits the screen */}
             <div
-              className="relative mx-auto w-full rounded-lg border border-slate-200 bg-white p-1"
+              className="relative mx-auto w-full rounded-2xl bg-white p-1 ring-1 ring-slate-200/70 shadow-[0_4px_16px_-8px_rgba(15,23,42,0.1)]"
               style={{ maxWidth: Math.round(300 * (outW / outH)) }}
             >
               <canvas
@@ -574,7 +574,7 @@ export function PaintAppDialog({
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerLeave={onPointerUp}
-                className={`block w-full touch-none rounded-md border border-dashed border-slate-300 bg-white ${
+                className={`block w-full touch-none rounded-xl border-2 border-dashed border-slate-300 bg-white shadow-inner ${
                   tool === "eraser"
                     ? "cursor-cell"
                     : tool === "text"
@@ -603,7 +603,7 @@ export function PaintAppDialog({
                   }}
                   onBlur={() => textDraft.value.trim() && commitText()}
                   placeholder="Type…"
-                  className="absolute z-10 rounded-md border-2 border-blue-600 bg-white/95 px-1.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-lg outline-none"
+                  className="absolute z-10 rounded-md border-2 border-indigo-500 bg-white/95 px-1.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-lg outline-none"
                   style={{
                     left: `${(textDraft.x / dispW) * 100}%`,
                     top: `${(textDraft.y / dispH) * 100}%`,
@@ -613,8 +613,8 @@ export function PaintAppDialog({
               )}
             </div>
 
-            {/* Palette + actions */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2">
+            {/* Palette + actions — bottom island */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_4px_16px_-8px_rgba(15,23,42,0.12)]">
               <div className="flex flex-wrap items-center gap-1.5">
                 {colors.map((c) => (
                   <button
@@ -626,8 +626,8 @@ export function PaintAppDialog({
                     }}
                     className={`size-6 rounded-full border-2 transition-transform hover:scale-110 ${
                       color === c && tool !== "eraser"
-                        ? "border-blue-600 ring-2 ring-blue-500/25"
-                        : "border-white shadow-xs"
+                        ? "border-indigo-600 ring-2 ring-indigo-200"
+                        : "border-white shadow"
                     }`}
                     style={{ background: c }}
                   />
@@ -647,7 +647,7 @@ export function PaintAppDialog({
                     type="button"
                     title="Custom color"
                     aria-label="Custom color"
-                    className="grid size-6 cursor-pointer place-items-center rounded-full border-2 border-white shadow-xs transition-transform hover:scale-110"
+                    className="grid size-6 cursor-pointer place-items-center rounded-full border-2 border-white shadow transition-transform hover:scale-110"
                     style={{
                       background:
                         "conic-gradient(red, orange, yellow, green, cyan, blue, magenta, red)",
@@ -656,7 +656,7 @@ export function PaintAppDialog({
                 </ColorPickerPopover>
                 {/* opacity */}
                 <span
-                  className="ml-1.5 flex items-center gap-1 text-[10px] font-semibold text-slate-500"
+                  className="ml-1.5 flex items-center gap-1 text-[10px] font-semibold text-slate-400"
                   title="Opacity"
                 >
                   <Droplets className="size-3" />
@@ -666,9 +666,9 @@ export function PaintAppDialog({
                     max={100}
                     value={opacity}
                     onChange={(e) => setOpacity(Number(e.target.value))}
-                    className="h-1 w-16 cursor-pointer accent-blue-600"
+                    className="h-1 w-16 cursor-pointer accent-indigo-600"
                   />
-                  <span className="w-7 font-mono tabular-nums">{opacity}%</span>
+                  <span className="w-7 tabular-nums">{opacity}%</span>
                 </span>
                 {/* background toggle */}
                 <button
@@ -678,9 +678,9 @@ export function PaintAppDialog({
                       : "Background: " + bg + " — click for transparent"
                   }
                   onClick={() => setBg((b) => (b === "transparent" ? defaultBg : "transparent"))}
-                  className={`ml-1 grid size-6 place-items-center rounded-md border transition-colors ${
+                  className={`ml-1 grid size-6 place-items-center rounded-md border transition-all ${
                     transparent
-                      ? "border-blue-600 bg-blue-50 text-blue-600"
+                      ? "border-indigo-600 bg-indigo-50 text-indigo-600"
                       : "border-slate-200 bg-white text-slate-400"
                   }`}
                 >
@@ -697,7 +697,7 @@ export function PaintAppDialog({
               <button
                 onClick={insert}
                 disabled={strokes.length === 0}
-                className="flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-40"
+                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-2 text-xs font-bold text-white shadow-[0_8px_20px_rgba(37,99,235,0.35)] transition-transform hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0"
               >
                 <Check className="size-3.5" />
                 Insert on slide

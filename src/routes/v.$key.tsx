@@ -82,7 +82,7 @@ function VotePage() {
           </span>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.12)]">
           <h1 className="font-display text-xl font-semibold leading-snug tracking-tight text-slate-900">
             {question}
           </h1>

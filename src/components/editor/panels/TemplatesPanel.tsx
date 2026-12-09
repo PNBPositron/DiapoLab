@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useEditor, type Page } from "@/store/editor";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { PanelHeader } from "../ui/selectors";
+import { PanelHeader } from "./TextPanel";
 import {
   listPublicTemplates,
   listTemplateLikeCounts,
@@ -30,7 +30,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { ensureFontsForPages } from "@/lib/fontLoader";
 import { importPPTXFile } from "@/lib/import-pptx";
 import { BUILTIN_TEMPLATES } from "@/lib/builtin-templates";
-import { toast } from "sonner";
 
 const BUILTIN_LIKES_KEY = "diapolab.builtin-likes";
 function readBuiltinLikes(): Set<string> {
@@ -187,25 +186,17 @@ export function TemplatesPanel() {
     setImportingPptx(true);
     try {
       await importPPTXFile(file);
-      toast.success(`Imported "${file.name}"`);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "PPTX import failed";
-      setError(msg);
-      toast.error(msg);
+      setError(e instanceof Error ? e.message : "PPTX import failed");
     } finally {
       setImportingPptx(false);
     }
   };
 
   const loadTemplate = (c: PublicTemplate) => {
+    if (!window.confirm(`Load "${c.name}" — this replaces your current pages.`)) return;
     useEditor.getState().loadPages(c.pages as Page[]);
     useEditor.getState().setCanvasSize(c.canvas_w, c.canvas_h);
-    toast.success(`Loaded "${c.name}"`, {
-      action: {
-        label: "Undo",
-        onClick: () => useEditor.getState().undo(),
-      },
-    });
   };
 
   const filteredCommunity = filterTemplates(community, {
@@ -300,7 +291,7 @@ export function TemplatesPanel() {
         <label
           className={`group flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-2 py-3 text-center transition-colors hover:border-blue-300 hover:bg-white ${importingPptx ? "pointer-events-none opacity-60" : ""}`}
         >
-          <span className="grid size-8 place-items-center rounded-md bg-slate-100 text-slate-700 transition-colors group-hover:bg-blue-600 group-hover:text-white">
+          <span className="grid size-8 place-items-center rounded-md bg-slate-100 text-slate-700 transition-colors group-hover:bg-slate-900 group-hover:text-white">
             {importingPptx ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (

@@ -202,8 +202,6 @@ export function TranslateDialog() {
       }}
     >
       <div
-        role="dialog"
-        aria-modal="true"
         className={`w-full max-w-xl rounded-xl border p-5 shadow-2xl animate-in fade-in zoom-in-95 ${
           editorDark
             ? "border-slate-700 bg-slate-900 text-slate-100"
@@ -487,7 +485,7 @@ export function TranslateDialog() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[10px]">
-                  <span className="font-semibold text-slate-400">
+                  <span className="font-semibold uppercase tracking-wide text-slate-400">
                     {scope === "deck" ? `Slide ${entry.pageIndex + 1} · ` : ""}
                     {entry.label}
                   </span>

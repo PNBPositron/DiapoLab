@@ -112,8 +112,6 @@ export function ColorPicker({
   onOpacityChange?: (v: number) => void;
   dark?: boolean;
 }) {
-  const isDark =
-    dark || (typeof document !== "undefined" && document.body.classList.contains("editor-dark-modals"));
   const safeHex = /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#000000";
   const [hsv, setHsv] = useState(() => rgbToHsv(hexToRgb(safeHex)));
   const [hexDraft, setHexDraft] = useState(safeHex);
@@ -206,17 +204,19 @@ export function ColorPicker({
     }
   };
 
-  const borderCls = isDark ? "border-slate-700" : "border-slate-200";
-  const inputBgCls = isDark
-    ? "border-slate-700 bg-slate-950 text-slate-100 focus:border-blue-400"
-    : "border-slate-200 bg-white text-slate-800 focus:border-blue-500";
+  const borderCls = dark ? "border-slate-700" : "border-slate-200";
+  const inputBgCls = dark
+    ? "border-slate-700 bg-slate-950 text-slate-100 focus:border-sky-400"
+    : "border-slate-200 bg-white text-slate-800 focus:border-sky-500";
 
   return (
     <div className="space-y-2.5">
       {/* Couleurs récentes */}
       {recentColors.length > 0 && (
         <div className="space-y-1.5">
-          <div className="text-[11px] font-semibold text-slate-400">
+          <div
+            className={`text-[10px] font-semibold tracking-wide ${dark ? "text-slate-400" : "text-slate-400"}`}
+          >
             Recent colors
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -227,7 +227,7 @@ export function ColorPicker({
                 onClick={() => applyHex(c)}
                 title={c}
                 aria-label={`Use recent color ${c}`}
-                className={`size-6 rounded-md border shadow-2xs transition hover:border-blue-400 ${borderCls}`}
+                className={`size-6 rounded-md border shadow-2xs transition hover:border-sky-400 ${borderCls}`}
                 style={{ background: c }}
               />
             ))}
@@ -291,7 +291,7 @@ export function ColorPicker({
           />
           <div
             className={`flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] shadow-2xs ${
-              isDark
+              dark
                 ? "border-slate-700 bg-slate-950 text-slate-200"
                 : "border-slate-200 bg-white text-slate-700"
             }`}
@@ -305,7 +305,7 @@ export function ColorPicker({
       {/* Hex + pipette */}
       <div className="flex items-center gap-2">
         <div
-          className={`size-7 shrink-0 rounded-md border ${borderCls}`}
+          className={`size-7 shrink-0 rounded-lg border ${borderCls}`}
           style={{
             background: safeHex,
             opacity: showOpacity ? (opacity ?? 1) : 1,
@@ -321,15 +321,15 @@ export function ColorPicker({
           onBlur={commitRecent}
           spellCheck={false}
           placeholder="#000000"
-          className={`h-7 min-w-0 flex-1 rounded-md border px-2 font-mono text-[11px] outline-none transition focus:ring-2 focus:ring-blue-500/15 ${inputBgCls}`}
+          className={`h-7 min-w-0 flex-1 rounded-lg border px-2 font-mono text-[11px] shadow-2xs outline-none transition focus:ring-2 focus:ring-sky-500/20 ${inputBgCls}`}
         />
         {hasEyedropper && (
           <button
             type="button"
             onClick={pickWithEyedropper}
             title="Pick color from screen"
-            className={`grid size-7 shrink-0 place-items-center rounded-md border transition hover:border-blue-400 hover:text-blue-500 ${
-              isDark
+            className={`grid size-7 shrink-0 place-items-center rounded-lg border shadow-2xs transition hover:border-sky-400 hover:text-sky-500 ${
+              dark
                 ? "border-slate-700 bg-slate-950 text-slate-300"
                 : "border-slate-200 bg-white text-slate-500"
             }`}
@@ -371,8 +371,6 @@ export function ColorPickerPopover({
   children: ReactElement;
 }) {
   const [dialogContainer, setDialogContainer] = useState<HTMLElement | null>(null);
-  const isDark =
-    dark || (typeof document !== "undefined" && document.body.classList.contains("editor-dark-modals"));
 
   const detectDialog = (el: HTMLElement | null) => {
     const dialog = el?.closest('[role="dialog"]') as HTMLElement | null;
@@ -397,7 +395,7 @@ export function ColorPickerPopover({
           collisionBoundary={dialogContainer ?? undefined}
           collisionPadding={10}
           className={`pointer-events-auto z-[120] w-60 rounded-xl border p-3 shadow-xl outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 ${
-            isDark
+            dark
               ? "border-slate-700 bg-slate-900 text-slate-100"
               : "border-slate-200 bg-white text-slate-900"
           }`}
@@ -407,12 +405,12 @@ export function ColorPickerPopover({
             onChange={onChange}
             opacity={opacity}
             onOpacityChange={onOpacityChange}
-            dark={isDark}
+            dark={dark}
           />
           {swatches.length > 0 && (
             <div
               className={`mt-2.5 flex flex-wrap gap-1.5 border-t pt-2.5 ${
-                isDark ? "border-slate-800" : "border-slate-100"
+                dark ? "border-slate-800" : "border-slate-100"
               }`}
             >
               {swatches.map((swatch) => {
@@ -425,8 +423,8 @@ export function ColorPickerPopover({
                     title={swatch}
                     aria-label={`Select color ${swatch}`}
                     className={`size-5 rounded-full border transition ${
-                      isDark ? "border-slate-700" : "border-slate-200/80"
-                    } ${active ? "ring-2 ring-blue-500 ring-offset-1" : "hover:border-slate-400"}`}
+                      dark ? "border-slate-700" : "border-slate-200/80"
+                    } ${active ? "ring-2 ring-sky-500 ring-offset-1" : "hover:border-slate-400"}`}
                     style={{ backgroundColor: swatch }}
                   />
                 );

@@ -399,8 +399,8 @@ function SharedTemplate() {
 
       <main className="mx-auto max-w-[1360px] px-6 py-8 lg:px-10 lg:py-10">
         {error ? (
-          <div className="mx-auto mt-10 max-w-lg rounded-xl border border-slate-200 bg-white p-8 text-center sm:p-10">
-            <span className="mx-auto grid size-12 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
+          <div className="mx-auto mt-10 max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-[0_12px_36px_-18px_rgba(15,23,42,0.12)] sm:p-10">
+            <span className="mx-auto grid size-12 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700">
               <Link2Off className="size-5" />
             </span>
             <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-950 [text-wrap:balance]">
@@ -410,7 +410,7 @@ function SharedTemplate() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
               >
                 Open workspace
               </Link>
@@ -429,8 +429,8 @@ function SharedTemplate() {
               <div className="h-4 w-56 animate-pulse rounded bg-slate-200/60" />
             </div>
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="aspect-video w-full animate-pulse rounded-xl border border-slate-200 bg-white" />
-              <div className="h-80 animate-pulse rounded-xl border border-slate-200 bg-white" />
+              <div className="aspect-video w-full animate-pulse rounded-2xl border border-slate-200 bg-white" />
+              <div className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-white" />
             </div>
           </div>
         ) : (
@@ -494,7 +494,7 @@ function SharedTemplate() {
                 {viewMode === "stage" && activeEntry ? (
                   <>
                     <div
-                      className={`group relative flex min-h-[300px] items-center justify-center rounded-xl border p-4 transition-colors duration-200 sm:p-8 ${
+                      className={`group relative flex min-h-[300px] items-center justify-center rounded-2xl border p-4 transition-colors duration-200 sm:p-8 ${
                         stageTone === "dark"
                           ? "border-slate-800 bg-[#0b0f19]"
                           : "border-slate-200 bg-[#f1f3f5]"
@@ -791,7 +791,7 @@ function SharedTemplate() {
               </div>
 
               {/* Right Rail: Deck Summary & Mobile QR Handoff */}
-              <aside className="rounded-xl border border-slate-200 bg-white p-6">
+              <aside className="rounded-2xl border border-slate-200 bg-white p-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-slate-950">Deck overview</h2>
                   <button

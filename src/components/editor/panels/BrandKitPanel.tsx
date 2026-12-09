@@ -12,8 +12,7 @@ import {
   LockOpen,
 } from "lucide-react";
 import { EDITOR_COLOR_PALETTE, useEditor } from "@/store/editor";
-import { PanelHeader } from "../ui/selectors";
-import { FONTS } from "./TextPanel";
+import { PanelHeader, FONTS } from "./TextPanel";
 import { ColorPicker } from "../ColorPicker";
 import { Dropdown } from "../ui/Dropdown";
 import { ensureFontFamily, registerCustomFont, unregisterCustomFont } from "@/lib/fontLoader";
@@ -234,15 +233,15 @@ export function BrandKitPanel() {
   };
 
   return (
-    <div className="panel-content space-y-3.5">
-      <PanelHeader kicker="Brand kit" title="Brand palette & fonts" icon={Palette} />
+    <div className="space-y-4">
+      <PanelHeader title="Brand Kit" />
 
       {/* Verrou : protège le kit contre les modifications accidentelles */}
-      <div>
+      <div className="px-4">
         <button
           type="button"
           onClick={() => setBrandKit({ locked: !locked })}
-          className={`flex w-full items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-[11px] font-semibold transition ${
+          className={`flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[11px] font-semibold transition ${
             locked
               ? "border-amber-300 bg-amber-50 text-amber-700"
               : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
@@ -253,9 +252,9 @@ export function BrandKitPanel() {
         </button>
       </div>
 
-      <div className={`space-y-3.5 ${locked ? "pointer-events-none opacity-60" : ""}`}>
+      <div className={locked ? "pointer-events-none opacity-60" : ""}>
         {/* Générateur & curated palettes */}
-        <div className="space-y-3">
+        <div className="space-y-3 px-4">
           <button
             type="button"
             onClick={generateRandomKit}
@@ -267,7 +266,7 @@ export function BrandKitPanel() {
           </button>
 
           <div>
-            <div className="mb-1.5 text-[11px] font-semibold text-slate-500">
+            <div className="mb-1.5 text-[10px] font-semibold tracking-wide text-slate-500">
               Curated deck palettes
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -312,7 +311,7 @@ export function BrandKitPanel() {
         </div>
 
         {/* Aperçu live du kit */}
-        <div>
+        <div className="px-4">
           <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
             <div className="relative">
               <div
@@ -342,8 +341,8 @@ export function BrandKitPanel() {
         </div>
 
         {/* Couleurs */}
-        <div className="space-y-2">
-          <div className="text-[11px] font-semibold text-slate-500">Colors</div>
+        <div className="space-y-2 px-4">
+          <div className="text-[10px] font-semibold tracking-wide text-slate-500">Colors</div>
           {SWATCHES.map((s) => (
             <div key={s.key}>
               <button
@@ -351,7 +350,7 @@ export function BrandKitPanel() {
                 onClick={() => setOpenKey(openKey === s.key ? null : s.key)}
                 className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition ${
                   openKey === s.key
-                    ? "border-blue-500 bg-blue-50/50 ring-2 ring-blue-500/15"
+                    ? "border-blue-500 bg-blue-50/50 ring-2 ring-blue-500/10"
                     : "border-slate-200 bg-white hover:border-slate-300"
                 }`}
               >
@@ -367,7 +366,7 @@ export function BrandKitPanel() {
                 </span>
               </button>
               {openKey === s.key && (
-                <div className="mt-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+                <div className="mt-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
                   <ColorPicker
                     value={brandKit[s.key] as string}
                     onChange={(c) => setBrandKit({ [s.key]: c } as Partial<BrandKit>)}
@@ -380,10 +379,10 @@ export function BrandKitPanel() {
         </div>
 
         {/* Polices */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 px-4">
           {(["headingFont", "bodyFont"] as const).map((key) => (
             <label key={key} className="block">
-              <span className="mb-1 block text-[11px] font-semibold text-slate-500">
+              <span className="mb-1 block text-[10px] font-semibold tracking-wide text-slate-400">
                 {key === "headingFont" ? "Heading font" : "Body font"}
               </span>
               <Dropdown
@@ -400,8 +399,8 @@ export function BrandKitPanel() {
         </div>
 
         {/* Polices personnalisées (upload) */}
-        <div className="space-y-2">
-          <div className="text-[11px] font-semibold text-slate-500">Custom fonts</div>
+        <div className="space-y-2 px-4">
+          <div className="text-[10px] font-semibold tracking-wide text-slate-500">Custom fonts</div>
           <input
             ref={fileInputRef}
             type="file"
@@ -417,7 +416,7 @@ export function BrandKitPanel() {
             type="button"
             disabled={uploadingFont}
             onClick={() => fileInputRef.current?.click()}
-            className="flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
           >
             <Upload className="size-3.5" />{" "}
             {uploadingFont ? "Importing..." : "Upload a font (.ttf, .otf, .woff, .woff2)"}
@@ -425,7 +424,7 @@ export function BrandKitPanel() {
           {customFonts.map((f) => (
             <div
               key={f.id}
-              className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2"
+              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2"
             >
               <span className="truncate text-[12px] text-slate-800" style={{ fontFamily: f.name }}>
                 {f.name}
@@ -433,7 +432,7 @@ export function BrandKitPanel() {
               <button
                 type="button"
                 onClick={() => onFontDelete(f)}
-                className="text-slate-400 transition hover:text-rose-500"
+                className="text-slate-400 transition hover:text-red-500"
                 title={`Remove ${f.name}`}
               >
                 <Trash2 className="size-3.5" />
@@ -444,25 +443,31 @@ export function BrandKitPanel() {
       </div>
 
       {/* Application */}
-      <div className="space-y-2">
-        <div className="text-[11px] font-semibold text-slate-500">Apply brand kit</div>
+      <div className="space-y-2 px-4">
+        <button
+          type="button"
+          onClick={adaptToSlide}
+          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100"
+        >
+          <SlidersHorizontal className="size-3.5" /> Adapt presets to slide look
+        </button>
+        <div className="text-[10px] font-semibold tracking-wide text-slate-500">
+          Apply brand kit
+        </div>
         <div className="grid grid-cols-2 gap-2">
           <button
-            type="button"
             onClick={adaptToSlide}
             className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
           >
             <SlidersHorizontal className="size-3.5" /> Adapt to slide
           </button>
           <button
-            type="button"
             onClick={() => applyBrandKit(brandKit, "slide")}
             className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
           >
             <Check className="size-3.5 text-blue-600" /> This slide
           </button>
           <button
-            type="button"
             onClick={() => applyBrandKit(brandKit, "deck")}
             className="col-span-2 flex items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-blue-700"
           >
@@ -470,7 +475,6 @@ export function BrandKitPanel() {
           </button>
         </div>
         <button
-          type="button"
           onClick={resetBrandKit}
           className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-[10px] text-slate-400 transition hover:bg-slate-50 hover:text-slate-600"
         >

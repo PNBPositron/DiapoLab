@@ -12,8 +12,6 @@ import {
   AlignStartVertical,
   BringToFront,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ChevronUp,
   ClipboardPaste,
   Copy,
@@ -23,7 +21,6 @@ import {
   History,
   Lock,
   Magnet,
-  Maximize2,
   Minus,
   Monitor,
   MonitorOff,
@@ -66,7 +63,6 @@ export function Canvas() {
     bgColor,
     select,
     selectAll,
-    selectMany,
     guides,
     canvasW,
     canvasH,
@@ -81,7 +77,6 @@ export function Canvas() {
     setTransitionDuration,
     applyTransitionToDeck,
     setNotes,
-    setCurrentPage,
     snapping,
     toggleSnapping,
     copySelected,
@@ -101,28 +96,14 @@ export function Canvas() {
   const page = pages[currentIndex];
   const currentTransition: SlideTransition = page.transition ?? "none";
   const wrapRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const slideBoxRef = useRef<HTMLDivElement>(null);
   const [fitScale, setFitScale] = useState(0.5);
   const [zoom, setZoom] = useState<number | null>(null);
-  const [zoomMenuOpen, setZoomMenuOpen] = useState(false);
   const [hoveredTransition, setHoveredTransition] = useState<SlideTransition | null>(null);
   const [transitionCategory, setTransitionCategory] = useState<TransitionCategory>("all");
   const [appliedDeckNotice, setAppliedDeckNotice] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [sceneEditorOpen, setSceneEditorOpen] = useState(false);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; hasTarget: boolean } | null>(null);
-  const [spacePanning, setSpacePanning] = useState(false);
-  const [isPanningDrag, setIsPanningDrag] = useState(false);
-  const [marquee, setMarquee] = useState<{ x: number; y: number; w: number; h: number } | null>(
-    null,
-  );
-  const panStateRef = useRef<{
-    startX: number;
-    startY: number;
-    scrollLeft: number;
-    scrollTop: number;
-  } | null>(null);
   const transitionSound = useSettings((s) => s.transitionSound);
   const setTransitionSound = useSettings((s) => s.setTransitionSound);
   const canvasGrid = useSettings((s) => s.canvasGrid);
@@ -182,32 +163,10 @@ export function Canvas() {
   }, [fitScale]);
 
   useEffect(() => {
-    const onFit = () => setZoom(null);
-    window.addEventListener("diapolab:fit-canvas", onFit);
-    return () => window.removeEventListener("diapolab:fit-canvas", onFit);
-  }, []);
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (useEditor.getState().presenting) return;
       if (t?.tagName === "INPUT" || t?.tagName === "TEXTAREA" || t?.isContentEditable) return;
-      if (e.code === "Space" && !e.repeat) {
-        e.preventDefault();
-        setSpacePanning(true);
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key === "0") {
-        e.preventDefault();
-        setZoom(null);
-      }
-      if ((e.metaKey || e.ctrlKey) && (e.key === "=" || e.key === "+")) {
-        e.preventDefault();
-        setZoom((v) => Math.min(3, (v ?? fitScale) + 0.15));
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key === "-") {
-        e.preventDefault();
-        setZoom((v) => Math.max(0.1, (v ?? fitScale) - 0.15));
-      }
       if (e.key === "Delete" || e.key === "Backspace") {
         const st = useEditor.getState();
         if (st.selectedIds.length > 0 || st.selectedId) {
@@ -254,19 +213,9 @@ export function Canvas() {
         st.nudgeSelected(dx, dy);
       }
     };
-    const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === "Space") setSpacePanning(false);
-    };
-    const onBlur = () => setSpacePanning(false);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("keyup", onKeyUp);
-    window.addEventListener("blur", onBlur);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("blur", onBlur);
-    };
-  }, [fitScale]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     if (!ctxMenu) return;
@@ -288,113 +237,14 @@ export function Canvas() {
     selectedEls.every((e) => e.groupId === sharedGroupId),
   );
 
-  const handleViewportMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
-    if (target.closest(".zoom-dock")) return;
-
-    // Middle-click or Space+left-click pans the viewport scroll container
-    if (e.button === 1 || (e.button === 0 && spacePanning)) {
-      const scroller = scrollRef.current;
-      if (!scroller) return;
-      e.preventDefault();
-      setIsPanningDrag(true);
-      panStateRef.current = {
-        startX: e.clientX,
-        startY: e.clientY,
-        scrollLeft: scroller.scrollLeft,
-        scrollTop: scroller.scrollTop,
-      };
-      const onMove = (ev: MouseEvent) => {
-        const pan = panStateRef.current;
-        if (!pan || !scrollRef.current) return;
-        scrollRef.current.scrollLeft = pan.scrollLeft - (ev.clientX - pan.startX);
-        scrollRef.current.scrollTop = pan.scrollTop - (ev.clientY - pan.startY);
-      };
-      const onUp = () => {
-        panStateRef.current = null;
-        setIsPanningDrag(false);
-        window.removeEventListener("mousemove", onMove);
-        window.removeEventListener("mouseup", onUp);
-      };
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("mouseup", onUp);
-      return;
-    }
-
-    if (e.button !== 0 || target.closest("[data-canvas-element]")) return;
-
-    // Start rubber-band marquee selection on empty slide/backdrop
-    const wrap = wrapRef.current;
-    const slideBox = slideBoxRef.current;
-    if (!wrap || !slideBox) {
-      select(null);
-      return;
-    }
-    const wrapRect = wrap.getBoundingClientRect();
-    const startClientX = e.clientX;
-    const startClientY = e.clientY;
-    const additive = e.shiftKey;
-    const initialIds = additive ? [...selectedIds] : [];
-    let dragged = false;
-
-    const onMove = (ev: MouseEvent) => {
-      const dist = Math.hypot(ev.clientX - startClientX, ev.clientY - startClientY);
-      if (!dragged && dist < 5) return;
-      dragged = true;
-
-      const x1 = Math.min(startClientX, ev.clientX) - wrapRect.left;
-      const y1 = Math.min(startClientY, ev.clientY) - wrapRect.top;
-      const w = Math.abs(ev.clientX - startClientX);
-      const h = Math.abs(ev.clientY - startClientY);
-      setMarquee({ x: x1, y: y1, w, h });
-
-      const slideRect = slideBox.getBoundingClientRect();
-      const sx1 = (Math.min(startClientX, ev.clientX) - slideRect.left) / scale;
-      const sy1 = (Math.min(startClientY, ev.clientY) - slideRect.top) / scale;
-      const sx2 = (Math.max(startClientX, ev.clientX) - slideRect.left) / scale;
-      const sy2 = (Math.max(startClientY, ev.clientY) - slideRect.top) / scale;
-
-      const hits = elements
-        .filter(
-          (el) =>
-            !el.hidden &&
-            !el.locked &&
-            el.x + el.width >= sx1 &&
-            el.x <= sx2 &&
-            el.y + el.height >= sy1 &&
-            el.y <= sy2,
-        )
-        .map((el) => el.id);
-
-      const merged = additive ? Array.from(new Set([...initialIds, ...hits])) : hits;
-      selectMany(merged);
-    };
-
-    const onUp = () => {
-      setMarquee(null);
-      if (!dragged && !additive) {
-        select(null);
-      }
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-  };
-
   return (
     <div
       ref={wrapRef}
-      className={`relative h-full w-full overflow-hidden ${
-        isPanningDrag
-          ? "cursor-grabbing select-none"
-          : spacePanning
-            ? "cursor-grab select-none"
-            : ""
-      }`}
+      className="relative h-full w-full overflow-hidden"
       aria-label="Slide preview"
-      onMouseDown={handleViewportMouseDown}
+      onMouseDown={(e) => {
+        if (!(e.target as HTMLElement).closest("[data-canvas-element]")) select(null);
+      }}
       onContextMenu={(e) => {
         if ((e.target as HTMLElement).closest('[contenteditable="true"]')) return;
         const elNode = (e.target as HTMLElement).closest<HTMLElement>("[data-canvas-element]");
@@ -414,15 +264,17 @@ export function Canvas() {
         });
       }}
     >
-      <div ref={scrollRef} className="absolute inset-0 overflow-auto pb-16">
+      <div className="absolute inset-0 overflow-auto pb-16">
         <div className="flex min-h-full min-w-full w-max items-center justify-center p-10">
           <div
-            ref={slideBoxRef}
             className="relative shrink-0"
             style={{
               width: canvasW * scale,
               height: canvasH * scale,
               transition: "width 120ms ease-out, height 120ms ease-out",
+            }}
+            onMouseDown={(e) => {
+              if (!(e.target as HTMLElement).closest("[data-canvas-element]")) select(null);
             }}
           >
             <div
@@ -526,130 +378,32 @@ export function Canvas() {
         </div>
       </div>
 
-      {/* Rubber-band marquee selection rectangle */}
-      {marquee && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute z-20 rounded-sm border border-blue-500 bg-blue-500/15"
-          style={{
-            left: marquee.x,
-            top: marquee.y,
-            width: marquee.w,
-            height: marquee.h,
-          }}
-        />
-      )}
-
       <div className="zoom-dock absolute bottom-4 left-1/2 z-10 flex h-9 -translate-x-1/2 items-center gap-0.5 px-2">
         <Button
           variant="ghost"
           size="icon"
           className="h-7 w-7 rounded-md"
-          title="Previous slide"
-          aria-label="Previous slide"
-          disabled={currentIndex <= 0}
-          onClick={() => setCurrentPage(currentIndex - 1)}
-        >
-          <ChevronLeft className="size-3.5" />
-        </Button>
-        <span className="whitespace-nowrap px-1.5 font-mono text-[11px] font-medium tabular-nums">
-          {currentIndex + 1} / {pages.length}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-7 w-7 rounded-md"
-          title="Next slide"
-          aria-label="Next slide"
-          disabled={currentIndex >= pages.length - 1}
-          onClick={() => setCurrentPage(currentIndex + 1)}
-        >
-          <ChevronRight className="size-3.5" />
-        </Button>
-        <div className="mx-1 h-4 w-px bg-current opacity-15" />
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-7 w-7 rounded-md"
-          title="Zoom out (Ctrl+-)"
+          title="Zoom out"
           aria-label="Zoom out"
           disabled={scale <= 0.1}
           onClick={() => changeZoom(scale - 0.1)}
         >
           <Minus className="size-3.5" />
         </Button>
-        <Popover open={zoomMenuOpen} onOpenChange={setZoomMenuOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              title="Zoom presets (Ctrl+0 to fit)"
-              aria-label="Zoom presets"
-              className="min-w-12 whitespace-nowrap rounded-md px-1.5 py-1 text-center font-mono text-xs font-semibold tabular-nums transition hover:bg-black/5 dark:hover:bg-white/10"
-            >
-              {Math.round(scale * 100)}%
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            side="top"
-            align="center"
-            data-editor-modal=""
-            className={`w-36 rounded-xl border p-1 shadow-xl ${
-              editorDark
-                ? "border-slate-700 bg-slate-900 text-slate-100"
-                : "border-slate-200 bg-white text-slate-900"
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setZoom(null);
-                setZoomMenuOpen(false);
-              }}
-              className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
-                zoom === null
-                  ? editorDark
-                    ? "bg-blue-500/20 text-blue-300"
-                    : "bg-blue-50 text-blue-700"
-                  : editorDark
-                    ? "hover:bg-slate-800"
-                    : "hover:bg-slate-100"
-              }`}
-            >
-              <span className="flex items-center gap-1.5">
-                <Maximize2 className="size-3" />
-                Fit
-              </span>
-              <span className="font-mono text-[10px] opacity-70">Ctrl+0</span>
-            </button>
-            <div className={`my-1 h-px ${editorDark ? "bg-slate-800" : "bg-slate-100"}`} />
-            {[0.5, 0.75, 1, 1.25, 1.5, 2].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => {
-                  setZoom(preset);
-                  setZoomMenuOpen(false);
-                }}
-                className={`flex w-full items-center justify-between rounded-md px-2.5 py-1 text-xs font-mono tabular-nums transition ${
-                  zoom !== null && Math.abs(zoom - preset) < 0.02
-                    ? editorDark
-                      ? "bg-blue-500/20 text-blue-300"
-                      : "bg-blue-50 text-blue-700"
-                    : editorDark
-                      ? "hover:bg-slate-800"
-                      : "hover:bg-slate-100"
-                }`}
-              >
-                <span>{Math.round(preset * 100)}%</span>
-              </button>
-            ))}
-          </PopoverContent>
-        </Popover>
+        <button
+          type="button"
+          onClick={() => setZoom(null)}
+          title="Fit to screen"
+          aria-label="Fit to screen"
+          className="min-w-11 whitespace-nowrap rounded-md px-2 py-1 text-center font-mono text-xs font-semibold tabular-nums transition"
+        >
+          {Math.round(scale * 100)}%
+        </button>
         <Button
           variant="ghost"
           size="icon"
           className="h-7 w-7 rounded-md"
-          title="Zoom in (Ctrl+=)"
+          title="Zoom in"
           aria-label="Zoom in"
           disabled={scale >= 3}
           onClick={() => changeZoom(scale + 0.1)}
@@ -665,6 +419,9 @@ export function Canvas() {
         >
           {canvasW}×{canvasH}
         </button>
+        <span className="whitespace-nowrap px-2.5 font-mono text-[11px] font-medium tabular-nums">
+          {currentIndex + 1} / {pages.length}
+        </span>
         <Button
           variant="ghost"
           size="icon"
@@ -705,7 +462,6 @@ export function Canvas() {
           <PopoverContent
             side="top"
             align="center"
-            data-editor-modal=""
             className={`w-80 rounded-xl border p-3.5 shadow-xl ${
               editorDark
                 ? "border-slate-700 bg-slate-900 text-slate-100"
@@ -762,7 +518,6 @@ export function Canvas() {
           <PopoverContent
             side="top"
             align="end"
-            data-editor-modal=""
             className="selector-panel space-y-3 rounded-xl p-3.5"
           >
             <PanelHeader title="Slide transition">
@@ -778,12 +533,8 @@ export function Canvas() {
                     title="Apply current slide transition to all slides"
                     className={`flex h-7 items-center rounded-md border px-2 text-[11px] font-medium transition ${
                       appliedDeckNotice
-                        ? editorDark
-                          ? "border-emerald-700 bg-emerald-950/70 text-emerald-300"
-                          : "border-emerald-300 bg-emerald-50 text-emerald-700"
-                        : editorDark
-                          ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
-                          : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                        ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                        : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                     }`}
                   >
                     {appliedDeckNotice ? "Applied" : "Apply all"}
@@ -808,12 +559,8 @@ export function Canvas() {
                   }
                   className={`flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-medium transition ${
                     transitionSound
-                      ? editorDark
-                        ? "border-blue-700 bg-blue-950/70 text-blue-300"
-                        : "border-blue-200 bg-blue-50 text-blue-700"
-                      : editorDark
-                        ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
-                        : "border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100"
+                      ? "border-blue-200 bg-blue-50 text-blue-700"
+                      : "border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100"
                   }`}
                 >
                   {transitionSound ? (
@@ -826,19 +573,9 @@ export function Canvas() {
               </div>
             </PanelHeader>
             {selectedId && (
-              <div
-                className={`rounded-lg border p-2.5 ${
-                  editorDark
-                    ? "border-slate-700/80 bg-slate-800/60"
-                    : "border-slate-200/80 bg-slate-50/80"
-                }`}
-              >
+              <div className="rounded-lg border border-slate-200/80 bg-slate-50/80 p-2.5">
                 <div className="mb-1.5 flex items-center justify-between">
-                  <span
-                    className={`text-[11px] font-semibold ${
-                      editorDark ? "text-slate-300" : "text-slate-500"
-                    }`}
-                  >
+                  <span className="text-[11px] font-semibold text-slate-500">
                     Selected object motion
                   </span>
                   <span className="text-[10px] text-slate-400">
@@ -893,19 +630,9 @@ export function Canvas() {
               )}
             </div>
             {currentTransition !== "none" && (
-              <div
-                className={`space-y-2 rounded-lg border px-3 py-2 ${
-                  editorDark
-                    ? "border-slate-700/80 bg-slate-800/60"
-                    : "border-slate-200/80 bg-slate-50/75"
-                }`}
-              >
+              <div className="space-y-2 rounded-lg border border-slate-200/80 bg-slate-50/75 px-3 py-2">
                 <div className="flex items-center gap-2.5">
-                  <span
-                    className={`w-16 shrink-0 text-[11px] font-medium ${
-                      editorDark ? "text-slate-300" : "text-slate-600"
-                    }`}
-                  >
+                  <span className="w-16 shrink-0 text-[11px] font-medium text-slate-600">
                     Duration
                   </span>
                   <input
@@ -921,11 +648,7 @@ export function Canvas() {
                     aria-label="Slide transition duration"
                     className="h-1.5 flex-1 cursor-pointer accent-blue-600"
                   />
-                  <span
-                    className={`w-10 text-right font-mono text-[11px] tabular-nums ${
-                      editorDark ? "text-slate-400" : "text-slate-500"
-                    }`}
-                  >
+                  <span className="w-10 text-right font-mono text-[11px] tabular-nums text-slate-500">
                     {(
                       page.transitionDuration ??
                       getDefaultTransitionDurationMs(currentTransition) / 1000
@@ -935,11 +658,7 @@ export function Canvas() {
                 </div>
                 {currentTransition === "zoom" && (
                   <div className="flex items-center gap-2.5">
-                    <span
-                      className={`w-16 shrink-0 text-[11px] font-medium ${
-                        editorDark ? "text-slate-300" : "text-slate-600"
-                      }`}
-                    >
+                    <span className="w-16 shrink-0 text-[11px] font-medium text-slate-600">
                       Start zoom
                     </span>
                     <input
@@ -952,11 +671,7 @@ export function Canvas() {
                       aria-label="Zoom transition start scale"
                       className="h-1.5 flex-1 cursor-pointer accent-blue-600"
                     />
-                    <span
-                      className={`w-10 text-right font-mono text-[11px] tabular-nums ${
-                        editorDark ? "text-slate-400" : "text-slate-500"
-                      }`}
-                    >
+                    <span className="w-10 text-right font-mono text-[11px] tabular-nums text-slate-500">
                       {Math.round((page.transitionZoom ?? 0.5) * 100)}%
                     </span>
                   </div>
@@ -967,11 +682,7 @@ export function Canvas() {
               <button
                 type="button"
                 onClick={() => setSceneEditorOpen(true)}
-                className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-xs font-medium transition ${
-                  editorDark
-                    ? "border-blue-700/80 bg-blue-950/60 text-blue-300 hover:bg-blue-900/60"
-                    : "border-blue-200/80 bg-blue-50/75 text-blue-700 hover:bg-blue-100/80"
-                }`}
+                className="flex w-full items-center justify-between rounded-lg border border-blue-200/80 bg-blue-50/75 px-3 py-2 text-xs font-medium text-blue-700 transition hover:bg-blue-100/80"
               >
                 <span className="flex items-center gap-2">
                   <SlidersHorizontal className="size-3.5" aria-hidden="true" />
@@ -1046,7 +757,6 @@ export function Canvas() {
 
       {ctxMenu && (
         <div
-          data-editor-modal=""
           onMouseDown={(e) => e.stopPropagation()}
           style={{ left: ctxMenu.x, top: ctxMenu.y }}
           className={`fixed z-[80] w-56 rounded-xl border p-1.5 text-xs shadow-xl ${
