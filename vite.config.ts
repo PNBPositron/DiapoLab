@@ -24,9 +24,112 @@ function nitroCompatPlugin() {
   };
 }
 
+function outputPreviewPlugin() {
+  return {
+    name: "diapolab:output-preview",
+    apply: (_config: unknown, env: ConfigEnv) =>
+      Boolean(env.isPreview) && process.env.TSS_PRERENDERING !== "true",
+    async configurePreviewServer(server: {
+      httpServer: { once: (event: string, cb: () => void) => void } | null;
+      middlewares: {
+        use: (
+          fn: (
+            req: import("node:http").IncomingMessage,
+            res: import("node:http").ServerResponse,
+            next: (err?: unknown) => void,
+          ) => void,
+        ) => void;
+      };
+    }) {
+      const { existsSync } = await import("node:fs");
+      const { resolve } = await import("node:path");
+      const { spawn } = await import("node:child_process");
+      const net = await import("node:net");
+      const http = await import("node:http");
+
+      const wranglerConfig = resolve(process.cwd(), ".output/server/wrangler.json");
+      if (!existsSync(wranglerConfig)) return;
+
+      const port = await new Promise<number>((resolvePort, rejectPort) => {
+        const srv = net.createServer();
+        srv.listen(0, "127.0.0.1", () => {
+          const addr = srv.address();
+          srv.close(() => {
+            if (addr && typeof addr === "object") resolvePort(addr.port);
+            else rejectPort(new Error("Failed to allocate preview port"));
+          });
+        });
+        srv.on("error", rejectPort);
+      });
+
+      const wranglerBin = resolve(process.cwd(), "node_modules/.bin/wrangler");
+      const child = spawn(
+        wranglerBin,
+        ["--config", wranglerConfig, "dev", "--port", String(port), "--ip", "127.0.0.1", "--local"],
+        { cwd: process.cwd(), stdio: "pipe", env: process.env },
+      );
+
+      const ready = new Promise<void>((resolveReady, rejectReady) => {
+        const deadline = Date.now() + 20_000;
+        const check = () => {
+          const sock = net.connect({ host: "127.0.0.1", port }, () => {
+            sock.destroy();
+            resolveReady();
+          });
+          sock.on("error", () => {
+            if (child.exitCode !== null) {
+              rejectReady(new Error(`Preview worker exited with code ${child.exitCode}`));
+              return;
+            }
+            if (Date.now() > deadline) {
+              rejectReady(new Error("Timed out waiting for preview worker"));
+              return;
+            }
+            setTimeout(check, 200);
+          });
+        };
+        check();
+      });
+
+      server.httpServer?.once("close", () => {
+        if (!child.killed) child.kill("SIGTERM");
+      });
+
+      server.middlewares.use(async (req, res, next) => {
+        try {
+          await ready;
+          const proxyReq = http.request(
+            {
+              host: "127.0.0.1",
+              port,
+              method: req.method,
+              path: req.url ?? "/",
+              headers: { ...req.headers, host: `127.0.0.1:${port}` },
+            },
+            (proxyRes) => {
+              res.writeHead(proxyRes.statusCode ?? 502, proxyRes.headers);
+              proxyRes.pipe(res);
+            },
+          );
+          proxyReq.on("error", next);
+          req.pipe(proxyReq);
+        } catch (err) {
+          next(err);
+        }
+      });
+    },
+  };
+}
+
 // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
 // @cloudflare/vite-plugin builds from this — wrangler.jsonc main alone is insufficient.
 export default (configEnv: ConfigEnv) => {
+  // Container environments may set NODE_ENV=development globally; ensure production builds
+  // always compile JSX with the production runtime rather than jsxDEV.
+  if (configEnv.command === "build" && configEnv.mode !== "development") {
+    process.env.NODE_ENV = "production";
+  }
+
   const env = loadEnv(configEnv.mode, process.cwd(), "");
   // Vite's loadEnv only reads env files. Cloud deployments provide secrets
   // through process.env, so include both sources when defining client values.
@@ -99,8 +202,8 @@ export default (configEnv: ConfigEnv) => {
       },
       // Emits the MCP server routes (POST /mcp + /.well-known/oauth-protected-resource)
       // from src/lib/mcp/index.ts at build time.
-      plugins: [nitroCompatPlugin(), mcpPlugin()],
-      envPrefix: ["VITE_", "NEXT_PUBLIC_", "SUPABASE_"],
+      plugins: [nitroCompatPlugin(), mcpPlugin(), outputPreviewPlugin()],
+      envPrefix: ["VITE_", "NEXT_PUBLIC_"],
       define: {
         "import.meta.env.VITE_APP_URL": JSON.stringify(appUrl),
         "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl ?? ""),
