@@ -102,7 +102,7 @@ function Editor() {
     >
       <WorkspaceBackgroundLayer />
 
-      <h1 className="sr-only">DiapoLab — Open-Source Presentation & Slide Editor</h1>
+      <h1 className="sr-only">DiapoLab — NextGen Open Source Presentation Editor</h1>
       <Toolbar />
       <div className="relative z-10 flex min-h-0 flex-1 bg-transparent">
         <Sidebar />

@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { Loader2, Eye, EyeOff, ArrowRight } from "lucide-react";
-import { SiteHeader } from "@/components/SiteChrome";
+import {
+  ArrowLeft,
+  Loader2,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  Cloud,
+  Palette,
+  MonitorSmartphone,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/hooks/use-auth";
 import { buildPageHead } from "@/lib/seo";
@@ -67,144 +75,171 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-slate-900">
-      <SiteHeader />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-white p-4 sm:p-6">
+      <div className="mb-4 flex w-full max-w-4xl items-center justify-between">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-600"
+        >
+          <ArrowLeft className="size-3.5" /> Back to editor
+        </Link>
+        <Link
+          to="/wiki"
+          className="text-xs font-medium text-slate-500 transition hover:text-slate-900 hover:underline hover:underline-offset-4"
+        >
+          Documentation
+        </Link>
+      </div>
 
-      <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center justify-center px-6 py-10">
-        <div className="grid w-full max-w-4xl overflow-hidden rounded-xl border border-slate-200 bg-white lg:grid-cols-2">
-          {/* Left panel */}
-          <div className="hidden flex-col justify-between border-r border-slate-200 bg-slate-50/70 p-10 text-slate-900 lg:flex">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:grid-cols-2">
+        {/* Left panel — brand & highlights */}
+        <div className="hidden flex-col justify-between border-r border-slate-200 bg-slate-50/70 p-10 text-slate-900 lg:flex">
+          <Link to="/" className="flex items-center gap-2.5">
+            <img src="/favicon.ico" alt="DiapoLab" className="size-9 rounded-lg object-contain" />
+            <span className="font-display text-base font-semibold tracking-tight text-slate-900">
+              DiapoLab
+            </span>
+          </Link>
+
+          <div className="space-y-8">
             <div>
-              <p className="text-xs font-medium text-blue-600">Presentation studio</p>
-              <h2 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-slate-950 [text-wrap:balance]">
-                One workspace for slides, motion, and live decks.
+              <p className="text-xs font-semibold text-blue-600">Presentation studio</p>
+              <h2 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-slate-900">
+                Design slides that <span className="text-blue-600">feel alive.</span>
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                Save projects to your account, share view-only presentation links, and publish
-                reusable templates.
+                Build decks with shapes, morph transitions, live polls, and clean exports.
               </p>
             </div>
 
-            <dl className="divide-y divide-slate-200 border-y border-slate-200 text-xs">
-              <div className="flex items-baseline justify-between gap-4 py-3">
-                <dt className="font-semibold text-slate-900">Cloud projects</dt>
-                <dd className="text-slate-600">Sync saved decks across devices</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 py-3">
-                <dt className="font-semibold text-slate-900">Export formats</dt>
-                <dd className="text-slate-600">PPTX, PDF, standalone HTML, MP4</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 py-3">
-                <dt className="font-semibold text-slate-900">Presenter view</dt>
-                <dd className="text-slate-600">Notes, timer, laser, and ink annotations</dd>
-              </div>
-            </dl>
-
-            <p className="text-xs text-slate-500">
-              Free browser workspace ·{" "}
-              <Link to="/privacypolicy" className="underline hover:text-slate-800">
-                Privacy Policy
-              </Link>
-            </p>
+            <ul className="space-y-3.5">
+              {[
+                { icon: Cloud, text: "Save your designs and pick up on any device" },
+                { icon: Palette, text: "40+ shape effects, liquid glass, themes" },
+                {
+                  icon: MonitorSmartphone,
+                  text: "Present fullscreen with laser & annotation tools",
+                },
+              ].map(({ icon: Icon, text }) => (
+                <li
+                  key={text}
+                  className="flex items-center gap-3 text-xs font-medium text-slate-700"
+                >
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-blue-600">
+                    <Icon className="size-4" />
+                  </span>
+                  {text}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Right panel — form */}
-          <div className="flex flex-col justify-center bg-white p-6 sm:p-10">
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-950">
-              {mode === "signin" ? "Welcome back" : "Create your account"}
-            </h1>
-            <p className="mt-1.5 text-sm text-slate-500">
-              {mode === "signin"
-                ? "Sign in to access your saved presentations."
-                : "Sign up to store decks and publish templates."}
-            </p>
+          <p className="text-xs text-slate-500">DiapoLab · Design &amp; presentation editor</p>
+        </div>
 
-            <form onSubmit={submit} className="mt-7 space-y-4">
-              {mode === "signup" && (
-                <Field label="Display name">
-                  <input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Ada Lovelace"
-                    className="w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
-                  />
-                </Field>
-              )}
-              <Field label="Email">
+        {/* Right panel — form */}
+        <div className="flex flex-col justify-center bg-white p-6 sm:p-10">
+          <Link to="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
+            <img src="/favicon.ico" alt="DiapoLab" className="size-8 rounded-lg object-contain" />
+            <span className="font-display text-base font-semibold tracking-tight text-slate-900">
+              DiapoLab
+            </span>
+          </Link>
+
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900">
+            {mode === "signin" ? "Welcome back" : "Create your account"}
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-500">
+            {mode === "signin"
+              ? "Sign in to sync your designs across devices."
+              : "Sign up to save and share your presentations."}
+          </p>
+
+          <form onSubmit={submit} className="mt-7 space-y-4">
+            {mode === "signup" && (
+              <Field label="Display name">
                 <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ada Lovelace"
                   className="w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                 />
               </Field>
-              <Field label="Password">
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition hover:text-slate-700"
-                  >
-                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                  </button>
-                </div>
-              </Field>
+            )}
+            <Field label="Email">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+              />
+            </Field>
+            <Field label="Password">
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition hover:text-slate-700"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
+            </Field>
 
-              {error && (
-                <div className="rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-600">
-                  {error}
-                </div>
+            {error && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-600">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="group flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:pointer-events-none disabled:opacity-60"
+            >
+              {loading && <Loader2 className="size-4 animate-spin" />}
+              {mode === "signin" ? "Sign in" : "Create account"}
+              {!loading && (
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               )}
+            </button>
+          </form>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="group flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:pointer-events-none disabled:opacity-60"
-              >
-                {loading && <Loader2 className="size-4 animate-spin" />}
-                {mode === "signin" ? "Sign in" : "Create account"}
-                {!loading && (
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                )}
-              </button>
-            </form>
-
-            <div className="mt-6 text-center">
-              <button
-                onClick={() => {
-                  setMode(mode === "signin" ? "signup" : "signin");
-                  setError(null);
-                }}
-                className="text-xs text-slate-500 transition hover:text-slate-900"
-              >
-                {mode === "signin" ? (
-                  <>
-                    No account yet?{" "}
-                    <span className="font-semibold text-blue-600 hover:underline">Sign up</span>
-                  </>
-                ) : (
-                  <>
-                    Already have an account?{" "}
-                    <span className="font-semibold text-blue-600 hover:underline">Sign in</span>
-                  </>
-                )}
-              </button>
-            </div>
+          <div className="mt-6 text-center">
+            <button
+              onClick={() => {
+                setMode(mode === "signin" ? "signup" : "signin");
+                setError(null);
+              }}
+              className="text-xs text-slate-500 transition hover:text-slate-900"
+            >
+              {mode === "signin" ? (
+                <>
+                  No account yet?{" "}
+                  <span className="font-semibold text-blue-600 hover:underline">Sign up</span>
+                </>
+              ) : (
+                <>
+                  Already have an account?{" "}
+                  <span className="font-semibold text-blue-600 hover:underline">Sign in</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -296,7 +296,7 @@ const FONT_PAIRINGS: FontPairing[] = [
     body: {
       family: "IBM Plex Mono",
       weight: 500,
-      text: "01. Structured typography for design reviews and technical briefs.",
+      text: "01 // Structured typography for design reviews and technical briefs.",
       size: 24,
     },
   },
@@ -304,7 +304,7 @@ const FONT_PAIRINGS: FontPairing[] = [
     id: "futurist-tech",
     name: "Cyber Telemetry",
     vibe: "Futuristic · Hardware",
-    heading: { family: "Orbitron", weight: 800, text: "SYSTEM TELEMETRY", size: 64 },
+    heading: { family: "Orbitron", weight: 800, text: "NEXT-GEN TELEMETRY", size: 64 },
     body: {
       family: "JetBrains Mono",
       weight: 500,

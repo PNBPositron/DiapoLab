@@ -764,8 +764,10 @@ function LargeModernHamburger({
           />
           <MenuCardItem
             icon={Command}
+            iconColor="text-slate-600"
+            iconBg="bg-slate-100 group-hover:bg-slate-200/70"
             title="Command palette"
-            subtitle="Search actions & shortcuts"
+            subtitle="Quick search actions & shortcuts"
             badge="Ctrl+K"
             onClick={() =>
               handleAction(() => window.dispatchEvent(new CustomEvent("diapolab:open-palette")))
@@ -776,8 +778,9 @@ function LargeModernHamburger({
             <MenuCardItem
               icon={publishing ? Loader2 : Upload}
               iconColor="text-blue-600"
+              iconBg="bg-blue-50 group-hover:bg-blue-100"
               title={publishing ? "Publishing…" : "Publish template"}
-              subtitle="Share this deck in Marketplace"
+              subtitle="Share this deck in the marketplace"
               disabled={publishing}
               onClick={() => handleAction(onPublish)}
             />
@@ -789,24 +792,32 @@ function LargeModernHamburger({
 
           <MenuCardItem
             icon={LayoutTemplate}
+            iconColor="text-slate-600"
+            iconBg="bg-slate-100 group-hover:bg-slate-200/70"
             title="Marketplace"
             subtitle="Community templates & add-ons"
             onClick={() => handleAction(() => navigate({ to: "/marketplace" }))}
           />
           <MenuCardItem
             icon={BookOpen}
-            title="Documentation"
+            iconColor="text-slate-600"
+            iconBg="bg-slate-100 group-hover:bg-slate-200/70"
+            title="Wiki"
             subtitle="Guides, shortcuts & FAQ"
             onClick={() => handleAction(() => navigate({ to: "/wiki" }))}
           />
           <MenuCardItem
             icon={Scale}
+            iconColor="text-slate-600"
+            iconBg="bg-slate-100 group-hover:bg-slate-200/70"
             title="License"
-            subtitle="MIT terms & usage rights"
+            subtitle="Terms & usage rights"
             onClick={() => handleAction(() => navigate({ to: "/license" }))}
           />
           <MenuCardItem
             icon={ShieldCheck}
+            iconColor="text-slate-600"
+            iconBg="bg-slate-100 group-hover:bg-slate-200/70"
             title="Privacy policy"
             subtitle="How your data is handled"
             onClick={() => handleAction(() => navigate({ to: "/privacypolicy" }))}
@@ -817,8 +828,9 @@ function LargeModernHamburger({
           <MenuCardItem
             icon={Trash2}
             iconColor="text-rose-600"
+            iconBg="bg-rose-50 group-hover:bg-rose-100"
             title="Clear canvas"
-            subtitle="Reset this slide to blank"
+            subtitle="Reset this slide to zero"
             variant="destructive"
             onClick={() => handleAction(onClear)}
           />
@@ -828,9 +840,13 @@ function LargeModernHamburger({
   );
 }
 
+/**
+ * Modern card-style menu button — icon chip, arrow reveal on hover
+ */
 function MenuCardItem({
   icon: Icon,
-  iconColor = "text-slate-500",
+  iconColor = "text-slate-600",
+  iconBg = "bg-slate-100 group-hover:bg-slate-200/80",
   title,
   subtitle,
   badge,
@@ -840,6 +856,7 @@ function MenuCardItem({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   iconColor?: string;
+  iconBg?: string;
   title: string;
   subtitle: string;
   badge?: string;
@@ -853,32 +870,45 @@ function MenuCardItem({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`group flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left transition-colors disabled:pointer-events-none disabled:opacity-50 ${
+      className={`group flex w-full items-center justify-between rounded-md p-2 text-left transition-colors disabled:pointer-events-none disabled:opacity-50 ${
         isDestructive ? "hover:bg-rose-50/70" : "hover:bg-slate-100"
       }`}
     >
-      <div className="flex min-w-0 items-center gap-2.5">
-        <Icon
-          className={`size-4 shrink-0 transition-colors ${
-            isDestructive ? "text-rose-600" : `${iconColor} group-hover:text-slate-900`
-          }`}
-        />
-        <div className="min-w-0">
-          <div
-            className={`truncate text-xs font-medium leading-tight ${
+      <div className="flex items-center gap-3">
+        <div
+          className={`flex size-8 items-center justify-center rounded-md transition-colors ${iconBg}`}
+        >
+          <Icon className={`size-4 ${iconColor}`} />
+        </div>
+        <div className="flex flex-col">
+          <span
+            className={`text-xs font-semibold leading-tight ${
               isDestructive ? "text-rose-700" : "text-slate-800"
             }`}
           >
             {title}
-          </div>
-          <div className="truncate text-[11px] leading-tight text-slate-400">{subtitle}</div>
+          </span>
+          <span className="text-[11px] leading-tight text-slate-400">{subtitle}</span>
         </div>
       </div>
 
-      {badge && (
-        <kbd className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500">
+      {badge ? (
+        <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
           {badge}
-        </kbd>
+        </span>
+      ) : (
+        <svg
+          className="size-3.5 -translate-x-1 text-slate-300 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 3.5 10.5 8 6 12.5" />
+        </svg>
       )}
     </button>
   );

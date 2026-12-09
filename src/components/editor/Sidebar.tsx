@@ -80,10 +80,7 @@ export function Sidebar() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty(
-      "--font-display",
-      '"Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif',
-    );
+    root.style.setProperty("--font-display", '"Plus Jakarta Sans", system-ui, sans-serif');
     root.style.setProperty("--font-mono", '"JetBrains Mono", ui-monospace, monospace');
     const custom = editorTheme.startsWith(CUSTOM_THEME_PREFIX)
       ? customThemes.find((t) => `${CUSTOM_THEME_PREFIX}${t.id}` === editorTheme)

@@ -1,7 +1,6 @@
-import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Copy } from "lucide-react";
 import { LegalShell } from "./privacypolicy";
+import { Scale, BadgeCheck, FileText, Users, Check, ArrowRight } from "lucide-react";
 import { buildBreadcrumbJsonLd, buildPageHead, absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/license")({
@@ -29,20 +28,74 @@ export const Route = createFileRoute("/license")({
 
 const PERMISSIONS = [
   {
+    icon: <BadgeCheck className="size-4" />,
     title: "Use commercially",
-    desc: "Personal, commercial, or inside your own product — no permission needed.",
+    desc: "Personal, commercial or inside your own product — no permission needed.",
   },
   {
+    icon: <Scale className="size-4" />,
     title: "Modify & remix",
     desc: "Fork it, change it, build on it — the code is yours to adapt.",
   },
   {
+    icon: <ArrowRight className="size-4" />,
     title: "Redistribute",
-    desc: "Share copies freely, provided the copyright and license notice remain.",
+    desc: "Share copies freely, as long as the license notice travels along.",
   },
 ];
 
-const MIT_TEXT = `MIT License
+function LicensePage() {
+  return (
+    <LegalShell
+      title="MIT License"
+      subtitle="Permissive open source · Copyright (c) 2026"
+      icon={<Scale className="size-5" />}
+      kicker="Documentation"
+    >
+      <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
+          DiapoLab is free software for creating, remixing, exporting and sharing presentations. You
+          can use the editor in personal and commercial projects without asking permission.
+        </p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {PERMISSIONS.map((p) => (
+            <div
+              key={p.title}
+              className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 transition-colors hover:border-blue-300 hover:bg-blue-50/40"
+            >
+              <span className="grid size-8 place-items-center rounded-md border border-blue-100 bg-blue-50 text-blue-600">
+                {p.icon}
+              </span>
+              <div className="mt-3 text-xs font-semibold text-slate-900">{p.title}</div>
+              <div className="mt-1 text-xs leading-relaxed text-slate-500">{p.desc}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="flex items-center gap-3">
+          <span className="grid size-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-700">
+            <Check className="size-4" />
+          </span>
+          <h2 className="font-display text-sm font-semibold text-slate-900">In short</h2>
+        </div>
+        <ul className="mt-3 space-y-1.5 text-sm text-slate-600">
+          <li>✓ Use it commercially, privately, or in your own product</li>
+          <li>✓ Modify, fork and redistribute it freely</li>
+          <li>✓ Keep the copyright and license notice in copies</li>
+          <li>✓ Provided with no warranty and no liability</li>
+        </ul>
+      </section>
+
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-5 py-3.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-700">
+            <FileText className="size-4" />
+          </span>
+          <h2 className="font-display text-sm font-semibold text-slate-900">Full text</h2>
+        </div>
+        <pre className="whitespace-pre-wrap bg-slate-950 px-5 py-4 font-mono text-xs leading-relaxed text-slate-200">{`MIT License
 
 Copyright (c) 2026 DiapoLab
 
@@ -62,107 +115,25 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.`;
+SOFTWARE.`}</pre>
+      </section>
 
-function LicensePage() {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyLicense = async () => {
-    try {
-      await navigator.clipboard.writeText(MIT_TEXT);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* ignore clipboard fallback */
-    }
-  };
-
-  return (
-    <LegalShell
-      title="MIT License"
-      subtitle="Permissive open source · Copyright (c) 2026"
-      kicker="Open Source"
-    >
-      <div className="space-y-10">
-        <section>
-          <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
-            DiapoLab is open-source software for creating, remixing, exporting, and presenting slide
-            decks. You can use the editor in personal and commercial projects without asking
-            permission.
-          </p>
-
-          <div className="mt-6 grid gap-6 border-y border-slate-200 py-6 sm:grid-cols-3">
-            {PERMISSIONS.map((p, idx) => (
-              <div key={p.title}>
-                <span className="font-mono text-xs font-semibold tabular-nums text-blue-600">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-                <h2 className="mt-1.5 text-sm font-semibold text-slate-900">{p.title}</h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">{p.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <h2 className="font-display text-base font-semibold tracking-tight text-slate-950">
-            Summary terms
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            {[
-              "Use commercially, privately, or embedded in your own product",
-              "Modify, fork, and redistribute freely",
-              "Preserve the copyright and license notice in copies",
-              "Provided as-is with no warranty and no liability",
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-2.5">
-                <Check className="mt-1 size-3.5 shrink-0 text-blue-600" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
-          <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3">
-            <h2 className="font-mono text-xs font-medium text-slate-200">LICENSE (MIT)</h2>
-            <button
-              type="button"
-              onClick={handleCopyLicense}
-              className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-white"
-            >
-              {copied ? (
-                <>
-                  <Check className="size-3 text-emerald-400" />
-                  Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="size-3" />
-                  Copy text
-                </>
-              )}
-            </button>
-          </div>
-          <pre className="whitespace-pre-wrap px-5 py-4 font-mono text-xs leading-relaxed text-slate-200">
-            {MIT_TEXT}
-          </pre>
-        </section>
-
-        <section className="border-t border-slate-200 pt-8">
-          <h2 className="font-display text-base font-semibold tracking-tight text-slate-950">
-            Community content
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-            The MIT license covers the editor codebase. Templates and themes published to the{" "}
-            <Link to="/marketplace" className="font-medium text-blue-600 underline">
-              Marketplace
-            </Link>{" "}
-            remain the property of their authors, who grant everyone permission to use and remix
-            them inside DiapoLab.
-          </p>
-        </section>
-      </div>
+      <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="flex items-center gap-3">
+          <span className="grid size-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-700">
+            <Users className="size-4" />
+          </span>
+          <h2 className="font-display text-sm font-semibold text-slate-900">Community content</h2>
+        </div>
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">
+          The MIT license covers the editor itself. Templates and themes published to the{" "}
+          <Link to="/marketplace" className="font-medium text-blue-600 underline">
+            marketplace
+          </Link>{" "}
+          stay the property of their authors, who grant everyone the right to use and remix them
+          inside DiapoLab.
+        </p>
+      </section>
     </LegalShell>
   );
 }

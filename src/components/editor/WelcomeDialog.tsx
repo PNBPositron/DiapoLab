@@ -10,6 +10,7 @@ import {
   Palette,
   Image,
   Check,
+  MonitorPlay,
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useEditor, CANVAS_PRESETS, type Page } from "@/store/editor";
@@ -124,10 +125,12 @@ export function WelcomeDialog() {
         {/* Header */}
         <div className="flex items-center justify-between gap-3 rounded-t-xl border-b border-slate-200 bg-white px-6 py-4">
           <div className="flex items-center gap-3">
-            <img src="/favicon.svg" alt="" className="size-8 shrink-0 rounded-md object-contain" />
+            <span className="grid size-9 place-items-center rounded-lg bg-blue-600 text-white">
+              <MonitorPlay className="size-4.5" />
+            </span>
             <div>
-              <p className="text-xs font-medium text-blue-600">DiapoLab</p>
-              <h2 className="font-display text-base font-semibold tracking-tight text-slate-900">
+              <p className="text-xs font-medium text-blue-600">Welcome to DiapoLab</p>
+              <h2 className="text-base font-semibold tracking-tight text-slate-900">
                 {step === 0
                   ? "What are you making today?"
                   : step === 1
