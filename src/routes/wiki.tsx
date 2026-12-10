@@ -99,6 +99,7 @@ const SECTIONS = [
   { id: "formats", label: "Canvas formats", icon: <MonitorPlay className="size-3.5" /> },
   { id: "panels", label: "Panels", icon: <LayoutGrid className="size-3.5" /> },
   { id: "elements", label: "Elements", icon: <Shapes className="size-3.5" /> },
+  { id: "blocks", label: "Saved blocks", icon: <Layers3 className="size-3.5" /> },
   { id: "plugins", label: "Plugins & packs", icon: <Puzzle className="size-3.5" /> },
   { id: "rotoscope", label: "Rotoscope", icon: <Scissors className="size-3.5" /> },
   { id: "palette", label: "Command palette", icon: <Command className="size-3.5" /> },
@@ -139,7 +140,7 @@ const PANELS = [
   {
     icon: <Layers className="size-4" />,
     name: "Presets",
-    desc: "Ready-made widgets, whole-slide blocks and layout presets.",
+    desc: "Ready-made widgets, whole-slide blocks, layout presets and your own saved blocks (My blocks).",
   },
   {
     icon: <Palette className="size-4" />,
@@ -223,7 +224,12 @@ const SHORTCUTS: Array<[string, string]> = [
   ["Alt (while dragging)", "Temporarily bypass snapping"],
   ["Wheel", "Scroll the workspace"],
   ["Ctrl Wheel", "Zoom the canvas"],
-  ["Esc", "Unpin the sidebar, close menus and dialogs"],
+  ["Space + drag", "Pan the workspace (middle-click drag works too)"],
+  ["Ctrl +/- / Ctrl 0", "Zoom in, zoom out, fit the slide to the screen"],
+  ["Ctrl B", "Toggle bold on the selected text"],
+  ["Ctrl G / Ctrl Shift G", "Group and ungroup the selection"],
+  ["Ctrl ] / Ctrl [", "Bring forward, send backward (Shift = to front / to back)"],
+  ["Esc", "Unpin the sidebar, deselect, close menus and dialogs"],
 ];
 
 function Wiki() {
@@ -313,11 +319,11 @@ function Wiki() {
             title="Getting started"
           >
             <p>
-              The first time you open the editor, a welcome dialog walks you through three quick
-              choices: your canvas format, whether to start from a public template, and which panel
-              to open first. Prefer to explore on your own? Hit <em>Skip</em>. You can always pick a
-              template later from the <strong>Home</strong> panel, a format from{" "}
-              <strong>Design</strong>, and your saved designs from <strong>Projects</strong>.
+              Open the editor on a blank slide and a quick-start card is waiting in the middle of
+              the canvas: add a title or a shape, open the <strong>Templates</strong> panel, or
+              import an existing deck, all in one click. You can always pick a template later from
+              the <strong>Home</strong> panel, a format from <strong>Design</strong>, and your saved
+              designs from <strong>Projects</strong>.
             </p>
             <p>
               Name your deck in the toolbar, and press <strong>Save</strong> to store it in your
@@ -376,8 +382,9 @@ function Wiki() {
             title="Panels"
           >
             <p>
-              Hover the left rail to open the sidebar, or click a tool to pin it open. Each tool is
-              a panel with its own job. Hide or show panels in{" "}
+              Hover the left rail to open the sidebar, or click a tool to pin it open with the{" "}
+              <strong>Pin panel</strong> button at the top of the drawer. Each tool is a panel with
+              its own job. Hide or show panels in{" "}
               <strong>Settings → Visible panels</strong>, and press <Kbd>Esc</Kbd> to unpin. Use the{" "}
               <strong>Layers</strong> panel under Design to toggle visibility, lock, reorder and
               multi-select elements.
@@ -427,6 +434,32 @@ function Wiki() {
                 </div>
               ))}
             </div>
+          </Section>
+
+          <Section
+            id="blocks"
+            icon={<Layers3 className="size-4" />}
+            kicker="Reuse"
+            title="Saved blocks (My blocks)"
+          >
+            <p>
+              Save any selection of elements as a named block in the <strong>Components</strong>{" "}
+              panel and reuse it in every design: headers, footers, FlowCraft groups, anything you
+              build more than once. Each saved block shows a short summary of its content ("3
+              elements · text + shape + chart"), can be renamed or deleted at any time, and
+              inserting one deep-clones the elements with fresh ids, so groups stay linked while the
+              copy stays fully independent of the original.
+            </p>
+            <p>
+              Whole <strong>slides</strong> can be saved as blocks too, background included, and
+              re-inserted as a new page in any deck. Blocks live in your browser's local storage (up
+              to 60 element blocks and 40 slide blocks), so they survive reloads without needing an
+              account.
+            </p>
+            <Callout icon={<Zap className="size-3.5" />}>
+              Build a slide footer or a recurring chart layout once, save it as a block, then drop
+              it on any slide of any deck instead of copying it between designs.
+            </Callout>
           </Section>
 
           <Section
@@ -735,7 +768,7 @@ function Wiki() {
             </p>
             <p className="mt-2">
               <strong>Export & import</strong> — the Export menu saves the current slide as PNG or
-              JPG, the whole deck as PDF, PPTX, HTML, Markdown or MP4, an animated GIF, or the editable JSON
+              JPG, the whole deck as PDF, PPTX, Markdown or an animated GIF, or the editable JSON
               source file. The import button brings .pptx decks and .json designs back into the
               editor.
             </p>
