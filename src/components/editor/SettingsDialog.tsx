@@ -544,8 +544,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 <div>
                   <div className="text-xs font-medium text-slate-700">Liquid glass for bars</div>
                   <p className="mt-0.5 text-[11px] text-slate-500">
-                    Translucent frosted glass look with soft blur and specular highlights on
-                    toolbars, rails, and docks.
+                    Translucent frosted glass look on the header, tool rail, and timeline.
+                    Panels and floating docks stay opaque.
                   </p>
                 </div>
                 <Switch

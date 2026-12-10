@@ -841,14 +841,10 @@ aside.editor-ui {
 .editor-liquid-glass .toolbar-flyout,
 .editor-liquid-glass .selection-toolbar,
 .editor-liquid-glass .a11y-panel {
-  background: linear-gradient(
-    155deg,
-    color-mix(in srgb, var(--editor-bar-panel-glass-bg) 90%, rgba(255, 255, 255, 0.34)) 0%,
-    var(--editor-bar-panel-glass-bg) 100%
-  ) !important;
+  background: var(--editor-bar-bg) !important;
   border-color: var(--editor-bar-border) !important;
-  backdrop-filter: blur(22px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.62),
     inset 0 0 0 1px rgba(255, 255, 255, 0.18),
