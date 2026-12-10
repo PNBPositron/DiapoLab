@@ -8,10 +8,10 @@ import { SelectionToolbar } from "@/components/editor/SelectionToolbar";
 import { PropertiesPanel } from "@/components/editor/PropertiesPanel";
 import { PresentationMode } from "@/components/editor/PresentationMode";
 import { PagesBar } from "@/components/editor/PagesBar";
-import { WelcomeDialog } from "@/components/editor/WelcomeDialog";
 import { FindReplaceDialog } from "@/components/editor/FindReplaceDialog";
 import { A11yPanel } from "@/components/editor/A11yPanel";
 import { WorkspaceBackgroundLayer } from "@/components/editor/WorkspaceBackground";
+import { Toaster } from "@/components/ui/sonner";
 import { useSettings } from "@/store/settings";
 import { registerCustomFont } from "@/lib/fontLoader";
 import { getBarChromeProps } from "@/lib/bar-appearance";
@@ -103,9 +103,9 @@ function Editor() {
       </div>
       {a11yCheck && <A11yPanel />}
       <PresentationMode />
-      <WelcomeDialog />
       <FindReplaceDialog />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <Toaster position="bottom-right" theme={editorDark ? "dark" : "light"} richColors />
     </div>
   );
 }

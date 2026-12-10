@@ -49,6 +49,7 @@ import {
   exportJSON,
   importJSONFile,
 } from "@/lib/export";
+import { toast } from "sonner";
 
 /**
  * DiapoLab logo (official brand SVG): gradient icon + two-tone wordmark.
@@ -175,6 +176,12 @@ export function Toolbar() {
   const titleInputRef = useRef<HTMLInputElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    const onOpenImport = () => importRef.current?.click();
+    window.addEventListener("diapolab:open-import", onOpenImport);
+    return () => window.removeEventListener("diapolab:open-import", onOpenImport);
+  }, []);
+
   const runExport = async (kind: "png" | "jpg" | "pdf" | "pptx" | "gif" | "markdown" | "json") => {
     setExportOpen(false);
     setExporting(kind);
@@ -187,9 +194,10 @@ export function Toolbar() {
       else if (kind === "markdown") exportMarkdown(n);
       else if (kind === "json") exportJSON(n);
       else await exportGIF(n);
+      toast.success(`Exported .${kind.toUpperCase()}`);
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : "Export failed");
+      toast.error(e instanceof Error ? e.message : "Export failed");
     } finally {
       setExporting(null);
     }
@@ -199,11 +207,13 @@ export function Toolbar() {
     try {
       if (/\.pptx$/i.test(file.name)) {
         await importPPTXFile(file);
+        toast.success(`Imported ${file.name}`);
         return;
       }
       await importJSONFile(file);
+      toast.success(`Imported ${file.name}`);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Import failed");
+      toast.error(e instanceof Error ? e.message : "Import failed");
     }
   };
 
@@ -221,15 +231,28 @@ export function Toolbar() {
       });
       setDesignMeta({ id: saved.id, name: saved.name });
       setSavedAt(Date.now());
+      toast.success("Design saved");
       return saved.id;
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : "Failed to save");
+      toast.error(e instanceof Error ? e.message : "Failed to save");
       return null;
     } finally {
       setSaving(false);
     }
   };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (user) void handleSave();
+        else toast.info("Sign in to save to cloud, or use Export → .JSON");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const handlePrivateShare = async () => {
     if (publishing) return;
@@ -244,9 +267,10 @@ export function Toolbar() {
       const link = `${window.location.origin}/t/${encodeURIComponent(id)}?share=${encodeURIComponent(token)}`;
       setShareLink(link);
       await navigator.clipboard.writeText(link).catch(() => {});
+      toast.success("Private share link created & copied");
     } catch (e) {
       console.error(e);
-      alert(e instanceof Error ? e.message : "Failed to create the private link");
+      toast.error(e instanceof Error ? e.message : "Failed to create the private link");
     } finally {
       setPublishing(false);
     }
@@ -486,7 +510,7 @@ export function Toolbar() {
               ) : (
                 <Download className="h-3.5 w-3.5 text-slate-500" strokeWidth={2} />
               )}
-              <span>{exporting ? exporting : "Export"}</span>
+              <span>{exporting ? exporting.toUpperCase() : "Export"}</span>
               <ChevronDown
                 className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${exportOpen ? "rotate-180" : ""}`}
                 strokeWidth={2}
@@ -630,7 +654,12 @@ export function Toolbar() {
             />
             <div className="mt-4 flex gap-2">
               <button
-                onClick={() => navigator.clipboard.writeText(shareLink).catch(() => {})}
+                onClick={() => {
+                  void navigator.clipboard
+                    .writeText(shareLink)
+                    .then(() => toast.success("Link copied to clipboard"))
+                    .catch(() => {});
+                }}
                 className="flex-1 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
               >
                 Copy link

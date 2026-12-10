@@ -227,7 +227,7 @@ export function SelectionToolbar() {
       )}
       <button
         type="button"
-        title="Bring forward"
+        title="Bring forward (Ctrl+])"
         onClick={() => bringForward(el.id)}
         className={btn}
       >
@@ -235,27 +235,38 @@ export function SelectionToolbar() {
       </button>
       <button
         type="button"
-        title="Send backward"
+        title="Send backward (Ctrl+[)"
         onClick={() => sendBackward(el.id)}
         className={btn}
       >
         <ChevronDown className="size-3.5" />
       </button>
-      <button type="button" title="Duplicate" onClick={duplicateSelected} className={btn}>
+      <button type="button" title="Duplicate (Ctrl+D)" onClick={duplicateSelected} className={btn}>
         <Copy className="size-3.5" />
       </button>
       <button
         type="button"
-        title={el.locked ? "Unlock" : "Lock"}
-        onClick={() => update(el.id, { locked: !el.locked } as never)}
-        className={btn}
+        title={selectedElements.every((item) => item.locked) ? "Unlock all" : "Lock all"}
+        onClick={() => {
+          const allLocked = selectedElements.every((item) => item.locked);
+          for (const item of selectedElements) {
+            update(item.id, { locked: !allLocked } as never);
+          }
+        }}
+        className={`${btn} ${
+          selectedElements.every((item) => item.locked) ? "!bg-amber-100 !text-amber-700" : ""
+        }`}
       >
-        {el.locked ? <Lock className="size-3.5" /> : <Unlock className="size-3.5" />}
+        {selectedElements.every((item) => item.locked) ? (
+          <Lock className="size-3.5" />
+        ) : (
+          <Unlock className="size-3.5" />
+        )}
       </button>
       <span className="mx-1 h-4 w-px bg-slate-200" />
       <button
         type="button"
-        title="Delete"
+        title="Delete (Del)"
         onClick={removeSelected}
         className="grid size-7 place-items-center rounded-md text-slate-600 transition hover:!bg-rose-50 hover:!text-rose-600"
       >

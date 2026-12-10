@@ -22,8 +22,10 @@ import {
   type UiKind,
   KEYFRAME_EASINGS,
   type ElementKeyframe,
+  type ElementAnimation,
 } from "@/store/editor";
 import { useSettings } from "@/store/settings";
+import { toast } from "sonner";
 import { prepareImage } from "@/lib/image-assets";
 import { toEmbedSrc } from "@/store/editor";
 import { ELEMENT_ANIMATION_LABELS } from "@/lib/motion-catalog";
@@ -884,6 +886,8 @@ export function PropertiesPanel() {
   const {
     elements,
     selectedId,
+    selectedIds,
+    presenting,
     update,
     remove,
     duplicate,
@@ -938,7 +942,7 @@ export function PropertiesPanel() {
     setJsonDraft((draft) => (draft === next ? draft : next));
   }, [el, jsonDirty]);
 
-  if (!el) return null;
+  if (!el || presenting) return null;
 
   // ---- Element JSON: explicit apply instead of per-keystroke updates ----
   const applyJson = () => {
@@ -1048,7 +1052,7 @@ export function PropertiesPanel() {
               )}
             </div>
 
-            {/* Bold / Italic */}
+            {/* Bold / Italic / Underline */}
             <div className="flex h-7 items-center gap-0.5 rounded-md bg-slate-100 p-0.5">
               <button
                 type="button"
@@ -1058,7 +1062,7 @@ export function PropertiesPanel() {
                 className={`grid size-6 place-items-center rounded text-slate-500 transition hover:text-slate-900 ${
                   (el.fontWeight ?? 400) >= 700 ? "bg-white text-slate-900 shadow-2xs" : ""
                 }`}
-                title="Bold"
+                title="Bold (Ctrl+B)"
               >
                 <Bold className="size-3.5" />
               </button>
@@ -1071,6 +1075,16 @@ export function PropertiesPanel() {
                 title="Italic"
               >
                 <Italic className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => update(el.id, { underline: !el.underline })}
+                className={`grid size-6 place-items-center rounded text-slate-500 transition hover:text-slate-900 ${
+                  el.underline ? "bg-white text-slate-900 shadow-2xs" : ""
+                }`}
+                title="Underline"
+              >
+                <Underline className="size-3.5" />
               </button>
             </div>
 
@@ -1208,19 +1222,89 @@ export function PropertiesPanel() {
           </>
         )}
 
+        {el.type === "button" && (
+          <>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setColorPaletteOpen(!colorPaletteOpen)}
+                className={`grid size-7 place-items-center rounded-md transition ${
+                  colorPaletteOpen ? "!bg-slate-100 ring-2 ring-blue-600/20" : ""
+                }`}
+                title="Button fill color"
+              >
+                <div
+                  className="size-4 rounded border border-slate-300"
+                  style={{ backgroundColor: el.bgColor, opacity: el.opacity ?? 1 }}
+                />
+              </button>
+              {colorPaletteOpen && (
+                <div className="absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl animate-in slide-in-from-top-2 duration-150">
+                  <ModernColorPicker
+                    value={el.bgColor}
+                    onChange={(c) => update(el.id, { bgColor: c })}
+                    opacity={el.opacity ?? 1}
+                    onOpacityChange={(v) => update(el.id, { opacity: v })}
+                  />
+                </div>
+              )}
+            </div>
+            <div className="flex h-7 items-center rounded-md bg-slate-100 p-0.5">
+              <button
+                type="button"
+                onClick={() => update(el.id, { fontSize: Math.max(12, el.fontSize - 1) })}
+                className="grid size-6 place-items-center rounded text-slate-500 hover:bg-white hover:text-slate-900"
+                title="Smaller button text"
+              >
+                <Minus className="size-3" />
+              </button>
+              <span className="w-8 text-center font-mono text-xs font-semibold tabular-nums text-slate-700">
+                {el.fontSize}
+              </span>
+              <button
+                type="button"
+                onClick={() => update(el.id, { fontSize: Math.min(120, el.fontSize + 1) })}
+                className="grid size-6 place-items-center rounded text-slate-500 hover:bg-white hover:text-slate-900"
+                title="Larger button text"
+              >
+                <Plus className="size-3" />
+              </button>
+            </div>
+          </>
+        )}
+
         {/* Universal actions */}
+        <div className="flex h-7 items-center gap-0.5 rounded-md bg-slate-100 p-0.5">
+          <button
+            type="button"
+            onClick={() => alignSelected("center-h")}
+            className="grid size-6 place-items-center rounded text-slate-500 transition hover:bg-white hover:text-slate-900"
+            title="Center horizontally on slide"
+          >
+            <AlignCenterVertical className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => alignSelected("middle")}
+            className="grid size-6 place-items-center rounded text-slate-500 transition hover:bg-white hover:text-slate-900"
+            title="Center vertically on slide"
+          >
+            <AlignCenterHorizontal className="size-3.5" />
+          </button>
+        </div>
+
         {/* Layer order */}
         <button
           onClick={() => bringForward(el.id)}
           className="grid size-8 place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-          title="Bring forward"
+          title="Bring forward (Ctrl+])"
         >
           <ArrowUp className="size-3.5" />
         </button>
         <button
           onClick={() => sendBackward(el.id)}
           className="grid size-8 place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-          title="Send backward"
+          title="Send backward (Ctrl+[)"
         >
           <ArrowDown className="size-3.5" />
         </button>
@@ -1228,7 +1312,7 @@ export function PropertiesPanel() {
         <button
           onClick={() => duplicate(el.id)}
           className="grid size-8 place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-          title="Duplicate"
+          title="Duplicate (Ctrl+D)"
         >
           <Copy className="size-3.5" />
         </button>
@@ -1258,7 +1342,7 @@ export function PropertiesPanel() {
         <button
           onClick={() => remove(el.id)}
           className="grid size-8 place-items-center rounded-md text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
-          title="Delete"
+          title="Delete (Del)"
         >
           <Trash2 className="size-3.5" />
         </button>
@@ -1282,7 +1366,7 @@ export function PropertiesPanel() {
 
   return (
     <>
-      {floatingHUD}
+      {selectedIds.length <= 1 && floatingHUD}
 
       {advancedOpen && (
         <aside className="editor-inspector fixed right-3 top-[4.75rem] bottom-3 z-40 flex w-[280px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_18px_40px_-14px_rgba(15,23,42,0.16)] transition-all duration-200">
@@ -2547,7 +2631,7 @@ export function PropertiesPanel() {
                               const src = await prepareImage(file);
                               update(el.id, { imageOverlay: src });
                             } catch (error) {
-                              window.alert(
+                              toast.error(
                                 error instanceof Error
                                   ? error.message
                                   : "Could not import this image.",
@@ -3018,7 +3102,7 @@ export function PropertiesPanel() {
                               });
                             }
                           } catch (err) {
-                            window.alert(
+                            toast.error(
                               err instanceof Error ? err.message : "Could not load this file.",
                             );
                           }
@@ -3026,9 +3110,8 @@ export function PropertiesPanel() {
                       />
                     </label>
                     <p className="mt-1 text-[10px] leading-snug text-slate-400">
-                      La position, la taille et le masque sont conservés ; le recadrage est
-                      réinitialisé. Une vidéo (max 25 Mo) remplace l\'image sur place, en muet avec
-                      boucle.
+                      Position, size, and mask are preserved; crop is reset. A video (max 25 MB)
+                      replaces the image in place, muted and looping.
                     </p>
                   </Field>
 
@@ -3350,17 +3433,17 @@ export function PropertiesPanel() {
                       {
                         value: "cover",
                         label: "Cover",
-                        title: "Remplit la zone, rogne l'excédent",
+                        title: "Fills the frame and crops overflow",
                       },
                       {
                         value: "contain",
                         label: "Contain",
-                        title: "Vidéo entière visible, letterbox",
+                        title: "Shows full video with letterbox",
                       },
                       {
                         value: "fill",
                         label: "Fill",
-                        title: "Étirée pour remplir (peut déformer)",
+                        title: "Stretches to fill the frame",
                       },
                     ]}
                   />
@@ -3391,11 +3474,12 @@ export function PropertiesPanel() {
                             c.height = v.videoHeight;
                             c.getContext("2d")!.drawImage(v, 0, 0);
                             update(el.id, { poster: c.toDataURL("image/jpeg", 0.85) } as never);
+                            toast.success("Poster frame captured");
                           } catch {
-                            window.alert("Could not capture a frame from this video.");
+                            toast.error("Could not capture a frame from this video.");
                           }
                         };
-                        v.onerror = () => window.alert("Could not load this video.");
+                        v.onerror = () => toast.error("Could not load this video.");
                       }}
                       className="w-full rounded-lg bg-slate-900 px-2 py-2 text-[11px] font-semibold text-white transition hover:bg-slate-700"
                     >
@@ -3753,7 +3837,7 @@ export function PropertiesPanel() {
                 <Dropdown
                   value={el.animation ?? "none"}
                   options={ELEMENT_ANIMATION_LABELS}
-                  onChange={(v) => update(el.id, { animation: v as any })}
+                  onChange={(v) => update(el.id, { animation: v as ElementAnimation })}
                 />
               </Field>
               <Field label="Motion path (presentation)">

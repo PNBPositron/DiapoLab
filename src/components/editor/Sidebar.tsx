@@ -11,6 +11,9 @@ import {
   Image,
   Sun,
   Moon,
+  Pin,
+  PinOff,
+  X,
 } from "lucide-react";
 import { useEditor } from "@/store/editor";
 import { useSettings, springEasing, type PanelId } from "@/store/settings";
@@ -199,6 +202,33 @@ export function Sidebar() {
             : "pointer-events-none -translate-x-[104%] opacity-0"
         }`}
       >
+        <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+          <button
+            type="button"
+            onClick={() => setPinned((v) => !v)}
+            title={pinned ? "Unpin drawer (Esc)" : "Pin drawer open"}
+            className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium transition ${
+              pinned
+                ? "bg-blue-50 text-blue-600 hover:bg-blue-100"
+                : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            }`}
+          >
+            {pinned ? <PinOff className="size-3" /> : <Pin className="size-3" />}
+            <span>{pinned ? "Pinned" : "Pin panel"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPinned(false);
+              setHovering(false);
+            }}
+            aria-label="Close side panel"
+            title="Close panel (Esc)"
+            className="grid size-6 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
         {tool === "home" && <TemplatesPanel />}
         {tool === "text" && <TextPanel />}
         {tool === "elements" && <ElementsPanel />}

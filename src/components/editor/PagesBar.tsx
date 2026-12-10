@@ -83,6 +83,12 @@ export function PagesBar() {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     setCurrentPage(i);
+                  } else if (e.key === "ArrowLeft" && i > 0) {
+                    e.preventDefault();
+                    setCurrentPage(i - 1);
+                  } else if (e.key === "ArrowRight" && i < pages.length - 1) {
+                    e.preventDefault();
+                    setCurrentPage(i + 1);
                   }
                 }}
                 className={`relative cursor-pointer overflow-hidden rounded-lg bg-white transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${

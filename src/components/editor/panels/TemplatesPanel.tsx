@@ -30,6 +30,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { ensureFontsForPages } from "@/lib/fontLoader";
 import { importPPTXFile } from "@/lib/import-pptx";
 import { BUILTIN_TEMPLATES } from "@/lib/builtin-templates";
+import { toast } from "sonner";
 
 const BUILTIN_LIKES_KEY = "diapolab.builtin-likes";
 function readBuiltinLikes(): Set<string> {
@@ -194,9 +195,14 @@ export function TemplatesPanel() {
   };
 
   const loadTemplate = (c: PublicTemplate) => {
-    if (!window.confirm(`Load "${c.name}" — this replaces your current pages.`)) return;
     useEditor.getState().loadPages(c.pages as Page[]);
     useEditor.getState().setCanvasSize(c.canvas_w, c.canvas_h);
+    toast.success(`Loaded "${c.name}"`, {
+      action: {
+        label: "Undo",
+        onClick: () => useEditor.getState().undo(),
+      },
+    });
   };
 
   const filteredCommunity = filterTemplates(community, {

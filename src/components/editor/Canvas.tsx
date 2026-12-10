@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { useEditor, type ElementAnimation, type SlideTransition } from "@/store/editor";
+import {
+  newShape,
+  newText,
+  useEditor,
+  type ElementAnimation,
+  type SlideTransition,
+} from "@/store/editor";
 import { CanvasElement } from "./CanvasElement";
 import { ensureFontsForPages } from "@/lib/fontLoader";
 import { Button } from "@/components/ui/button";
@@ -16,9 +22,11 @@ import {
   ClipboardPaste,
   Copy,
   CopyPlus,
+  FileUp,
   Grid3x3,
   Group,
   History,
+  LayoutTemplate,
   Lock,
   Magnet,
   Minus,
@@ -27,9 +35,11 @@ import {
   Palette,
   Plus,
   SendToBack,
+  Shapes,
   SlidersHorizontal,
   StickyNote,
   Trash2,
+  Type,
   Ungroup,
   Unlock,
   Volume2,
@@ -92,12 +102,18 @@ export function Canvas() {
     alignSelected,
     toggleHideInPresent,
     openCanvasSize,
+    add,
+    setTool,
   } = useEditor();
   const page = pages[currentIndex];
   const currentTransition: SlideTransition = page.transition ?? "none";
   const wrapRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [fitScale, setFitScale] = useState(0.5);
+  const fitScaleRef = useRef(0.5);
   const [zoom, setZoom] = useState<number | null>(null);
+  const [spaceHeld, setSpaceHeld] = useState(false);
+  const [panning, setPanning] = useState(false);
   const [hoveredTransition, setHoveredTransition] = useState<SlideTransition | null>(null);
   const [transitionCategory, setTransitionCategory] = useState<TransitionCategory>("all");
   const [appliedDeckNotice, setAppliedDeckNotice] = useState(false);
@@ -118,6 +134,15 @@ export function Canvas() {
   const notesText = page.notes ?? "";
   const notesWords = notesText.trim() ? notesText.trim().split(/\s+/).length : 0;
 
+  // Detect dark slide background so quick-inserted title text starts with legible contrast.
+  const isSlideDark = (() => {
+    const m = bgColor.trim().match(/^#([0-9a-f]{6})$/i);
+    if (!m) return false;
+    const n = parseInt(m[1], 16);
+    const lum = (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
+    return lum < 135;
+  })();
+
   useEffect(() => {
     void ensureFontsForPages(
       pages.map((page) => ({
@@ -136,7 +161,9 @@ export function Canvas() {
       const padding = 80;
       const sx = (el.clientWidth - padding) / canvasW;
       const sy = (el.clientHeight - padding) / canvasH;
-      setFitScale(Math.max(0.1, Math.min(sx, sy, 1)));
+      const nextFit = Math.max(0.1, Math.min(sx, sy, 1));
+      fitScaleRef.current = nextFit;
+      setFitScale(nextFit);
     };
     fit();
     const obs = new ResizeObserver(fit);
@@ -163,12 +190,28 @@ export function Canvas() {
   }, [fitScale]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    const isTyping = (t: HTMLElement | null) =>
+      t?.tagName === "INPUT" || t?.tagName === "TEXTAREA" || t?.isContentEditable;
+
+    const onKeyDown = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (useEditor.getState().presenting) return;
-      if (t?.tagName === "INPUT" || t?.tagName === "TEXTAREA" || t?.isContentEditable) return;
+      if (e.code === "Space" && !isTyping(t) && t?.tagName !== "BUTTON") {
+        e.preventDefault();
+        setSpaceHeld(true);
+        return;
+      }
+      if (isTyping(t)) return;
+
+      const st = useEditor.getState();
+      if (e.key === "Escape") {
+        if (st.croppingId) return;
+        if (st.selectedIds.length > 0 || st.selectedId) {
+          st.select(null);
+        }
+        return;
+      }
       if (e.key === "Delete" || e.key === "Backspace") {
-        const st = useEditor.getState();
         if (st.selectedIds.length > 0 || st.selectedId) {
           e.preventDefault();
           st.removeSelected();
@@ -176,11 +219,10 @@ export function Canvas() {
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
-        if (e.shiftKey) useEditor.getState().redo();
-        else useEditor.getState().undo();
+        if (e.shiftKey) st.redo();
+        else st.undo();
       }
       if ((e.metaKey || e.ctrlKey) && (e.key === "c" || e.key === "C")) {
-        const st = useEditor.getState();
         if (st.selectedId) {
           e.preventDefault();
           st.copySelected();
@@ -188,22 +230,64 @@ export function Canvas() {
       }
       if ((e.metaKey || e.ctrlKey) && (e.key === "v" || e.key === "V")) {
         e.preventDefault();
-        useEditor.getState().paste();
+        st.paste();
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
         e.preventDefault();
-        useEditor.getState().selectAll();
+        st.selectAll();
       }
       if ((e.metaKey || e.ctrlKey) && (e.key === "d" || e.key === "D")) {
-        const st = useEditor.getState();
         if (st.selectedIds.length > 0 || st.selectedId) {
           e.preventDefault();
           st.duplicateSelected();
         }
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
+        const el = st.selectedId ? st.elements.find((item) => item.id === st.selectedId) : null;
+        if (el && (el.type === "text" || el.type === "button")) {
+          e.preventDefault();
+          st.update(el.id, { fontWeight: (el.fontWeight ?? 400) >= 700 ? 400 : 700 } as never);
+        }
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "g") {
+        if (e.shiftKey) {
+          if (st.selectedIds.length > 0) {
+            e.preventDefault();
+            st.ungroupSelected();
+          }
+        } else if (st.selectedIds.length > 1) {
+          e.preventDefault();
+          st.groupSelected();
+        }
+      }
+      if ((e.metaKey || e.ctrlKey) && (e.key === "]" || e.key === "}")) {
+        if (st.selectedId) {
+          e.preventDefault();
+          if (e.shiftKey) st.bringToFront(st.selectedId);
+          else st.bringForward(st.selectedId);
+        }
+      }
+      if ((e.metaKey || e.ctrlKey) && (e.key === "[" || e.key === "{")) {
+        if (st.selectedId) {
+          e.preventDefault();
+          if (e.shiftKey) st.sendToBack(st.selectedId);
+          else st.sendBackward(st.selectedId);
+        }
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "0") {
+        e.preventDefault();
+        setZoom(null);
+      }
+      if ((e.metaKey || e.ctrlKey) && (e.key === "=" || e.key === "+")) {
+        e.preventDefault();
+        setZoom((v) => Math.min(3, (v ?? fitScaleRef.current) + 0.15));
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "-") {
+        e.preventDefault();
+        setZoom((v) => Math.max(0.1, (v ?? fitScaleRef.current) - 0.15));
+      }
       // Nudge: arrows = 1px, Shift+arrows = 10px
       if (e.key.startsWith("Arrow") && !e.altKey) {
-        const st = useEditor.getState();
         const ids = st.selectedIds.length ? st.selectedIds : st.selectedId ? [st.selectedId] : [];
         if (!ids.length) return;
         e.preventDefault();
@@ -213,8 +297,21 @@ export function Canvas() {
         st.nudgeSelected(dx, dy);
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === "Space") setSpaceHeld(false);
+    };
+    const onBlur = () => {
+      setSpaceHeld(false);
+      setPanning(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+    };
   }, []);
 
   useEffect(() => {
@@ -264,7 +361,35 @@ export function Canvas() {
         });
       }}
     >
-      <div className="absolute inset-0 overflow-auto pb-16">
+      <div
+        ref={scrollRef}
+        onMouseDownCapture={(e) => {
+          if (!spaceHeld && e.button !== 1) return;
+          const scroller = scrollRef.current;
+          if (!scroller) return;
+          e.preventDefault();
+          e.stopPropagation();
+          setPanning(true);
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const startLeft = scroller.scrollLeft;
+          const startTop = scroller.scrollTop;
+          const onMove = (m: MouseEvent) => {
+            scroller.scrollLeft = startLeft - (m.clientX - startX);
+            scroller.scrollTop = startTop - (m.clientY - startY);
+          };
+          const onUp = () => {
+            setPanning(false);
+            window.removeEventListener("mousemove", onMove);
+            window.removeEventListener("mouseup", onUp);
+          };
+          window.addEventListener("mousemove", onMove);
+          window.addEventListener("mouseup", onUp);
+        }}
+        className={`absolute inset-0 overflow-auto pb-16 ${
+          panning ? "cursor-grabbing select-none" : spaceHeld ? "cursor-grab select-none" : ""
+        }`}
+      >
         <div className="flex min-h-full min-w-full w-max items-center justify-center p-10">
           <div
             className="relative shrink-0"
@@ -374,6 +499,85 @@ export function Canvas() {
                 }}
               />
             )}
+            {/* Editor-only empty slide quick-start — outside #canvas-export so exports stay blank */}
+            {elements.length === 0 && !page.bgImage && (
+              <div
+                onMouseDown={(e) => e.stopPropagation()}
+                className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4"
+              >
+                <div className="studio-dock pointer-events-auto w-[min(360px,100%)] rounded-2xl p-4 shadow-lg">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold tracking-tight text-slate-500">
+                      Slide #{currentIndex + 1} · Blank canvas
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-400">Ctrl+K</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        add(
+                          newText({
+                            x: Math.round((canvasW - 960) / 2),
+                            y: Math.round(canvasH / 2 - 110),
+                            width: 960,
+                            height: 140,
+                            fontSize: 84,
+                            align: "center",
+                            text: "Presentation Title",
+                            color: isSlideDark ? "#ffffff" : "#0a0f1f",
+                          }),
+                        )
+                      }
+                      className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                    >
+                      <Type className="size-4 shrink-0 text-blue-600" />
+                      <span>Add title</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        add(
+                          newShape("rect", {
+                            x: Math.round((canvasW - 360) / 2),
+                            y: Math.round((canvasH - 240) / 2),
+                            width: 360,
+                            height: 240,
+                            rx: 16,
+                          }),
+                        )
+                      }
+                      className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                    >
+                      <Shapes className="size-4 shrink-0 text-blue-600" />
+                      <span>Add shape</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTool("home");
+                        window.dispatchEvent(new CustomEvent("diapolab:open-sidebar"));
+                      }}
+                      className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                    >
+                      <LayoutTemplate className="size-4 shrink-0 text-blue-600" />
+                      <span>Templates</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent("diapolab:open-import"))}
+                      className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                    >
+                      <FileUp className="size-4 shrink-0 text-blue-600" />
+                      <span>Import deck</span>
+                    </button>
+                  </div>
+                  <p className="mt-2.5 text-center text-[10px] text-slate-400">
+                    Double-click text to edit · Space+drag to pan
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -383,7 +587,7 @@ export function Canvas() {
           variant="ghost"
           size="icon"
           className="h-7 w-7 rounded-md"
-          title="Zoom out"
+          title="Zoom out (Ctrl+-)"
           aria-label="Zoom out"
           disabled={scale <= 0.1}
           onClick={() => changeZoom(scale - 0.1)}
@@ -393,9 +597,13 @@ export function Canvas() {
         <button
           type="button"
           onClick={() => setZoom(null)}
-          title="Fit to screen"
+          title={
+            zoom !== null ? "Click to fit slide to screen (Ctrl+0)" : "Fitted to screen (Ctrl+0)"
+          }
           aria-label="Fit to screen"
-          className="min-w-11 whitespace-nowrap rounded-md px-2 py-1 text-center font-mono text-xs font-semibold tabular-nums transition"
+          className={`min-w-11 whitespace-nowrap rounded-md px-2 py-1 text-center font-mono text-xs font-semibold tabular-nums transition ${
+            zoom !== null ? "text-blue-600" : ""
+          }`}
         >
           {Math.round(scale * 100)}%
         </button>
@@ -403,7 +611,7 @@ export function Canvas() {
           variant="ghost"
           size="icon"
           className="h-7 w-7 rounded-md"
-          title="Zoom in"
+          title="Zoom in (Ctrl+=)"
           aria-label="Zoom in"
           disabled={scale >= 3}
           onClick={() => changeZoom(scale + 0.1)}
