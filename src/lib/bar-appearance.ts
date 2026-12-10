@@ -64,7 +64,6 @@ export function getBarChromeProps(
 
   const solidBg = effectiveBg;
   const glassBg = rgbaFromHex(effectiveBg, isBarDark ? 0.64 : 0.68);
-  const panelGlassBg = rgbaFromHex(effectiveBg, isBarDark ? 0.72 : 0.76);
   const borderCol = barColor
     ? isBarDark
       ? "rgba(255, 255, 255, 0.16)"
@@ -81,7 +80,6 @@ export function getBarChromeProps(
   const style: CSSProperties = {
     "--editor-bar-bg": solidBg,
     "--editor-bar-glass-bg": glassBg,
-    "--editor-bar-panel-glass-bg": panelGlassBg,
     "--editor-bar-fg": fgCol,
     "--editor-bar-muted": mutedCol,
     "--editor-bar-border": borderCol,
@@ -91,7 +89,7 @@ export function getBarChromeProps(
 
   if (barColor) {
     Object.assign(style, {
-      "--selector-surface": barLiquidGlass ? panelGlassBg : solidBg,
+      "--selector-surface": solidBg,
       "--selector-muted": inputBg,
       "--selector-ink": fgCol,
       "--selector-subtle": mutedCol,
