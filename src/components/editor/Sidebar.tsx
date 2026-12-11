@@ -30,12 +30,19 @@ const TOOLS = [
   { id: "home", label: "Home", icon: Home },
   { id: "text", label: "Text", icon: Type },
   { id: "elements", label: "Elements", icon: Shapes },
-  { id: "library", label: "Library", icon: Library },
   { id: "media", label: "Media", icon: Image },
+  { id: "library", label: "Library", icon: Library },
   { id: "components", label: "Presets", icon: Layers },
   { id: "design", label: "Design", icon: Palette },
   { id: "layers", label: "Layers", icon: Layers3 },
   { id: "my-designs", label: "Projects", icon: Folder },
+] as const;
+
+const TOOL_GROUPS = [
+  { label: "Start", ids: ["home"] },
+  { label: "Create", ids: ["text", "elements", "media"] },
+  { label: "Assets", ids: ["library", "components"] },
+  { label: "Refine", ids: ["design", "layers"] },
 ] as const;
 
 export function Sidebar() {
@@ -53,13 +60,16 @@ export function Sidebar() {
   // Pinned panels stay open after the cursor leaves (Doory-style).
   const [pinned, setPinned] = useState(false);
   const [systemReduced, setSystemReduced] = useState(false);
-  const panelOpen = hovering || pinned;
+  const panelOpen = tool !== "my-designs" && (hovering || pinned);
   const customThemes = useSettings((s) => s.customThemes);
 
   // Escape unpins the side panel; a click on the active rail tool toggles it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPinned(false);
+      if (e.key === "Escape") {
+        setPinned(false);
+        setHovering(false);
+      }
     };
     const onOpen = () => setPinned(true);
     window.addEventListener("keydown", onKey);
@@ -97,7 +107,6 @@ export function Sidebar() {
   const dur = noMotion ? 0 : panelDurationMs;
   const panelTransition = `transform ${dur}ms ${springEasing(panelStiffness)}, opacity ${Math.round(dur * 0.62)}ms ease`;
   const visible = TOOLS.filter((t) => panels[t.id as PanelId] !== false);
-  const primaryTools = visible.filter((t) => t.id !== "my-designs");
   const bottomTools = visible.filter((t) => t.id === "my-designs");
   const visibleKey = visible.map((t) => t.id).join(",");
 
@@ -112,18 +121,23 @@ export function Sidebar() {
     return (
       <button
         key={t.id}
+        type="button"
+        aria-controls={t.id === "my-designs" ? undefined : "editor-tool-panel"}
+        aria-expanded={t.id === "my-designs" ? undefined : active && panelOpen}
         onClick={() => {
           if (t.id === "my-designs") {
             setHovering(false);
+            setPinned(false);
             setTool(t.id);
             return;
           }
-          setPinned(tool === t.id && pinned ? false : true);
+          const closing = tool === t.id && pinned;
+          setPinned(!closing);
           setTool(t.id);
-          setHovering(true);
+          setHovering(!closing);
         }}
         title={t.label}
-        className={`group relative flex w-full flex-col items-center gap-1 rounded-lg py-2 text-[11px] font-medium transition-colors ${
+        className={`group relative flex w-full flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-colors ${
           active
             ? "bg-blue-50 text-blue-600"
             : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -151,7 +165,30 @@ export function Sidebar() {
         aria-label="Editor tools"
         className="editor-tool-rail flex h-full w-[68px] min-h-0 shrink-0 flex-col justify-between overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white px-1.5 py-2 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.10)]"
       >
-        <div className="flex flex-col gap-0.5">{primaryTools.map(renderToolBtn)}</div>
+        <div className="flex flex-col gap-2">
+          {TOOL_GROUPS.map((group) => {
+            const tools = visible.filter((item) =>
+              (group.ids as readonly string[]).includes(item.id),
+            );
+            if (!tools.length) return null;
+            return (
+              <div
+                key={group.label}
+                role="group"
+                aria-label={group.label}
+                className="flex flex-col gap-0.5"
+              >
+                <span
+                  aria-hidden="true"
+                  className="px-1 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-500"
+                >
+                  {group.label}
+                </span>
+                {tools.map(renderToolBtn)}
+              </div>
+            );
+          })}
+        </div>
         <div className="mt-2 flex flex-col gap-2 border-t border-slate-200 pt-2">
           {bottomTools.map(renderToolBtn)}
           <div
@@ -191,7 +228,9 @@ export function Sidebar() {
         </div>
       </nav>
       <div
+        id="editor-tool-panel"
         aria-hidden={!panelOpen}
+        inert={!panelOpen}
         style={{ transition: panelTransition }}
         className={`editor-side-panel absolute left-[84px] top-2.5 z-40 h-[calc(100%-1.25rem)] w-[300px] origin-left overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 will-change-[transform,opacity] ${
           panelOpen
