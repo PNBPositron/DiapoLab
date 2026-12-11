@@ -735,7 +735,8 @@ function Wiki() {
               this device or publish it to the marketplace, plus{" "}
               <strong>toolbar &amp; sidebar tints</strong> (a preset palette from Pure White and
               Frost Slate to Obsidian and Midnight Blue) with a <strong>Liquid Glass</strong> option
-              for a translucent chrome, a <strong>canvas grid</strong> toggle, a{" "}
+              that adds a translucent frosted look to the header, tool rail and timeline, while
+              panels and floating docks stay opaque, a <strong>canvas grid</strong> toggle, a{" "}
               <strong>workspace background</strong> behind the canvas (a preset backdrop, a solid
               tint or your own image), and <strong>reduced motion</strong> controls with duration
               and spring sliders for panel animations. Preferences are stored on the device.
