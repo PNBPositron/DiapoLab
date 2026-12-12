@@ -1620,6 +1620,9 @@ export function CanvasElement({
             <img
               src={element.src}
               alt=""
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               onError={() => {
                 if (element.illustrationFormat === "png" && element.src.endsWith(".png")) {
                   update(element.id, {
