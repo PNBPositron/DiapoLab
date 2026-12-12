@@ -526,6 +526,9 @@ export function Canvas() {
                   alt=""
                   aria-hidden="true"
                   crossOrigin="anonymous"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   className="pointer-events-none absolute inset-0 z-0 size-full"
                   style={{ objectFit: page.bgFit ?? "cover", objectPosition: "center" }}
                 />
