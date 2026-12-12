@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Home,
   Type,
@@ -56,22 +56,63 @@ export function Sidebar() {
   // Pinned panels stay open after the cursor leaves (Doory-style).
   const [pinned, setPinned] = useState(false);
   const [systemReduced, setSystemReduced] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const panelOpen = hovering || pinned;
   const customThemes = useSettings((s) => s.customThemes);
 
-  // Escape unpins the side panel; a click on the active rail tool toggles it.
+  const visible = TOOLS.filter((t) => panels[t.id as PanelId] !== false);
+  const primaryTools = visible.filter((t) => t.id !== "my-designs");
+  const bottomTools = visible.filter((t) => t.id === "my-designs");
+  const visibleKey = visible.map((t) => t.id).join(",");
+
+  // Escape unpins the side panel; Alt+1..9 jumps directly to visible tools.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPinned(false);
+    const isTyping = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      return el?.tagName === "INPUT" || el?.tagName === "TEXTAREA" || el?.isContentEditable;
     };
-    const onOpen = () => setPinned(true);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPinned(false);
+        setHovering(false);
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !isTyping(e.target)) {
+        const digit = Number(e.key);
+        if (digit >= 1 && digit <= 9) {
+          const ids = visibleKey.split(",").filter(Boolean);
+          const chosen = ids[digit - 1] as (typeof TOOLS)[number]["id"] | undefined;
+          if (!chosen) return;
+          e.preventDefault();
+          if (chosen === "my-designs") {
+            setHovering(false);
+            setTool("my-designs");
+            return;
+          }
+          setTool(chosen);
+          setPinned(true);
+        }
+      }
+    };
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent<{ tool?: (typeof TOOLS)[number]["id"] }>).detail;
+      if (detail?.tool) {
+        if (detail.tool === "my-designs") {
+          setHovering(false);
+          setTool("my-designs");
+          return;
+        }
+        setTool(detail.tool);
+      }
+      setPinned(true);
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("diapolab:open-sidebar", onOpen);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("diapolab:open-sidebar", onOpen);
     };
-  }, []);
+  }, [visibleKey, setTool]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -99,22 +140,23 @@ export function Sidebar() {
   const noMotion = reduceMotion || systemReduced;
   const dur = noMotion ? 0 : panelDurationMs;
   const panelTransition = `transform ${dur}ms ${springEasing(panelStiffness)}, opacity ${Math.round(dur * 0.62)}ms ease`;
-  const visible = TOOLS.filter((t) => panels[t.id as PanelId] !== false);
-  const primaryTools = visible.filter((t) => t.id !== "my-designs");
-  const bottomTools = visible.filter((t) => t.id === "my-designs");
-  const visibleKey = visible.map((t) => t.id).join(",");
 
   useEffect(() => {
     const ids = visibleKey.split(",").filter(Boolean);
     if (ids.length && !ids.includes(tool)) setTool(ids[0] as typeof tool);
   }, [visibleKey, tool, setTool]);
 
+  const activeToolMeta = TOOLS.find((t) => t.id === tool);
+
   const renderToolBtn = (t: (typeof TOOLS)[number]) => {
     const Icon = t.icon;
     const active = tool === t.id;
+    const shortcutIndex = visible.findIndex((item) => item.id === t.id) + 1;
+    const shortcutHint = shortcutIndex >= 1 && shortcutIndex <= 9 ? ` (Alt+${shortcutIndex})` : "";
     return (
       <button
         key={t.id}
+        type="button"
         onClick={() => {
           if (t.id === "my-designs") {
             setHovering(false);
@@ -125,7 +167,7 @@ export function Sidebar() {
           setTool(t.id);
           setHovering(true);
         }}
-        title={t.label}
+        title={`${t.label}${shortcutHint}`}
         className={`group relative flex w-full flex-col items-center gap-1 rounded-lg py-2 text-[11px] font-medium transition-colors ${
           active
             ? "bg-blue-50 text-blue-600"
@@ -148,7 +190,15 @@ export function Sidebar() {
     <aside
       className="editor-ui relative z-20 flex h-full shrink-0 py-2.5 pl-2.5"
       onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
+      onMouseLeave={() => {
+        const activeInside =
+          drawerRef.current &&
+          document.activeElement &&
+          drawerRef.current.contains(document.activeElement);
+        const hasOpenPopover = Boolean(document.querySelector("[data-editor-color-popover]"));
+        if (activeInside || hasOpenPopover) return;
+        setHovering(false);
+      }}
     >
       <nav
         aria-label="Editor tools"
@@ -194,6 +244,7 @@ export function Sidebar() {
         </div>
       </nav>
       <div
+        ref={drawerRef}
         aria-hidden={!panelOpen}
         style={{ transition: panelTransition }}
         className={`editor-side-panel absolute left-[84px] top-2.5 z-40 h-[calc(100%-1.25rem)] w-[300px] origin-left overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 will-change-[transform,opacity] ${
@@ -203,19 +254,26 @@ export function Sidebar() {
         }`}
       >
         <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] text-slate-400">
-          <button
-            type="button"
-            onClick={() => setPinned((v) => !v)}
-            title={pinned ? "Unpin drawer (Esc)" : "Pin drawer open"}
-            className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium transition ${
-              pinned
-                ? "bg-blue-50 text-blue-600 hover:bg-blue-100"
-                : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-            }`}
-          >
-            {pinned ? <PinOff className="size-3" /> : <Pin className="size-3" />}
-            <span>{pinned ? "Pinned" : "Pin panel"}</span>
-          </button>
+          <div className="flex min-w-0 items-center gap-2">
+            {activeToolMeta && (
+              <span className="truncate text-xs font-semibold text-slate-700">
+                {activeToolMeta.label}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setPinned((v) => !v)}
+              title={pinned ? "Unpin drawer (Esc)" : "Pin drawer open"}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 font-medium transition ${
+                pinned
+                  ? "bg-blue-50 text-blue-600 hover:bg-blue-100"
+                  : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              }`}
+            >
+              {pinned ? <PinOff className="size-3" /> : <Pin className="size-3" />}
+              <span>{pinned ? "Pinned" : "Pin"}</span>
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => {
@@ -224,7 +282,7 @@ export function Sidebar() {
             }}
             aria-label="Close side panel"
             title="Close panel (Esc)"
-            className="grid size-6 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="grid size-6 shrink-0 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="size-3.5" />
           </button>

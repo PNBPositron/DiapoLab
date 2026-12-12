@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useEditor, type AnyElement } from "@/store/editor";
+import { useSettings } from "@/store/settings";
 import { usePlugins, allPlugins, instantiateWidget } from "@/lib/plugins";
+import { toast } from "sonner";
 import {
   Search,
   CornerDownLeft,
   ArrowUp,
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   Square,
   Bug,
   Command,
@@ -43,6 +47,15 @@ import {
   FolderGit2,
   BookOpen,
   Command as CommandIcon,
+  Grid3x3,
+  Magnet,
+  Moon,
+  Settings,
+  Download,
+  Upload,
+  LayoutGrid,
+  AlignCenterVertical,
+  AlignCenterHorizontal,
 } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -52,7 +65,7 @@ import {
 type CommandGroup =
   "Recent" | "Actions" | "Insert" | "Shortcuts" | "Features" | "Add-ons" | "Links";
 
-type Command = {
+type CommandItem = {
   id: string;
   label: string;
   group: CommandGroup;
@@ -104,7 +117,7 @@ function highlightLabel(label: string, query: string): React.ReactNode {
   let li = 0;
   for (const ch of q) {
     const found = lower.indexOf(ch, ti);
-    if (found === -1) return label; // not a subsequence of the label — no highlight
+    if (found === -1) return label;
     if (found > li) parts.push(label.slice(li, found));
     parts.push(
       <mark key={found} className="rounded-sm bg-blue-100 px-0.5 font-semibold text-blue-800">
@@ -141,6 +154,13 @@ function saveRecent(id: string) {
   }
 }
 
+function openSidebarTool(
+  tool: "home" | "text" | "elements" | "library" | "media" | "components" | "design" | "layers",
+) {
+  useEditor.getState().setTool(tool);
+  window.dispatchEvent(new CustomEvent("diapolab:open-sidebar", { detail: { tool } }));
+}
+
 /* ------------------------------------------------------------------ */
 /* The palette                                                         */
 /* ------------------------------------------------------------------ */
@@ -162,8 +182,8 @@ export function CommandPalette({
   const [recents, setRecents] = useState<string[]>([]);
 
   /* ------------------ Command registry ------------------ */
-  const commands = useMemo<Command[]>(() => {
-    const actions: Command[] = [
+  const commands = useMemo<CommandItem[]>(() => {
+    const actions: CommandItem[] = [
       {
         id: "undo",
         label: "Undo",
@@ -191,13 +211,14 @@ export function CommandPalette({
         hint: selected ? `selected: ${selected.type}` : "no selection",
         keywords: "duplicate copy clone",
         run: () => {
-          if (store.selectedId) store.duplicate(store.selectedId);
+          if (store.selectedIds.length || store.selectedId) store.duplicateSelected();
         },
       },
       {
         id: "group",
         label: "Group selection",
         group: "Actions",
+        shortcut: ["Ctrl", "G"],
         icon: <Group className="size-4" />,
         hint:
           store.selectedIds.length > 1
@@ -210,10 +231,35 @@ export function CommandPalette({
         id: "ungroup",
         label: "Ungroup selection",
         group: "Actions",
+        shortcut: ["Ctrl", "⇧", "G"],
         icon: <Ungroup className="size-4" />,
         hint: "removes the group link",
         keywords: "ungroup split detach separate",
         run: () => store.ungroupSelected(),
+      },
+      {
+        id: "align-center-h",
+        label: "Center horizontally on slide",
+        group: "Actions",
+        icon: <AlignCenterVertical className="size-4" />,
+        keywords: "align center horizontally slide",
+        run: () => store.alignSelected("center-h"),
+      },
+      {
+        id: "align-middle-v",
+        label: "Center vertically on slide",
+        group: "Actions",
+        icon: <AlignCenterHorizontal className="size-4" />,
+        keywords: "align middle vertically slide",
+        run: () => store.alignSelected("middle"),
+      },
+      {
+        id: "auto-arrange",
+        label: "Auto-arrange slide elements",
+        group: "Actions",
+        icon: <LayoutGrid className="size-4" />,
+        keywords: "auto arrange layout tidy overlap grid",
+        run: () => store.autoArrangeSelected({ scope: "all" }),
       },
       {
         id: "delete",
@@ -224,7 +270,7 @@ export function CommandPalette({
         hint: selected ? `selected: ${selected.type}` : "no selection",
         keywords: "delete remove trash",
         run: () => {
-          if (store.selectedId) store.remove(store.selectedId);
+          if (store.selectedIds.length || store.selectedId) store.removeSelected();
         },
       },
       {
@@ -233,28 +279,149 @@ export function CommandPalette({
         group: "Actions",
         icon: <Eraser className="size-4" />,
         keywords: "clear empty reset slide",
-        run: () => store.clear(),
+        run: () => {
+          store.clear();
+          toast("Slide cleared", {
+            action: { label: "Undo", onClick: () => useEditor.getState().undo() },
+          });
+        },
       },
       {
         id: "new-slide",
-        label: "Add slide",
+        label: "Add blank slide",
         group: "Actions",
         icon: <Plus className="size-4" />,
         keywords: "new slide page add",
         run: () => store.addPage(),
       },
       {
+        id: "dup-slide",
+        label: "Duplicate current slide",
+        group: "Actions",
+        icon: <Copy className="size-4" />,
+        keywords: "duplicate clone slide page",
+        run: () => store.duplicatePage(store.currentIndex),
+      },
+      {
+        id: "prev-slide",
+        label: "Previous slide",
+        group: "Actions",
+        shortcut: ["PgUp"],
+        icon: <ArrowLeft className="size-4" />,
+        keywords: "previous slide back page",
+        run: () => store.setCurrentPage(Math.max(0, store.currentIndex - 1)),
+      },
+      {
+        id: "next-slide",
+        label: "Next slide",
+        group: "Actions",
+        shortcut: ["PgDn"],
+        icon: <ArrowRight className="size-4" />,
+        keywords: "next slide forward page",
+        run: () => store.setCurrentPage(Math.min(store.pages.length - 1, store.currentIndex + 1)),
+      },
+      {
         id: "present",
-        label: "Start presentation",
+        label: "Present from current slide",
         group: "Actions",
         shortcut: ["Ctrl", "↵"],
         icon: <Presentation className="size-4" />,
         keywords: "present play fullscreen slideshow",
         run: () => store.setPresenting(true),
       },
+      {
+        id: "present-start",
+        label: "Present from first slide",
+        group: "Actions",
+        icon: <Play className="size-4" />,
+        keywords: "present start slide 1 beginning slideshow",
+        run: () => {
+          store.setCurrentPage(0);
+          store.setPresenting(true);
+        },
+      },
+      {
+        id: "find-replace",
+        label: "Find & replace text",
+        group: "Actions",
+        shortcut: ["Ctrl", "F"],
+        icon: <Search className="size-4" />,
+        keywords: "find replace search text deck",
+        run: () => window.dispatchEvent(new CustomEvent("diapolab:open-find")),
+      },
+      {
+        id: "toggle-grid",
+        label: "Toggle alignment grid",
+        group: "Actions",
+        icon: <Grid3x3 className="size-4" />,
+        keywords: "grid overlay lines alignment",
+        run: () => useSettings.getState().toggleCanvasGrid(),
+      },
+      {
+        id: "toggle-snapping",
+        label: "Toggle smart snapping",
+        group: "Actions",
+        icon: <Magnet className="size-4" />,
+        keywords: "snap guides magnetic alignment",
+        run: () => store.toggleSnapping(),
+      },
+      {
+        id: "toggle-dark",
+        label: "Toggle dark editor mode",
+        group: "Actions",
+        icon: <Moon className="size-4" />,
+        keywords: "dark light theme chrome mode",
+        run: () => {
+          const s = useSettings.getState();
+          s.setEditorDark(!s.editorDark);
+        },
+      },
+      {
+        id: "open-import",
+        label: "Import .json or .pptx deck",
+        group: "Actions",
+        icon: <Upload className="size-4" />,
+        keywords: "import powerpoint pptx json file open",
+        run: () => window.dispatchEvent(new CustomEvent("diapolab:open-import")),
+      },
+      {
+        id: "export-pdf",
+        label: "Export deck as PDF",
+        group: "Actions",
+        icon: <Download className="size-4" />,
+        keywords: "export pdf print download",
+        run: () =>
+          window.dispatchEvent(new CustomEvent("diapolab:export", { detail: { kind: "pdf" } })),
+      },
+      {
+        id: "export-pptx",
+        label: "Export deck as PowerPoint (.PPTX)",
+        group: "Actions",
+        icon: <Download className="size-4" />,
+        keywords: "export pptx powerpoint download",
+        run: () =>
+          window.dispatchEvent(new CustomEvent("diapolab:export", { detail: { kind: "pptx" } })),
+      },
+      {
+        id: "export-png",
+        label: "Export current slide as PNG",
+        group: "Actions",
+        icon: <Download className="size-4" />,
+        keywords: "export png image screenshot download",
+        run: () =>
+          window.dispatchEvent(new CustomEvent("diapolab:export", { detail: { kind: "png" } })),
+      },
+      {
+        id: "open-settings",
+        label: "Open settings",
+        group: "Actions",
+        icon: <Settings className="size-4" />,
+        keywords: "settings preferences appearance sounds",
+        run: () => window.dispatchEvent(new CustomEvent("diapolab:open-settings")),
+      },
     ];
 
-    const insert: Command[] = [
+    const insert: CommandItem[] = [
       {
         id: "insert-text",
         label: "Insert text",
@@ -272,9 +439,9 @@ export function CommandPalette({
             rotation: 0,
             text: "Edit me",
             fontSize: 72,
-            color: "#0a0f1f",
-            fontWeight: 900,
-            fontFamily: "Archivo Black",
+            color: "#0f172a",
+            fontWeight: 700,
+            fontFamily: "Plus Jakarta Sans",
             align: "left",
           } as unknown as AnyElement),
       },
@@ -331,7 +498,7 @@ export function CommandPalette({
       },
     ];
 
-    const shortcuts: Command[] = [
+    const shortcuts: CommandItem[] = [
       {
         id: "sc-palette",
         label: "Toggle command palette",
@@ -348,6 +515,10 @@ export function CommandPalette({
         shortcut: ["Del"],
         icon: <Trash2 className="size-4" />,
         keywords: "delete remove",
+        run: () => {
+          if (store.selectedIds.length || store.selectedId) store.removeSelected();
+          else toast.info("Select an element on the slide first");
+        },
       },
       {
         id: "sc-duplicate",
@@ -356,6 +527,10 @@ export function CommandPalette({
         shortcut: ["Ctrl", "D"],
         icon: <Copy className="size-4" />,
         keywords: "duplicate copy",
+        run: () => {
+          if (store.selectedIds.length || store.selectedId) store.duplicateSelected();
+          else toast.info("Select an element on the slide first");
+        },
       },
       {
         id: "sc-undo",
@@ -364,6 +539,7 @@ export function CommandPalette({
         shortcut: ["Ctrl", "Z"],
         icon: <History className="size-4" />,
         keywords: "undo history",
+        run: () => store.undo(),
       },
       {
         id: "sc-redo",
@@ -372,22 +548,25 @@ export function CommandPalette({
         shortcut: ["Ctrl", "⇧", "Z"],
         icon: <Repeat2 className="size-4" />,
         keywords: "redo",
+        run: () => store.redo(),
       },
       {
         id: "sc-shiftclick",
-        label: "Add element to selection",
+        label: "Select all elements on slide",
         group: "Shortcuts",
-        shortcut: ["⇧", "Click"],
+        shortcut: ["Ctrl", "A"],
         icon: <MousePointerSquareDashed className="size-4" />,
-        keywords: "multi select group",
+        keywords: "multi select group shift click all",
+        run: () => store.selectAll(),
       },
       {
         id: "sc-dblclick",
-        label: "Edit text inline",
+        label: "Open Text presets panel",
         group: "Shortcuts",
-        shortcut: ["Double-click", "text"],
+        shortcut: ["Alt", "2"],
         icon: <TextCursorInput className="size-4" />,
-        keywords: "edit text inline",
+        keywords: "edit text inline fonts headings",
+        run: () => openSidebarTool("text"),
       },
       {
         id: "sc-present",
@@ -396,77 +575,98 @@ export function CommandPalette({
         shortcut: ["Ctrl", "↵"],
         icon: <Play className="size-4" />,
         keywords: "present play",
+        run: () => store.setPresenting(true),
       },
     ];
 
-    const features: Command[] = [
+    const features: CommandItem[] = [
       {
         id: "ft-brand",
         label: "Brand Kit — colors & fonts",
         group: "Features",
         icon: <Palette className="size-4" />,
-        hint: "Left panel: Brand Kit",
+        hint: "Opens Design → Brand & master",
         keywords: "brand kit palette fonts theme identity",
+        run: () => {
+          store.setDesignSection("brand");
+          openSidebarTool("design");
+        },
       },
       {
         id: "ft-masks",
-        label: "Shape masks — text, shapes, images",
+        label: "Shapes & masks",
         group: "Features",
         icon: <Scissors className="size-4" />,
-        hint: "Inspector: Shape Mask",
-        keywords: "mask clip hexagon circle knockout silhouette",
+        hint: "Opens Elements panel",
+        keywords: "mask clip hexagon circle knockout silhouette shapes",
+        run: () => openSidebarTool("elements"),
       },
       {
         id: "ft-slidebg",
-        label: "Slide-background knockout fill",
+        label: "Slide background & fills",
         group: "Features",
         icon: <Frame className="size-4" />,
-        hint: "Inspector: Fill, Slide BG",
-        keywords: "knockout background frosted window",
+        hint: "Opens Design → Background fill",
+        keywords: "knockout background gradient texture fill",
+        run: () => {
+          store.setDesignSection("background");
+          openSidebarTool("design");
+        },
       },
       {
         id: "ft-glass",
-        label: "Liquid Glass effect",
+        label: "Canvas size & format",
         group: "Features",
         icon: <Droplets className="size-4" />,
-        hint: "Select a shape, Effect",
-        keywords: "glass blur translucent liquid effect",
+        hint: "Opens Design → Canvas format",
+        keywords: "aspect ratio 16:9 4:5 a4 size format",
+        run: () => {
+          store.setDesignSection("canvas");
+          openSidebarTool("design");
+        },
       },
       {
         id: "ft-3d",
-        label: "3D transforms & interactive tilt",
+        label: "Layers & element order",
         group: "Features",
         icon: <Box className="size-4" />,
-        hint: "Inspector: 3D Transform",
-        keywords: "3d perspective rotate tilt",
+        hint: "Opens Layers panel",
+        keywords: "layers order lock hide stack",
+        run: () => openSidebarTool("layers"),
       },
       {
         id: "ft-morph",
-        label: "Morph slide transition",
+        label: "Enable Morph slide transition",
         group: "Features",
         icon: <Shuffle className="size-4" />,
-        hint: "PagesBar: Transition, Morph",
+        hint: "Applies Morph transition to current slide",
         keywords: "transition morph tween animation",
+        run: () => {
+          store.setTransition("morph");
+          toast.success("Morph transition enabled on this slide");
+        },
       },
       {
         id: "ft-interaction",
-        label: "Click interactions — jump to slide",
+        label: "Preset cards & interactive widgets",
         group: "Features",
         icon: <MousePointerClick className="size-4" />,
-        hint: "Inspector: Interaction",
-        keywords: "interactive link navigation click jump",
+        hint: "Opens Presets panel",
+        keywords: "interactive link navigation presets widgets",
+        run: () => openSidebarTool("components"),
       },
       {
         id: "ft-publish",
         label: "Publish template to community",
         group: "Features",
         icon: <FileUp className="size-4" />,
-        hint: "Toolbar → share",
+        hint: "Opens publish template dialog",
         keywords: "publish share community template",
+        run: () => window.dispatchEvent(new CustomEvent("diapolab:open-publish")),
       },
     ];
 
-    const links: Command[] = [
+    const links: CommandItem[] = [
       {
         id: "lk-github",
         label: "DiapoLab on GitHub",
@@ -502,9 +702,8 @@ export function CommandPalette({
     ];
 
     /* Plugin content — widgets become insertable, apps open their tool */
-    // preinstalled plugins (Paint…) + user-imported ones
     const pluginList = allPlugins(usePlugins.getState().plugins);
-    const pluginCmds: Command[] = pluginList
+    const pluginCmds: CommandItem[] = pluginList
       .filter((p) => p.enabled)
       .flatMap((p) => [
         ...p.widgets.map((w, i) => ({
@@ -519,15 +718,14 @@ export function CommandPalette({
       ]);
 
     return [...actions, ...insert, ...shortcuts, ...features, ...pluginCmds, ...links];
-  }, [store, open, onOpenChange]);
+  }, [store, selected, open, onOpenChange]);
 
   /* ------------------ Filtering ------------------ */
   const filtered = useMemo(() => {
     if (!query.trim()) {
-      // idle palette: recent commands first, then everything else
       const recentCmds = recents
         .map((id) => commands.find((c) => c.id === id))
-        .filter((c): c is Command => !!c && !c.href);
+        .filter((c): c is CommandItem => !!c && !c.href);
       const recentIds = new Set(recentCmds.map((c) => c.id));
       return [...recentCmds, ...commands.filter((c) => !recentIds.has(c.id))];
     }
@@ -559,7 +757,7 @@ export function CommandPalette({
 
   if (!open) return null;
 
-  const runCommand = (c: Command) => {
+  const runCommand = (c: CommandItem) => {
     if (c.href)
       window.open(c.href, c.href.startsWith("/") ? "_self" : "_blank", "noopener,noreferrer");
     else c.run?.();
@@ -608,7 +806,7 @@ export function CommandPalette({
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search commands, widgets, apps, features…"
+              placeholder="Search commands, panels, export formats, widgets…"
               className="h-9 min-w-0 flex-1 bg-transparent text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400"
             />
             <kbd className="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500">
@@ -625,7 +823,7 @@ export function CommandPalette({
               <div className="text-center">
                 <p className="text-xs font-semibold text-slate-800">No results for “{query}”</p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Try “insert”, “paint”, “add-ons”, “present”…
+                  Try “insert”, “export”, “grid”, “morph”, “present”…
                 </p>
               </div>
             </div>

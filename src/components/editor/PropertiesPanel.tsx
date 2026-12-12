@@ -29,6 +29,11 @@ import { toast } from "sonner";
 import { prepareImage } from "@/lib/image-assets";
 import { toEmbedSrc } from "@/store/editor";
 import { ELEMENT_ANIMATION_LABELS } from "@/lib/motion-catalog";
+import {
+  ILLUSTRATION_SWATCHES,
+  isColorableIllustration,
+  isSvgIllustration,
+} from "@/lib/illustrations";
 import { ColorPicker } from "./ColorPicker";
 import { Dropdown } from "./ui/Dropdown";
 import {
@@ -714,7 +719,7 @@ function Section({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition hover:bg-slate-50/80"
+        className="flex w-full items-center justify-between px-0.5 py-2.5 text-left transition hover:bg-slate-50/80"
       >
         <span className="flex items-center gap-2 text-[11px] font-semibold tracking-wider text-slate-700">
           {title}
@@ -728,7 +733,9 @@ function Section({
           />
         </div>
       </button>
-      {open && <div className="space-y-3.5 border-t border-slate-100 p-3.5">{children}</div>}
+      {open && (
+        <div className="space-y-3.5 border-t border-slate-100 px-0.5 pb-3 pt-2.5">{children}</div>
+      )}
     </div>
   );
 }
@@ -779,9 +786,9 @@ function SliderWithInput({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-[11px]">
         <span className="font-medium text-slate-600">{label}</span>
-        <div className="flex items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-700 shadow-2xs">
+        <div className="flex items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-700 shadow-2xs">
           <span>{value}</span>
-          <span className="ml-0.5 text-slate-400">{unit}</span>
+          {unit && <span className="ml-0.5 text-slate-400">{unit}</span>}
         </div>
       </div>
       <div className="flex items-center gap-2">
@@ -835,7 +842,7 @@ function ModernColorPicker({
           className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs text-slate-800 shadow-2xs focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
         />
         {hasOpacity && (
-          <div className="flex items-center rounded-md border border-slate-200 bg-white px-1.5 py-1 font-mono text-[10px] text-slate-700 shadow-2xs">
+          <div className="flex items-center rounded-md border border-slate-200 bg-white px-1.5 py-1 font-mono text-[10px] tabular-nums text-slate-700 shadow-2xs">
             <input
               type="number"
               min={0}
@@ -845,7 +852,7 @@ function ModernColorPicker({
                 const val = Number(e.target.value);
                 if (Number.isFinite(val)) onOpacityChange!(Math.min(1, Math.max(0, val / 100)));
               }}
-              className="w-9 border-0 bg-transparent text-center outline-none"
+              className="w-9 border-0 bg-transparent text-center font-mono tabular-nums outline-none"
             />
             <span className="text-slate-400">%</span>
           </div>
@@ -1182,6 +1189,49 @@ export function PropertiesPanel() {
 
         {el.type === "image" && (
           <>
+            {isColorableIllustration(el) && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setColorPaletteOpen(!colorPaletteOpen)}
+                  className={`grid size-8 place-items-center rounded-md transition hover:bg-slate-100 ${colorPaletteOpen ? "bg-slate-100 ring-2 ring-blue-500/20" : ""}`}
+                  title="Illustration color"
+                >
+                  <div
+                    className="size-4 rounded-sm border border-slate-300 shadow-xs"
+                    style={
+                      el.tint
+                        ? { backgroundColor: el.tint, opacity: el.opacity ?? 1 }
+                        : {
+                            background:
+                              "conic-gradient(#f43f5e, #f59e0b, #10b981, #2563eb, #8b5cf6, #f43f5e)",
+                            opacity: el.opacity ?? 1,
+                          }
+                    }
+                  />
+                </button>
+                {colorPaletteOpen && (
+                  <div className="absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 space-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
+                    <ModernColorPicker
+                      label="Illustration color"
+                      value={el.tint ?? "#2563eb"}
+                      onChange={(color) => update(el.id, { tint: color })}
+                      opacity={el.opacity ?? 1}
+                      onOpacityChange={(opacity) => update(el.id, { opacity })}
+                    />
+                    {el.tint && !isSvgIllustration(el) && (
+                      <button
+                        type="button"
+                        onClick={() => update(el.id, { tint: undefined })}
+                        className="w-full rounded-lg border border-slate-200 bg-white py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
+                      >
+                        Reset to original colors
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
             <button
               type="button"
               onClick={() =>
@@ -1400,7 +1450,7 @@ export function PropertiesPanel() {
                 {(["x", "y"] as const).map((key) => (
                   <label
                     key={key}
-                    className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs"
+                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15"
                   >
                     <span className="w-3 text-[10px] font-bold uppercase text-slate-400">
                       {key}
@@ -1412,13 +1462,13 @@ export function PropertiesPanel() {
                         const val = Number(e.target.value);
                         if (Number.isFinite(val)) update(el.id, { [key]: val } as never);
                       }}
-                      className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] text-slate-800 outline-none"
+                      className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] tabular-nums text-slate-800 outline-none"
                     />
                   </label>
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs">
+                <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
                   <span className="w-3 text-[10px] font-bold uppercase text-slate-400">w</span>
                   <input
                     type="number"
@@ -1434,10 +1484,10 @@ export function PropertiesPanel() {
                         } as never);
                       else update(el.id, { width: val } as never);
                     }}
-                    className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] text-slate-800 outline-none"
+                    className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] tabular-nums text-slate-800 outline-none"
                   />
                 </label>
-                <label className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs">
+                <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
                   <span className="w-3 text-[10px] font-bold uppercase text-slate-400">h</span>
                   <input
                     type="number"
@@ -1453,7 +1503,7 @@ export function PropertiesPanel() {
                         } as never);
                       else update(el.id, { height: val } as never);
                     }}
-                    className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] text-slate-800 outline-none"
+                    className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] tabular-nums text-slate-800 outline-none"
                   />
                 </label>
               </div>
@@ -2672,7 +2722,7 @@ export function PropertiesPanel() {
                         placeholder="https://..."
                         value={el.href ?? ""}
                         onChange={(e) => update(el.id, { href: e.target.value })}
-                        className="w-full text-xs text-slate-700 outline-none"
+                        className="w-full border-0 bg-transparent text-xs text-slate-700 outline-none"
                       />
                     </div>
                   </Field>
@@ -2847,7 +2897,7 @@ export function PropertiesPanel() {
                       placeholder="https://www.youtube.com/watch?v=…"
                       value={el.src}
                       onChange={(e) => update(el.id, { src: toEmbedSrc(e.target.value) })}
-                      className="w-full text-xs text-slate-700 outline-none"
+                      className="w-full border-0 bg-transparent text-xs text-slate-700 outline-none"
                     />
                   </div>
                   <p className="mt-1.5 text-[10px] leading-snug text-slate-400">
@@ -2928,6 +2978,45 @@ export function PropertiesPanel() {
             {el.type === "image" && (
               <>
                 <Section title="Image">
+                  {isColorableIllustration(el) && (
+                    <Field label="Illustration color">
+                      <div className="space-y-2">
+                        <ModernColorPicker
+                          value={el.tint ?? "#2563eb"}
+                          onChange={(color) => update(el.id, { tint: color })}
+                        />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {ILLUSTRATION_SWATCHES.map((swatch) => {
+                            const active = el.tint?.toLowerCase() === swatch.toLowerCase();
+                            return (
+                              <button
+                                key={swatch}
+                                type="button"
+                                onClick={() => update(el.id, { tint: swatch })}
+                                title={`Set color ${swatch}`}
+                                className={`size-5 rounded-md border transition ${
+                                  active
+                                    ? "border-blue-600 ring-2 ring-blue-500/30"
+                                    : "border-slate-300 hover:scale-110"
+                                }`}
+                                style={{ backgroundColor: swatch }}
+                              />
+                            );
+                          })}
+                          {el.tint && !isSvgIllustration(el) && (
+                            <button
+                              type="button"
+                              onClick={() => update(el.id, { tint: undefined })}
+                              className="ml-auto rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
+                            >
+                              Original
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </Field>
+                  )}
+
                   <Field label="Shape Mask">
                     <MaskPicker
                       value={el.maskShape ?? ""}

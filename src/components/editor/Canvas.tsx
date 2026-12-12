@@ -1,13 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  newAudio,
+  newImage,
   newShape,
   newText,
+  newVideo,
   useEditor,
   type ElementAnimation,
   type SlideTransition,
 } from "@/store/editor";
 import { CanvasElement } from "./CanvasElement";
 import { ensureFontsForPages } from "@/lib/fontLoader";
+import { prepareImage } from "@/lib/image-assets";
+import { saveMedia } from "@/lib/media-library";
+import {
+  DIAPOLAB_MEDIA_MIME,
+  applyMediaToCanvasCells,
+  isMediaGridElement,
+  type DraggedLibraryMedia,
+  type MediaSlotAsset,
+} from "@/lib/media-grid";
+import { importPPTXFile } from "@/lib/import-pptx";
+import { importJSONFile } from "@/lib/export";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   AlignCenterHorizontal,
@@ -18,14 +33,19 @@ import {
   AlignStartVertical,
   BringToFront,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   ClipboardPaste,
+  Columns2,
   Copy,
   CopyPlus,
   FileUp,
   Grid3x3,
   Group,
+  Heading2,
   History,
+  ImagePlus,
   LayoutTemplate,
   Lock,
   Magnet,
@@ -104,6 +124,7 @@ export function Canvas() {
     openCanvasSize,
     add,
     setTool,
+    setCurrentPage,
   } = useEditor();
   const page = pages[currentIndex];
   const currentTransition: SlideTransition = page.transition ?? "none";
@@ -112,8 +133,11 @@ export function Canvas() {
   const [fitScale, setFitScale] = useState(0.5);
   const fitScaleRef = useRef(0.5);
   const [zoom, setZoom] = useState<number | null>(null);
+  const [zoomMenuOpen, setZoomMenuOpen] = useState(false);
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [panning, setPanning] = useState(false);
+  const [dragOverFile, setDragOverFile] = useState(false);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const [hoveredTransition, setHoveredTransition] = useState<SlideTransition | null>(null);
   const [transitionCategory, setTransitionCategory] = useState<TransitionCategory>("all");
   const [appliedDeckNotice, setAppliedDeckNotice] = useState(false);
@@ -142,6 +166,78 @@ export function Canvas() {
     const lum = (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
     return lum < 135;
   })();
+
+  const insertImageFile = async (file: File, offsetIndex = 0) => {
+    try {
+      const dataUrl =
+        file.type === "image/gif"
+          ? await new Promise<string>((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(String(r.result));
+              r.onerror = () => reject(new Error("Could not read this file."));
+              r.readAsDataURL(file);
+            })
+          : await prepareImage(file);
+      const img = new Image();
+      img.src = dataUrl;
+      await new Promise<void>((resolve) => {
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+        if (img.complete) resolve();
+      });
+      const st = useEditor.getState();
+      const nw = img.naturalWidth || 640;
+      const nh = img.naturalHeight || 420;
+      const maxW = Math.round(st.canvasW * 0.6);
+      const maxH = Math.round(st.canvasH * 0.6);
+      const ratio = Math.min(maxW / nw, maxH / nh, 1);
+      const width = Math.max(80, Math.round(nw * ratio));
+      const height = Math.max(80, Math.round(nh * ratio));
+      const step = offsetIndex * 32;
+      const x = Math.round((st.canvasW - width) / 2) + step;
+      const y = Math.round((st.canvasH - height) / 2) + step;
+      st.add(newImage(dataUrl, { x, y, width, height }));
+      toast.success(`Added ${file.name || "image"}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not add image");
+    }
+  };
+
+  const findMediaDropTargetId = (target: EventTarget | null): string | null => {
+    const elNode = (target as HTMLElement | null)?.closest<HTMLElement>("[data-element-id]");
+    const id = elNode?.dataset.elementId;
+    if (!id) return null;
+    const match = useEditor.getState().elements.find((el) => el.id === id);
+    return match && isMediaGridElement(match) ? match.id : null;
+  };
+
+  const readFileAsMediaSlot = async (file: File): Promise<MediaSlotAsset | null> => {
+    if (file.type.startsWith("image/")) {
+      const src =
+        file.type === "image/gif"
+          ? await new Promise<string>((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(String(r.result));
+              r.onerror = () => reject(new Error("Could not read this file."));
+              r.readAsDataURL(file);
+            })
+          : await prepareImage(file);
+      return { kind: "image", src };
+    }
+    if (file.type.startsWith("video/")) {
+      if (file.size > 25 * 1024 * 1024) {
+        throw new Error(`${file.name} is too large (max 25 MB).`);
+      }
+      const src = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = () => reject(new Error("Could not read this file."));
+        r.readAsDataURL(file);
+      });
+      return { kind: "video", src };
+    }
+    return null;
+  };
 
   useEffect(() => {
     void ensureFontsForPages(
@@ -286,6 +382,20 @@ export function Canvas() {
         e.preventDefault();
         setZoom((v) => Math.max(0.1, (v ?? fitScaleRef.current) - 0.15));
       }
+      if (e.key === "PageDown" || (e.altKey && e.key === "ArrowRight")) {
+        if (st.currentIndex < st.pages.length - 1) {
+          e.preventDefault();
+          st.setCurrentPage(st.currentIndex + 1);
+        }
+        return;
+      }
+      if (e.key === "PageUp" || (e.altKey && e.key === "ArrowLeft")) {
+        if (st.currentIndex > 0) {
+          e.preventDefault();
+          st.setCurrentPage(st.currentIndex - 1);
+        }
+        return;
+      }
       // Nudge: arrows = 1px, Shift+arrows = 10px
       if (e.key.startsWith("Arrow") && !e.altKey) {
         const ids = st.selectedIds.length ? st.selectedIds : st.selectedId ? [st.selectedId] : [];
@@ -297,6 +407,16 @@ export function Canvas() {
         st.nudgeSelected(dx, dy);
       }
     };
+    const onPaste = (e: ClipboardEvent) => {
+      if (useEditor.getState().presenting) return;
+      if (isTyping(document.activeElement as HTMLElement | null)) return;
+      const files = Array.from(e.clipboardData?.files ?? []).filter((f) =>
+        f.type.startsWith("image/"),
+      );
+      if (files.length === 0) return;
+      e.preventDefault();
+      files.forEach((f, idx) => void insertImageFile(f, idx));
+    };
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.code === "Space") setSpaceHeld(false);
     };
@@ -305,10 +425,12 @@ export function Canvas() {
       setPanning(false);
     };
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("paste", onPaste);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("paste", onPaste);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
@@ -341,6 +463,119 @@ export function Canvas() {
       aria-label="Slide preview"
       onMouseDown={(e) => {
         if (!(e.target as HTMLElement).closest("[data-canvas-element]")) select(null);
+      }}
+      onDragOver={(e) => {
+        const hasFiles = e.dataTransfer.types.includes("Files");
+        const hasLibraryMedia = e.dataTransfer.types.includes(DIAPOLAB_MEDIA_MIME);
+        if (hasFiles || hasLibraryMedia) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+          const targetId = findMediaDropTargetId(e.target);
+          setDropTargetId(targetId);
+          setDragOverFile(hasFiles && !targetId);
+        }
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setDragOverFile(false);
+          setDropTargetId(null);
+        }
+      }}
+      onDrop={(e) => {
+        const targetId = findMediaDropTargetId(e.target);
+        setDragOverFile(false);
+        setDropTargetId(null);
+
+        const rawLibrary = e.dataTransfer.getData(DIAPOLAB_MEDIA_MIME);
+        if (rawLibrary) {
+          e.preventDefault();
+          try {
+            const media = JSON.parse(rawLibrary) as DraggedLibraryMedia;
+            if (targetId && media.kind !== "audio") {
+              applyMediaToCanvasCells(targetId, [{ kind: media.kind, src: media.src }]);
+              toast.success("Updated grid cell");
+              return;
+            }
+            const st = useEditor.getState();
+            if (media.kind === "image") {
+              st.add(
+                newImage(media.src, { x: 200, y: 200, width: 480, height: 480, fit: "cover" }),
+              );
+            } else if (media.kind === "video") {
+              st.add(newVideo(media.src, { muted: true, loop: true }));
+            } else {
+              st.add(newAudio(media.src));
+            }
+          } catch {
+            // Ignore malformed drag payload.
+          }
+          return;
+        }
+
+        if (!e.dataTransfer.files?.length) return;
+        e.preventDefault();
+        const files = Array.from(e.dataTransfer.files);
+        const deckFile = files.find((f) => /\.(pptx|json)$/i.test(f.name));
+        if (deckFile) {
+          const run = /\.pptx$/i.test(deckFile.name)
+            ? importPPTXFile(deckFile)
+            : importJSONFile(deckFile);
+          void run
+            .then(() => toast.success(`Imported ${deckFile.name}`))
+            .catch((err) =>
+              toast.error(err instanceof Error ? err.message : "Could not import file"),
+            );
+          return;
+        }
+
+        const mediaFiles = files.filter(
+          (f) => f.type.startsWith("image/") || f.type.startsWith("video/"),
+        );
+        if (targetId && mediaFiles.length > 0) {
+          void (async () => {
+            try {
+              const slots: MediaSlotAsset[] = [];
+              for (const f of mediaFiles) {
+                const slot = await readFileAsMediaSlot(f);
+                if (slot) {
+                  slots.push(slot);
+                  if (slot.src.length <= 6_000_000) {
+                    void saveMedia({ name: f.name, kind: slot.kind, src: slot.src }).catch(
+                      () => {},
+                    );
+                  }
+                }
+              }
+              const filled = applyMediaToCanvasCells(targetId, slots);
+              if (filled > 0) {
+                toast.success(filled === 1 ? "Filled grid cell" : `Filled ${filled} grid cells`);
+              }
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Could not load dropped media");
+            }
+          })();
+          return;
+        }
+
+        const imageFiles = files.filter((f) => f.type.startsWith("image/"));
+        const videoFiles = files.filter((f) => f.type.startsWith("video/"));
+        if (imageFiles.length > 0 || videoFiles.length > 0) {
+          imageFiles.forEach((f, idx) => void insertImageFile(f, idx));
+          videoFiles.forEach((f) => {
+            void readFileAsMediaSlot(f)
+              .then((slot) => {
+                if (slot) {
+                  useEditor.getState().add(newVideo(slot.src, { muted: true, loop: true }));
+                  toast.success(`Added ${f.name || "video"}`);
+                }
+              })
+              .catch((err) =>
+                toast.error(err instanceof Error ? err.message : "Could not add video"),
+              );
+          });
+        } else {
+          toast.info("Drop an image, video, or deck (.pptx, .json)");
+        }
       }}
       onContextMenu={(e) => {
         if ((e.target as HTMLElement).closest('[contenteditable="true"]')) return;
@@ -447,7 +682,12 @@ export function Canvas() {
                 {elements
                   .filter((el) => !el.hidden)
                   .map((el) => (
-                    <CanvasElement key={el.id} element={el} scale={scale} />
+                    <CanvasElement
+                      key={el.id}
+                      element={el}
+                      scale={scale}
+                      dropHighlight={dropTargetId === el.id}
+                    />
                   ))}
               </div>
               {(guides.v.length > 0 || guides.h.length > 0) && (
@@ -505,10 +745,10 @@ export function Canvas() {
                 onMouseDown={(e) => e.stopPropagation()}
                 className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4"
               >
-                <div className="studio-dock pointer-events-auto w-[min(360px,100%)] rounded-2xl p-4 shadow-lg">
+                <div className="studio-dock pointer-events-auto w-[min(400px,100%)] rounded-2xl p-4 shadow-lg">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold tracking-tight text-slate-500">
-                      Slide #{currentIndex + 1} · Blank canvas
+                      Slide {currentIndex + 1} · Blank canvas
                     </span>
                     <span className="font-mono text-[10px] text-slate-400">Ctrl+K</span>
                   </div>
@@ -523,16 +763,120 @@ export function Canvas() {
                             width: 960,
                             height: 140,
                             fontSize: 84,
+                            fontWeight: 700,
                             align: "center",
                             text: "Presentation Title",
-                            color: isSlideDark ? "#ffffff" : "#0a0f1f",
+                            color: isSlideDark ? "#ffffff" : "#0f172a",
                           }),
                         )
                       }
-                      className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                        editorDark
+                          ? "border-slate-700 bg-slate-800/80 text-slate-200 hover:border-blue-500 hover:bg-blue-950/50 hover:text-blue-300"
+                          : "border-slate-200/80 bg-white/80 text-slate-700 hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      }`}
                     >
                       <Type className="size-4 shrink-0 text-blue-600" />
                       <span>Add title</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const fg = isSlideDark ? "#ffffff" : "#0f172a";
+                        const sub = isSlideDark ? "#cbd5e1" : "#475569";
+                        add(
+                          newText({
+                            x: Math.round(canvasW * 0.1),
+                            y: Math.round(canvasH * 0.34),
+                            width: Math.round(canvasW * 0.8),
+                            height: 140,
+                            fontSize: 80,
+                            fontWeight: 700,
+                            align: "center",
+                            text: "Executive Summary",
+                            color: fg,
+                          }),
+                        );
+                        add(
+                          newText({
+                            x: Math.round(canvasW * 0.18),
+                            y: Math.round(canvasH * 0.52),
+                            width: Math.round(canvasW * 0.64),
+                            height: 90,
+                            fontFamily: "DM Sans",
+                            fontSize: 34,
+                            fontWeight: 500,
+                            align: "center",
+                            text: "Concise subtitle explaining the key takeaway.",
+                            color: sub,
+                          }),
+                        );
+                      }}
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                        editorDark
+                          ? "border-slate-700 bg-slate-800/80 text-slate-200 hover:border-blue-500 hover:bg-blue-950/50 hover:text-blue-300"
+                          : "border-slate-200/80 bg-white/80 text-slate-700 hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      }`}
+                    >
+                      <Heading2 className="size-4 shrink-0 text-blue-600" />
+                      <span>Title + subtitle</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const fg = isSlideDark ? "#ffffff" : "#0f172a";
+                        const cardBg = isSlideDark ? "#1e293b" : "#f8fafc";
+                        const cardBorder = isSlideDark ? "#334155" : "#e2e8f0";
+                        const padX = Math.round(canvasW * 0.08);
+                        const colW = Math.round((canvasW - padX * 2 - 48) / 2);
+                        const cardY = Math.round(canvasH * 0.28);
+                        const cardH = Math.round(canvasH * 0.58);
+                        add(
+                          newText({
+                            x: padX,
+                            y: Math.round(canvasH * 0.1),
+                            width: canvasW - padX * 2,
+                            height: 100,
+                            fontSize: 56,
+                            fontWeight: 800,
+                            align: "left",
+                            text: "Key Comparison",
+                            color: fg,
+                          }),
+                        );
+                        add(
+                          newShape("rect", {
+                            x: padX,
+                            y: cardY,
+                            width: colW,
+                            height: cardH,
+                            cornerRadius: 20,
+                            fill: cardBg,
+                            stroke: cardBorder,
+                            strokeWidth: 2,
+                          }),
+                        );
+                        add(
+                          newShape("rect", {
+                            x: padX + colW + 48,
+                            y: cardY,
+                            width: colW,
+                            height: cardH,
+                            cornerRadius: 20,
+                            fill: cardBg,
+                            stroke: cardBorder,
+                            strokeWidth: 2,
+                          }),
+                        );
+                      }}
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                        editorDark
+                          ? "border-slate-700 bg-slate-800/80 text-slate-200 hover:border-blue-500 hover:bg-blue-950/50 hover:text-blue-300"
+                          : "border-slate-200/80 bg-white/80 text-slate-700 hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      }`}
+                    >
+                      <Columns2 className="size-4 shrink-0 text-blue-600" />
+                      <span>Two columns</span>
                     </button>
                     <button
                       type="button"
@@ -543,11 +887,15 @@ export function Canvas() {
                             y: Math.round((canvasH - 240) / 2),
                             width: 360,
                             height: 240,
-                            rx: 16,
+                            cornerRadius: 16,
                           }),
                         )
                       }
-                      className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                        editorDark
+                          ? "border-slate-700 bg-slate-800/80 text-slate-200 hover:border-blue-500 hover:bg-blue-950/50 hover:text-blue-300"
+                          : "border-slate-200/80 bg-white/80 text-slate-700 hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      }`}
                     >
                       <Shapes className="size-4 shrink-0 text-blue-600" />
                       <span>Add shape</span>
@@ -556,9 +904,15 @@ export function Canvas() {
                       type="button"
                       onClick={() => {
                         setTool("home");
-                        window.dispatchEvent(new CustomEvent("diapolab:open-sidebar"));
+                        window.dispatchEvent(
+                          new CustomEvent("diapolab:open-sidebar", { detail: { tool: "home" } }),
+                        );
                       }}
-                      className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                        editorDark
+                          ? "border-slate-700 bg-slate-800/80 text-slate-200 hover:border-blue-500 hover:bg-blue-950/50 hover:text-blue-300"
+                          : "border-slate-200/80 bg-white/80 text-slate-700 hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      }`}
                     >
                       <LayoutTemplate className="size-4 shrink-0 text-blue-600" />
                       <span>Templates</span>
@@ -566,14 +920,18 @@ export function Canvas() {
                     <button
                       type="button"
                       onClick={() => window.dispatchEvent(new CustomEvent("diapolab:open-import"))}
-                      className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+                        editorDark
+                          ? "border-slate-700 bg-slate-800/80 text-slate-200 hover:border-blue-500 hover:bg-blue-950/50 hover:text-blue-300"
+                          : "border-slate-200/80 bg-white/80 text-slate-700 hover:border-blue-400 hover:bg-blue-50/60 hover:text-blue-700"
+                      }`}
                     >
                       <FileUp className="size-4 shrink-0 text-blue-600" />
                       <span>Import deck</span>
                     </button>
                   </div>
                   <p className="mt-2.5 text-center text-[10px] text-slate-400">
-                    Double-click text to edit · Space+drag to pan
+                    Double-click text to edit · Drop images · Space+drag to pan
                   </p>
                 </div>
               </div>
@@ -581,6 +939,15 @@ export function Canvas() {
           </div>
         </div>
       </div>
+
+      {dragOverFile && (
+        <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-blue-600/10 backdrop-blur-[1px]">
+          <div className="studio-dock flex items-center gap-2.5 rounded-xl border-2 border-dashed border-blue-600 px-5 py-3 text-sm font-semibold text-blue-600 shadow-lg">
+            <ImagePlus className="size-5" />
+            <span>Drop image or .pptx / .json deck to insert</span>
+          </div>
+        </div>
+      )}
 
       <div className="zoom-dock absolute bottom-4 left-1/2 z-10 flex h-9 -translate-x-1/2 items-center gap-0.5 px-2">
         <Button
@@ -594,19 +961,62 @@ export function Canvas() {
         >
           <Minus className="size-3.5" />
         </Button>
-        <button
-          type="button"
-          onClick={() => setZoom(null)}
-          title={
-            zoom !== null ? "Click to fit slide to screen (Ctrl+0)" : "Fitted to screen (Ctrl+0)"
-          }
-          aria-label="Fit to screen"
-          className={`min-w-11 whitespace-nowrap rounded-md px-2 py-1 text-center font-mono text-xs font-semibold tabular-nums transition ${
-            zoom !== null ? "text-blue-600" : ""
-          }`}
-        >
-          {Math.round(scale * 100)}%
-        </button>
+        <Popover open={zoomMenuOpen} onOpenChange={setZoomMenuOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              title={
+                zoom !== null
+                  ? "Zoom presets · Ctrl+0 to fit"
+                  : "Zoom presets · Currently fitted to screen"
+              }
+              aria-label={`Canvas zoom ${Math.round(scale * 100)}%`}
+              className={`flex h-7 min-w-13 items-center justify-center gap-0.5 whitespace-nowrap rounded-md px-1.5 font-mono text-xs font-semibold tabular-nums transition ${
+                zoom !== null ? "text-blue-600" : ""
+              }`}
+            >
+              <span>{Math.round(scale * 100)}%</span>
+              <ChevronDown className="size-3 opacity-60" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            side="top"
+            align="center"
+            sideOffset={8}
+            className="toolbar-flyout w-36 p-1"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setZoom(null);
+                setZoomMenuOpen(false);
+              }}
+              className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                zoom === null ? "bg-blue-50 text-blue-600" : "text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              <span>Fit screen</span>
+              <span className="font-mono text-[10px] opacity-60">Ctrl+0</span>
+            </button>
+            {[0.5, 0.75, 1, 1.5, 2].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => {
+                  changeZoom(preset);
+                  setZoomMenuOpen(false);
+                }}
+                className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left font-mono text-xs tabular-nums transition ${
+                  zoom !== null && Math.abs(zoom - preset) < 0.01
+                    ? "bg-blue-50 font-semibold text-blue-600"
+                    : "text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                <span>{Math.round(preset * 100)}%</span>
+              </button>
+            ))}
+          </PopoverContent>
+        </Popover>
         <Button
           variant="ghost"
           size="icon"
@@ -627,9 +1037,33 @@ export function Canvas() {
         >
           {canvasW}×{canvasH}
         </button>
-        <span className="whitespace-nowrap px-2.5 font-mono text-[11px] font-medium tabular-nums">
-          {currentIndex + 1} / {pages.length}
-        </span>
+        <div className="flex items-center gap-0.5 pl-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 rounded-md"
+            title="Previous slide (PageUp)"
+            aria-label="Previous slide"
+            disabled={currentIndex <= 0}
+            onClick={() => setCurrentPage(currentIndex - 1)}
+          >
+            <ChevronLeft className="size-3.5" />
+          </Button>
+          <span className="whitespace-nowrap px-1 font-mono text-[11px] font-medium tabular-nums">
+            {currentIndex + 1} / {pages.length}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 rounded-md"
+            title="Next slide (PageDown)"
+            aria-label="Next slide"
+            disabled={currentIndex >= pages.length - 1}
+            onClick={() => setCurrentPage(currentIndex + 1)}
+          >
+            <ChevronRight className="size-3.5" />
+          </Button>
+        </div>
         <Button
           variant="ghost"
           size="icon"

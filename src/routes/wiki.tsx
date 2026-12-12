@@ -384,10 +384,9 @@ function Wiki() {
             <p>
               Hover the left rail to open the sidebar, or click a tool to pin it open with the{" "}
               <strong>Pin panel</strong> button at the top of the drawer. Each tool is a panel with
-              its own job. Hide or show panels in{" "}
-              <strong>Settings → Visible panels</strong>, and press <Kbd>Esc</Kbd> to unpin. Use the{" "}
-              <strong>Layers</strong> panel under Design to toggle visibility, lock, reorder and
-              multi-select elements.
+              its own job. Hide or show panels in <strong>Settings → Visible panels</strong>, and
+              press <Kbd>Esc</Kbd> to unpin. Use the <strong>Layers</strong> panel under Design to
+              toggle visibility, lock, reorder and multi-select elements.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {PANELS.map((p) => (
@@ -648,9 +647,9 @@ function Wiki() {
                 dock under the canvas, with a live preview, and filter the picker by category —{" "}
                 <strong>All</strong>, <strong>Classic</strong>, <strong>Glitch</strong>,{" "}
                 <strong>Cinema</strong> or <strong>3D</strong> — to find the right transition
-                faster. A short sound can accompany each
-                transition: enable <strong>Slide sound effects</strong> in Settings and pick a soft
-                whoosh or a subtle click, then use <strong>Test sound</strong> to preview it.
+                faster. A short sound can accompany each transition: enable{" "}
+                <strong>Slide sound effects</strong> in Settings and pick a soft whoosh or a subtle
+                click, then use <strong>Test sound</strong> to preview it.
               </li>
               <li>
                 <strong>3D scenes</strong> — with a 3D transition selected, the{" "}

@@ -17,7 +17,10 @@ function nitroCompatPlugin(): Plugin {
       if (source === "cloudflare:workers") {
         return { id: source, external: true };
       }
-      if (process.env.VERCEL && this.environment.name === "nitro" && isBuiltin(source)) {
+      if (
+        (this.environment?.name === "nitro" || this.environment?.name === "ssr") &&
+        isBuiltin(source)
+      ) {
         return { id: source.startsWith("node:") ? source : `node:${source}`, external: true };
       }
       return null;
@@ -67,6 +70,8 @@ export default (configEnv: ConfigEnv) => {
         ],
       },
       build: {
+        reportCompressedSize: false,
+        chunkSizeWarningLimit: 2000,
         rollupOptions: {
           onwarn(
             warning: { code?: string; message: string },
@@ -112,6 +117,7 @@ export default (configEnv: ConfigEnv) => {
         "import.meta.env.SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabasePublishableKey ?? ""),
       },
     },
+    nitro: false,
     tanstackStart: {
       server: { entry: "server" },
     },

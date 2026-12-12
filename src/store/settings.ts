@@ -45,16 +45,16 @@ export const DEFAULT_BRAND_KIT: BrandKit = {
   accent: "#ff0080",
   bg: "#0a0f1f",
   text: "#ffffff",
-  headingFont: "Archivo Black",
-  bodyFont: "Inter",
+  headingFont: "Plus Jakarta Sans",
+  bodyFont: "DM Sans",
 };
 
 export type TextStyle = { fontFamily: string; fontSize: number; fontWeight: number; color: string };
 
 export const DEFAULT_TEXT_STYLES: Record<"title" | "subtitle" | "body", TextStyle> = {
-  title: { fontFamily: "Archivo Black", fontSize: 72, fontWeight: 900, color: "#0a0f1f" },
-  subtitle: { fontFamily: "Inter", fontSize: 40, fontWeight: 600, color: "#1e293b" },
-  body: { fontFamily: "Inter", fontSize: 24, fontWeight: 400, color: "#334155" },
+  title: { fontFamily: "Plus Jakarta Sans", fontSize: 72, fontWeight: 700, color: "#0f172a" },
+  subtitle: { fontFamily: "DM Sans", fontSize: 38, fontWeight: 500, color: "#334155" },
+  body: { fontFamily: "DM Sans", fontSize: 24, fontWeight: 400, color: "#334155" },
 };
 
 export type TransitionSoundStyle = "whoosh" | "click";
@@ -256,7 +256,7 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "positron.settings",
-      version: 15,
+      version: 16,
       skipHydration: true,
       migrate: (state) => {
         const previous = state as SettingsState;
@@ -285,6 +285,29 @@ export const useSettings = create<SettingsState>()(
           prevBg && validBgs.includes(prevBg as WorkspaceBgId)
             ? (prevBg as WorkspaceBgId)
             : DEFAULT_WORKSPACE_BG;
+        const prevTextStyles = previous?.textStyles;
+        const migratedTextStyles = prevTextStyles
+          ? {
+              ...prevTextStyles,
+              title:
+                prevTextStyles.title?.fontFamily === "Archivo Black"
+                  ? {
+                      ...prevTextStyles.title,
+                      fontFamily: DEFAULT_TEXT_STYLES.title.fontFamily,
+                      fontWeight: DEFAULT_TEXT_STYLES.title.fontWeight,
+                    }
+                  : prevTextStyles.title,
+            }
+          : { ...DEFAULT_TEXT_STYLES };
+        const prevBrandKit = previous?.brandKit;
+        const migratedBrandKit = {
+          ...DEFAULT_BRAND_KIT,
+          ...(prevBrandKit ?? {}),
+          headingFont:
+            !prevBrandKit?.headingFont || prevBrandKit.headingFont === "Archivo Black"
+              ? DEFAULT_BRAND_KIT.headingFont
+              : prevBrandKit.headingFont,
+        };
         return {
           ...previous,
           customFonts: previous?.customFonts ?? [],
@@ -310,8 +333,8 @@ export const useSettings = create<SettingsState>()(
           presentAutoHideHud: previous?.presentAutoHideHud ?? false,
           presentHideInk: previous?.presentHideInk ?? false,
           presentHideSlideCounter: previous?.presentHideSlideCounter ?? false,
-          textStyles: previous?.textStyles ?? { ...DEFAULT_TEXT_STYLES },
-          brandKit: { ...DEFAULT_BRAND_KIT, ...(previous?.brandKit ?? {}) },
+          textStyles: migratedTextStyles,
+          brandKit: migratedBrandKit,
         };
       },
     },

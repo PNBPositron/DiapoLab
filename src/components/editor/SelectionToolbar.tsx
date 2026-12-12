@@ -1,10 +1,14 @@
+import { useState } from "react";
 import { useEditor } from "@/store/editor";
 import {
+  AlignCenter,
   AlignCenterHorizontal,
   AlignCenterVertical,
   AlignEndHorizontal,
   AlignEndVertical,
   AlignHorizontalSpaceBetween,
+  AlignLeft,
+  AlignRight,
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalSpaceBetween,
@@ -20,6 +24,7 @@ import {
   Ungroup,
   Unlock,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 /** Grid presets: the selected elements are arranged over their bounding box. */
 const GRID_PRESETS = [
@@ -29,8 +34,25 @@ const GRID_PRESETS = [
   { label: "3×1", cols: 3, rows: 1, title: "Grid 3 columns × 1 row" },
 ];
 
-/* Doory-style contextual bar: the most common actions for the current
- * selection float above the canvas, one click away. */
+const ELEMENT_TYPE_LABEL: Record<string, string> = {
+  text: "Text",
+  shape: "Shape",
+  image: "Image",
+  chart: "Chart",
+  button: "Button",
+  table: "Table",
+  quiz: "Poll",
+  code: "Code",
+  icon: "Icon",
+  ui: "Card",
+  embed: "Embed",
+  video: "Video",
+  confetti: "Effect",
+  frame: "Frame",
+};
+
+/* Contextual floating bar: keeps the most frequent formatting, alignment,
+ * ordering, and locking actions one click away above the canvas. */
 export function SelectionToolbar() {
   const {
     presenting,
@@ -47,26 +69,33 @@ export function SelectionToolbar() {
     bringForward,
     sendBackward,
   } = useEditor();
+  const [alignOpen, setAlignOpen] = useState(false);
 
-  if (presenting || !selectedId || selectedIds.length <= 1) return null;
+  if (presenting || !selectedId) return null;
   const el = elements.find((e) => e.id === selectedId);
   if (!el) return null;
 
-  const selectedElements = elements.filter((e) => selectedIds.includes(e.id));
+  const activeIds = selectedIds.length > 0 ? selectedIds : [selectedId];
+  const selectedElements = elements.filter((e) => activeIds.includes(e.id));
+  const multi = selectedElements.length > 1;
   const sharedGroupId = selectedElements[0]?.groupId;
   const isGrouped = Boolean(
-    sharedGroupId && selectedElements.every((item) => item.groupId === sharedGroupId),
+    multi && sharedGroupId && selectedElements.every((item) => item.groupId === sharedGroupId),
   );
 
   const isText = el.type === "text" || el.type === "button";
-  const text = el as { fontSize?: number; fontWeight?: number };
+  const text = el as {
+    fontSize?: number;
+    fontWeight?: number;
+    align?: "left" | "center" | "right";
+  };
   const btn = "grid size-7 place-items-center rounded-md transition";
   const clampFont = (v: number) => Math.max(8, Math.min(400, Math.round(v)));
 
   // Arrange the multi-selection into a photo grid over its bounding box,
   // then group it so the whole grid can be moved as one block.
   const applyGrid = (cols: number, rows: number) => {
-    const sel = elements.filter((e) => selectedIds.includes(e.id));
+    const sel = elements.filter((e) => activeIds.includes(e.id));
     if (sel.length < 2) return;
     const minX = Math.min(...sel.map((e) => e.x));
     const minY = Math.min(...sel.map((e) => e.y));
@@ -83,17 +112,20 @@ export function SelectionToolbar() {
     groupSelected();
   };
 
+  const allLocked = selectedElements.every((item) => item.locked);
+
   return (
     <div className="selection-toolbar studio-dock absolute left-1/2 top-4 z-30 flex max-w-[92vw] -translate-x-1/2 flex-wrap items-center gap-0.5 px-2 py-1">
-      <span className="px-2 text-xs font-semibold tabular-nums text-slate-600">
-        {selectedIds.length} selected
+      <span className="whitespace-nowrap px-2 text-xs font-semibold tabular-nums text-slate-600">
+        {multi ? `${selectedElements.length} selected` : (ELEMENT_TYPE_LABEL[el.type] ?? "Element")}
       </span>
       <span className="mx-1 h-4 w-px bg-slate-200" />
       {isText && (
         <>
           <button
             type="button"
-            title="Bold"
+            title="Bold (Ctrl+B)"
+            aria-pressed={(text.fontWeight ?? 500) >= 700}
             onClick={() =>
               update(el.id, { fontWeight: (text.fontWeight ?? 500) >= 700 ? 500 : 700 } as never)
             }
@@ -124,10 +156,90 @@ export function SelectionToolbar() {
           >
             <Plus className="size-3.5" />
           </button>
+          {el.type === "text" && (
+            <>
+              <span className="mx-1 h-4 w-px bg-slate-200" />
+              <button
+                type="button"
+                title="Align text left"
+                aria-pressed={text.align === "left"}
+                onClick={() => update(el.id, { align: "left" } as never)}
+                className={`${btn} ${text.align === "left" ? "!bg-blue-50 !text-blue-600" : ""}`}
+              >
+                <AlignLeft className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                title="Align text center"
+                aria-pressed={text.align === "center"}
+                onClick={() => update(el.id, { align: "center" } as never)}
+                className={`${btn} ${text.align === "center" ? "!bg-blue-50 !text-blue-600" : ""}`}
+              >
+                <AlignCenter className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                title="Align text right"
+                aria-pressed={text.align === "right"}
+                onClick={() => update(el.id, { align: "right" } as never)}
+                className={`${btn} ${text.align === "right" ? "!bg-blue-50 !text-blue-600" : ""}`}
+              >
+                <AlignRight className="size-3.5" />
+              </button>
+            </>
+          )}
           <span className="mx-1 h-4 w-px bg-slate-200" />
         </>
       )}
-      {selectedIds.length > 1 && (
+      {!multi ? (
+        <Popover open={alignOpen} onOpenChange={setAlignOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              title="Align element to slide"
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-md px-2 text-xs font-medium text-slate-600 transition"
+            >
+              <AlignCenterVertical className="size-3.5" />
+              <span>Align</span>
+              <ChevronDown className="size-3 opacity-60" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="center" sideOffset={8} className="toolbar-flyout w-44 p-1.5">
+            <div className="px-2 py-1 text-[11px] font-semibold text-slate-400">Align to slide</div>
+            <div className="grid grid-cols-3 gap-1">
+              {[
+                { mode: "left" as const, title: "Left edge", Icon: AlignStartVertical },
+                {
+                  mode: "center-h" as const,
+                  title: "Center horizontally",
+                  Icon: AlignCenterVertical,
+                },
+                { mode: "right" as const, title: "Right edge", Icon: AlignEndVertical },
+                { mode: "top" as const, title: "Top edge", Icon: AlignStartHorizontal },
+                {
+                  mode: "middle" as const,
+                  title: "Center vertically",
+                  Icon: AlignCenterHorizontal,
+                },
+                { mode: "bottom" as const, title: "Bottom edge", Icon: AlignEndHorizontal },
+              ].map(({ mode, title, Icon }) => (
+                <button
+                  key={mode}
+                  type="button"
+                  title={title}
+                  onClick={() => {
+                    alignSelected(mode);
+                    setAlignOpen(false);
+                  }}
+                  className="grid h-8 place-items-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <Icon className="size-4" />
+                </button>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+      ) : (
         <>
           <div className="flex items-center gap-0.5">
             <button
@@ -179,7 +291,7 @@ export function SelectionToolbar() {
               <AlignEndHorizontal className="size-3.5" />
             </button>
           </div>
-          {selectedIds.length >= 3 && (
+          {selectedElements.length >= 3 && (
             <>
               <span className="mx-1 h-4 w-px bg-slate-200" />
               <button
@@ -217,7 +329,7 @@ export function SelectionToolbar() {
           <span className="mx-1 h-4 w-px bg-slate-200" />
           <button
             type="button"
-            title={isGrouped ? "Ungroup selection" : "Group selection"}
+            title={isGrouped ? "Ungroup selection (Ctrl+Shift+G)" : "Group selection (Ctrl+G)"}
             onClick={isGrouped ? ungroupSelected : groupSelected}
             className={`${btn} ${isGrouped ? "!bg-blue-50 !text-blue-600" : ""}`}
           >
@@ -246,22 +358,15 @@ export function SelectionToolbar() {
       </button>
       <button
         type="button"
-        title={selectedElements.every((item) => item.locked) ? "Unlock all" : "Lock all"}
+        title={allLocked ? (multi ? "Unlock all" : "Unlock") : multi ? "Lock all" : "Lock"}
         onClick={() => {
-          const allLocked = selectedElements.every((item) => item.locked);
           for (const item of selectedElements) {
             update(item.id, { locked: !allLocked } as never);
           }
         }}
-        className={`${btn} ${
-          selectedElements.every((item) => item.locked) ? "!bg-amber-100 !text-amber-700" : ""
-        }`}
+        className={`${btn} ${allLocked ? "!bg-amber-100 !text-amber-700" : ""}`}
       >
-        {selectedElements.every((item) => item.locked) ? (
-          <Lock className="size-3.5" />
-        ) : (
-          <Unlock className="size-3.5" />
-        )}
+        {allLocked ? <Lock className="size-3.5" /> : <Unlock className="size-3.5" />}
       </button>
       <span className="mx-1 h-4 w-px bg-slate-200" />
       <button

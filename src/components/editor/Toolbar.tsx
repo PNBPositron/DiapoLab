@@ -29,6 +29,7 @@ import {
   ShieldCheck,
   Search,
   Wallpaper,
+  Command,
 } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { saveDesign, publishAsTemplate, createPrivateShare } from "@/lib/designs";
@@ -167,10 +168,12 @@ export function Toolbar() {
     null | "png" | "jpg" | "pdf" | "pptx" | "gif" | "markdown" | "json"
   >(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [presentMenuOpen, setPresentMenuOpen] = useState(false);
   const [bgOpen, setBgOpen] = useState(false);
   const [titleMenuOpen, setTitleMenuOpen] = useState(false);
 
   const exportRef = useClickOutside<HTMLDivElement>(() => setExportOpen(false));
+  const presentRef = useClickOutside<HTMLDivElement>(() => setPresentMenuOpen(false));
   const bgRef = useClickOutside<HTMLDivElement>(() => setBgOpen(false));
   const titleMenuRef = useClickOutside<HTMLDivElement>(() => setTitleMenuOpen(false));
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -178,9 +181,34 @@ export function Toolbar() {
 
   useEffect(() => {
     const onOpenImport = () => importRef.current?.click();
+    const onOpenSettings = () => setSettingsDialogOpen(true);
+    const onOpenPublish = () => {
+      if (!user) {
+        toast.info("Sign in to publish templates to the marketplace");
+        return;
+      }
+      setPublishError(null);
+      setPublishDialogOpen(true);
+    };
+    const onExport = (e: Event) => {
+      const kind = (
+        e as CustomEvent<{
+          kind?: "png" | "jpg" | "pdf" | "pptx" | "gif" | "markdown" | "json";
+        }>
+      ).detail?.kind;
+      if (kind) void runExport(kind);
+    };
     window.addEventListener("diapolab:open-import", onOpenImport);
-    return () => window.removeEventListener("diapolab:open-import", onOpenImport);
-  }, []);
+    window.addEventListener("diapolab:open-settings", onOpenSettings);
+    window.addEventListener("diapolab:open-publish", onOpenPublish);
+    window.addEventListener("diapolab:export", onExport);
+    return () => {
+      window.removeEventListener("diapolab:open-import", onOpenImport);
+      window.removeEventListener("diapolab:open-settings", onOpenSettings);
+      window.removeEventListener("diapolab:open-publish", onOpenPublish);
+      window.removeEventListener("diapolab:export", onExport);
+    };
+  });
 
   const runExport = async (kind: "png" | "jpg" | "pdf" | "pptx" | "gif" | "markdown" | "json") => {
     setExportOpen(false);
@@ -437,6 +465,14 @@ export function Toolbar() {
             }}
           />
           <button
+            onClick={() => window.dispatchEvent(new CustomEvent("diapolab:toggle-palette"))}
+            title="Command palette (Ctrl+K)"
+            aria-label="Command palette"
+            className="flex h-7 w-7 items-center justify-center rounded text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            <Command className="h-4 w-4" strokeWidth={2} />
+          </button>
+          <button
             onClick={() => window.dispatchEvent(new CustomEvent("diapolab:open-find"))}
             title="Find & replace (Ctrl+F)"
             aria-label="Find & replace"
@@ -545,18 +581,63 @@ export function Toolbar() {
           </div>
 
           {/* Primary CTA: Present */}
-          <button
-            onClick={() => {
-              void requestPresentationFullscreen();
-              setPresenting(true);
-            }}
-            title="Present slideshow"
-            type="button"
-            className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md bg-blue-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            <span>Present</span>
-          </button>
+          <div className="relative flex items-center" ref={presentRef}>
+            <button
+              onClick={() => {
+                setPresentMenuOpen(false);
+                void requestPresentationFullscreen();
+                setPresenting(true);
+              }}
+              title="Present from current slide (Ctrl+Enter)"
+              type="button"
+              className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-l-md bg-blue-600 pl-3.5 pr-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" />
+              <span>Present</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPresentMenuOpen((v) => !v)}
+              aria-label="Presentation options"
+              aria-expanded={presentMenuOpen}
+              title="Presentation start options"
+              className="flex h-8 items-center justify-center rounded-r-md border-l border-blue-500/60 bg-blue-600 px-1.5 text-white transition-colors hover:bg-blue-700"
+            >
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-150 ${presentMenuOpen ? "rotate-180" : ""}`}
+                strokeWidth={2}
+              />
+            </button>
+            {presentMenuOpen && (
+              <div className="toolbar-flyout absolute right-0 top-10 z-50 w-56 rounded-xl border border-slate-200 bg-white p-1.5 animate-in fade-in zoom-in-95">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPresentMenuOpen(false);
+                    void requestPresentationFullscreen();
+                    setPresenting(true);
+                  }}
+                  className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                >
+                  <span>From slide {currentIndex + 1}</span>
+                  <span className="font-mono text-[10px] text-slate-400">Ctrl+↵</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPresentMenuOpen(false);
+                    useEditor.getState().setCurrentPage(0);
+                    void requestPresentationFullscreen();
+                    setPresenting(true);
+                  }}
+                  className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                >
+                  <span>From first slide</span>
+                  <span className="font-mono text-[10px] text-slate-400">1/{pages.length}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Utility & Menu */}
@@ -605,7 +686,14 @@ export function Toolbar() {
           <LargeModernHamburger
             onNewDesign={newDesign}
             onPublish={handlePublish}
-            onClear={clear}
+            onClear={() => {
+              clear();
+              toast("Slide cleared", {
+                action: { label: "Undo", onClick: () => undo() },
+              });
+            }}
+            hasDeckContent={pages.length > 1 || pages.some((p) => p.elements.length > 0)}
+            hasSlideContent={(pages[currentIndex]?.elements.length ?? 0) > 0}
             publishing={publishing}
             isAuthenticated={!!user}
           />
@@ -685,22 +773,33 @@ function LargeModernHamburger({
   onNewDesign,
   onPublish,
   onClear,
+  hasDeckContent,
+  hasSlideContent,
   publishing,
   isAuthenticated,
 }: {
   onNewDesign: () => void;
   onPublish: () => void;
   onClear: () => void;
+  hasDeckContent: boolean;
+  hasSlideContent: boolean;
   publishing: boolean;
   isAuthenticated: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const menuRef = useClickOutside<HTMLDivElement>(() => setOpen(false));
+  const [confirmAction, setConfirmAction] = useState<null | "new" | "clear">(null);
+  const menuRef = useClickOutside<HTMLDivElement>(() => {
+    setOpen(false);
+    setConfirmAction(null);
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        setConfirmAction(null);
+      }
     };
     if (open) window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -708,6 +807,7 @@ function LargeModernHamburger({
 
   const handleAction = (action: () => void) => {
     action();
+    setConfirmAction(null);
     setOpen(false);
   };
 
@@ -751,9 +851,20 @@ function LargeModernHamburger({
 
           <MenuCardItem
             icon={FilePlus}
-            title="New design"
-            subtitle="Start a blank presentation"
-            onClick={() => handleAction(onNewDesign)}
+            title={confirmAction === "new" ? "Confirm new blank deck?" : "New design"}
+            subtitle={
+              confirmAction === "new"
+                ? "Click again to replace current deck"
+                : "Start a blank presentation"
+            }
+            variant={confirmAction === "new" ? "destructive" : "default"}
+            onClick={() => {
+              if (hasDeckContent && confirmAction !== "new") {
+                setConfirmAction("new");
+                return;
+              }
+              handleAction(onNewDesign);
+            }}
           />
 
           {isAuthenticated && (
@@ -811,10 +922,20 @@ function LargeModernHamburger({
             icon={Trash2}
             iconColor="text-rose-600"
             iconBg="bg-rose-50 group-hover:bg-rose-100"
-            title="Clear canvas"
-            subtitle="Reset this slide to zero"
+            title={confirmAction === "clear" ? "Confirm clear slide?" : "Clear canvas"}
+            subtitle={
+              confirmAction === "clear"
+                ? "Click again to clear all elements"
+                : "Reset this slide to zero"
+            }
             variant="destructive"
-            onClick={() => handleAction(onClear)}
+            onClick={() => {
+              if (hasSlideContent && confirmAction !== "clear") {
+                setConfirmAction("clear");
+                return;
+              }
+              handleAction(onClear);
+            }}
           />
         </div>
       )}

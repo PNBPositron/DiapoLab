@@ -1,6 +1,19 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Page } from "@/store/editor";
 
+type UntypedQueryResult = Promise<{ data: unknown; error: Error | null }>;
+type UntypedTableQuery = {
+  select: (cols: string) => UntypedTableQuery;
+  insert: (row: Record<string, unknown>) => UntypedQueryResult;
+  delete: () => UntypedTableQuery;
+  eq: (col: string, val: string) => UntypedQueryResult;
+  order: (col: string, opts: { ascending: boolean }) => UntypedQueryResult;
+};
+const untypedSupabase = supabase as unknown as {
+  from: (table: string) => UntypedTableQuery;
+  rpc: (fn: string, args: Record<string, unknown>) => UntypedQueryResult;
+};
+
 export type SavedDesign = {
   id: string;
   name: string;
@@ -65,7 +78,7 @@ export async function createPrivateShare(designId: string): Promise<string> {
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) throw new Error("Sign in to create a private link");
   const token = crypto.randomUUID().replaceAll("-", "");
-  const { error } = await (supabase as any).from("design_shares").insert({
+  const { error } = await untypedSupabase.from("design_shares").insert({
     design_id: designId,
     user_id: userData.user.id,
     token,
@@ -89,7 +102,7 @@ export type ShareLink = {
 export async function listMyShareLinks(): Promise<ShareLink[]> {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return [];
-  const { data, error } = await (supabase as any)
+  const { data, error } = await untypedSupabase
     .from("design_shares")
     .select("id, design_id, token, created_at")
     .order("created_at", { ascending: false });
@@ -114,7 +127,7 @@ export async function listMyShareLinks(): Promise<ShareLink[]> {
 
 /** Révoque un lien de partage privé (RLS owner delete). */
 export async function deleteShareLink(id: string): Promise<void> {
-  const { error } = await (supabase as any).from("design_shares").delete().eq("id", id);
+  const { error } = await untypedSupabase.from("design_shares").delete().eq("id", id);
   if (error) throw error;
 }
 
@@ -151,9 +164,12 @@ export async function listPublicTemplates(): Promise<PublicTemplate[]> {
   const rows = (data ?? []) as unknown as PublicTemplate[];
   const ids = [...new Set(rows.map((row) => row.user_id))];
   if (!ids.length) return rows;
-  const { data: profiles } = await (supabase as any).rpc("get_creator_profiles", { _ids: ids });
+  const { data: profiles } = await untypedSupabase.rpc("get_creator_profiles", { _ids: ids });
+  const profileRows = (profiles ?? []) as Array<
+    NonNullable<PublicTemplate["creator_profile"]> & { id: string }
+  >;
   const byId = new Map<string, NonNullable<PublicTemplate["creator_profile"]>>(
-    (profiles ?? []).map((profile: any) => [profile.id, profile]),
+    profileRows.map((profile) => [profile.id, profile]),
   );
   return rows.map((row) => ({ ...row, creator_profile: byId.get(row.user_id) ?? null }));
 }
@@ -213,7 +229,7 @@ export async function listTemplateLikeCounts(
 ): Promise<Record<string, number>> {
   const remoteIds = templateIds.filter((id) => !id.startsWith("builtin-"));
   if (remoteIds.length === 0) return {};
-  const { data, error } = await (supabase as any).rpc("get_template_like_counts", {
+  const { data, error } = await untypedSupabase.rpc("get_template_like_counts", {
     _ids: remoteIds,
   });
   if (error) throw error;

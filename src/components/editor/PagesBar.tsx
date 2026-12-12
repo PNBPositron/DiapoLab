@@ -31,6 +31,8 @@ export function PagesBar() {
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowWidth, setRowWidth] = useState(0);
   const [gridOpen, setGridOpen] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dropIndex, setDropIndex] = useState<number | null>(null);
 
   useEffect(() => {
     const el = rowRef.current;
@@ -67,12 +69,53 @@ export function PagesBar() {
     <div className="pages-bar flex shrink-0 items-center bg-transparent px-5 pb-3.5 pt-1 text-slate-700">
       <div
         ref={rowRef}
-        className="flex min-w-0 flex-1 items-center justify-center gap-3 overflow-x-auto py-1"
+        className="flex min-w-0 flex-1 items-center justify-center gap-3 overflow-x-auto py-1.5"
       >
         {pages.map((p, i) => {
           const active = i === currentIndex;
+          const isDropTarget = dropIndex === i && dragIndex !== null && dragIndex !== i;
           return (
-            <div key={p.id} className="group relative shrink-0">
+            <div
+              key={p.id}
+              draggable={pages.length > 1}
+              onDragStart={(e) => {
+                setDragIndex(i);
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", String(i));
+              }}
+              onDragOver={(e) => {
+                if (dragIndex === null) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                if (dropIndex !== i) setDropIndex(i);
+              }}
+              onDragLeave={() => {
+                if (dropIndex === i) setDropIndex(null);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragIndex !== null && dragIndex !== i) {
+                  movePage(dragIndex, i);
+                }
+                setDragIndex(null);
+                setDropIndex(null);
+              }}
+              onDragEnd={() => {
+                setDragIndex(null);
+                setDropIndex(null);
+              }}
+              className={`group relative shrink-0 transition-opacity ${
+                dragIndex === i ? "opacity-50" : ""
+              }`}
+            >
+              {isDropTarget && (
+                <span
+                  aria-hidden
+                  className={`pointer-events-none absolute inset-y-0 z-20 w-0.5 rounded-full bg-blue-600 ${
+                    dragIndex !== null && dragIndex < i ? "-right-1.5" : "-left-1.5"
+                  }`}
+                />
+              )}
               <div
                 role="button"
                 tabIndex={0}
@@ -107,7 +150,7 @@ export function PagesBar() {
                 {p.notes?.trim() && (
                   <span
                     title="Has speaker notes"
-                    className="absolute left-1.5 top-1.5 grid size-4 place-items-center rounded bg-amber-600 text-white"
+                    className="absolute bottom-1.5 left-1.5 grid size-4 place-items-center rounded bg-amber-600 text-white"
                   >
                     <FileText className="size-2.5" />
                   </span>
@@ -115,7 +158,7 @@ export function PagesBar() {
                 {p.hiddenInPresent && (
                   <span
                     title="Hidden in present mode"
-                    className="absolute right-1.5 top-1.5 flex items-center gap-0.5 rounded bg-slate-900/85 px-1.5 py-0.5 text-[9px] font-semibold text-amber-300"
+                    className="absolute left-1.5 top-1.5 flex items-center gap-0.5 rounded bg-slate-900/85 px-1 py-0.5 text-[9px] font-semibold text-amber-300 group-hover:opacity-0"
                   >
                     <EyeOff className="size-2.5" />
                   </span>
@@ -130,9 +173,13 @@ export function PagesBar() {
                   {i + 1}
                 </span>
               </div>
-              <div className="studio-dock absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 gap-0.5 p-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="studio-dock absolute left-1/2 top-1 z-10 flex -translate-x-1/2 gap-0.5 p-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+              >
                 {i > 0 && (
                   <button
+                    type="button"
                     onClick={() => movePage(i, i - 1)}
                     title="Move page left"
                     aria-label={`Move page ${i + 1} left`}
@@ -143,6 +190,7 @@ export function PagesBar() {
                 )}
                 {i < pages.length - 1 && (
                   <button
+                    type="button"
                     onClick={() => movePage(i, i + 1)}
                     title="Move page right"
                     aria-label={`Move page ${i + 1} right`}
@@ -152,6 +200,7 @@ export function PagesBar() {
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => togglePageHiddenInPresent(i)}
                   title={
                     p.hiddenInPresent ? "Show slide in present mode" : "Hide slide in present mode"
@@ -168,8 +217,9 @@ export function PagesBar() {
                   {p.hiddenInPresent ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                 </button>
                 <button
+                  type="button"
                   onClick={() => duplicatePage(i)}
-                  title="Duplicate"
+                  title="Duplicate slide"
                   aria-label={`Duplicate page ${i + 1}`}
                   className="grid h-5 w-5 place-items-center rounded text-blue-600"
                 >
@@ -177,8 +227,9 @@ export function PagesBar() {
                 </button>
                 {pages.length > 1 && (
                   <button
+                    type="button"
                     onClick={() => removePage(i)}
-                    title="Delete"
+                    title="Delete slide"
                     aria-label={`Delete page ${i + 1}`}
                     className="grid h-5 w-5 place-items-center rounded text-rose-600 hover:!bg-rose-50 hover:!text-rose-600"
                   >
@@ -190,8 +241,9 @@ export function PagesBar() {
           );
         })}
         <button
+          type="button"
           onClick={addPage}
-          title="Add page"
+          title="Add blank slide"
           aria-label="Add page"
           className="grid shrink-0 place-items-center rounded-lg border border-dashed border-slate-300 bg-white text-slate-500 transition-colors hover:border-blue-500 hover:text-blue-600"
           style={{ height: thumbH + 2, width: Math.max(36, Math.round(thumbH * 0.72)) }}

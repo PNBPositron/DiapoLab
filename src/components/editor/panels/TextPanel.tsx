@@ -12,14 +12,16 @@ import {
   Check,
   Wand2,
   Hash,
+  LayoutTemplate,
+  TrendingUp,
 } from "lucide-react";
 import { useEditor, newText, type TextElement } from "@/store/editor";
-import { useSettings } from "@/store/settings";
+import { useSettings, type TextStyle } from "@/store/settings";
 import { ensureFontFamily } from "@/lib/fontLoader";
 import { PanelHeader, SearchField, ChipGroup, SegmentedControl } from "../ui/selectors";
 export { PanelHeader } from "../ui/selectors";
 
-type TextPresetDef = {
+type TextBlockDef = {
   id: string;
   type: string;
   sub: string;
@@ -32,67 +34,80 @@ type TextPresetDef = {
   bullet?: boolean;
   letterSpacing?: number;
   textTransform?: "none" | "uppercase";
+  accent?: boolean;
 };
 
-const QUICK_PRESETS: TextPresetDef[] = [
+const TEXT_BLOCKS: TextBlockDef[] = [
   {
     id: "display",
-    type: "Display",
-    sub: "Hero title",
+    type: "Executive Display",
+    sub: "Keynote title",
     Icon: Sparkles,
-    fontSize: 112,
+    fontSize: 96,
     fontWeight: 800,
-    fontFamily: "Syne",
-    text: "Bold Keynote Headline",
+    fontFamily: "Plus Jakarta Sans",
+    text: "Strategic Vision 2026",
   },
   {
     id: "heading",
-    type: "Heading",
-    sub: "Section title",
+    type: "Section Heading",
+    sub: "Slide title",
     Icon: Heading1,
-    fontSize: 76,
-    fontWeight: 800,
+    fontSize: 72,
+    fontWeight: 700,
     fontFamily: "Plus Jakarta Sans",
-    text: "Section Heading",
+    text: "Key Highlights",
   },
   {
     id: "subheading",
     type: "Subheading",
     sub: "Supporting lead",
     Icon: Heading2,
-    fontSize: 44,
-    fontWeight: 600,
-    fontFamily: "Inter",
+    fontSize: 38,
+    fontWeight: 500,
+    fontFamily: "DM Sans",
     text: "Clear supporting takeaway goes here",
   },
   {
     id: "body",
-    type: "Body text",
+    type: "Body Copy",
     sub: "Paragraph",
     Icon: AlignLeft,
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: 400,
     fontFamily: "DM Sans",
     text: "Add crisp supporting details, context, or metrics for your audience.",
   },
   {
     id: "kicker",
-    type: "Eyebrow",
+    type: "Eyebrow Kicker",
     sub: "Tracked label",
     Icon: Hash,
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: 700,
-    fontFamily: "Space Grotesk",
-    text: "01 · KEY TAKEAWAY",
+    fontFamily: "DM Sans",
+    text: "01 · EXECUTIVE SUMMARY",
     letterSpacing: 0.14,
     textTransform: "uppercase",
+    accent: true,
+  },
+  {
+    id: "kpi",
+    type: "KPI Metric",
+    sub: "Hero stat",
+    Icon: TrendingUp,
+    fontSize: 104,
+    fontWeight: 800,
+    fontFamily: "Plus Jakarta Sans",
+    text: "+142%",
+    accent: true,
   },
   {
     id: "quote",
-    type: "Pull quote",
+    type: "Pull Quote",
     sub: "Editorial serif",
     Icon: Quote,
-    fontSize: 48,
+    fontSize: 44,
     fontWeight: 600,
     fontFamily: "Playfair Display",
     text: "“Simplicity is about subtracting the obvious and adding the meaningful.”",
@@ -100,56 +115,62 @@ const QUICK_PRESETS: TextPresetDef[] = [
   },
   {
     id: "bullets",
-    type: "Bullet list",
+    type: "Bullet List",
     sub: "3 structured points",
     Icon: List,
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: 500,
-    fontFamily: "Inter",
+    fontFamily: "DM Sans",
     text: "First key insight\nSecond supporting point\nThird action item",
     bullet: true,
   },
 ];
 
-export type FontDef = { family: string; weight: number; sample?: string; category: string };
+export type FontDef = {
+  family: string;
+  weight: number;
+  sample?: string;
+  category: string;
+  corporate?: boolean;
+};
 
 export const FONTS: FontDef[] = [
-  // Sans
-  { family: "Inter", weight: 700, category: "Sans" },
-  { family: "Plus Jakarta Sans", weight: 700, category: "Sans" },
-  { family: "DM Sans", weight: 700, category: "Sans" },
+  // Sans (corporate favorites prioritized at top)
+  { family: "Plus Jakarta Sans", weight: 700, category: "Sans", corporate: true },
+  { family: "DM Sans", weight: 700, category: "Sans", corporate: true },
+  { family: "Manrope", weight: 700, category: "Sans", corporate: true },
+  { family: "Public Sans", weight: 700, category: "Sans", corporate: true },
+  { family: "Work Sans", weight: 700, category: "Sans", corporate: true },
+  { family: "Outfit", weight: 700, category: "Sans", corporate: true },
+  { family: "Inter", weight: 700, category: "Sans", corporate: true },
+  { family: "Montserrat", weight: 700, category: "Sans", corporate: true },
+  { family: "Barlow", weight: 700, category: "Sans", corporate: true },
+  { family: "Figtree", weight: 700, category: "Sans", corporate: true },
   { family: "Poppins", weight: 700, category: "Sans" },
-  { family: "Montserrat", weight: 800, category: "Sans" },
   { family: "Space Grotesk", weight: 700, category: "Sans" },
-  { family: "Outfit", weight: 700, category: "Sans" },
-  { family: "Manrope", weight: 700, category: "Sans" },
   { family: "Sora", weight: 700, category: "Sans" },
   { family: "Bricolage Grotesque", weight: 700, category: "Sans" },
-  { family: "Figtree", weight: 700, category: "Sans" },
   { family: "Urbanist", weight: 700, category: "Sans" },
   { family: "Lexend", weight: 600, category: "Sans" },
   { family: "Rubik", weight: 700, category: "Sans" },
-  { family: "Work Sans", weight: 700, category: "Sans" },
-  { family: "Barlow", weight: 700, category: "Sans" },
   { family: "Archivo", weight: 700, category: "Sans" },
-  { family: "Public Sans", weight: 700, category: "Sans" },
   { family: "Raleway", weight: 700, category: "Sans" },
   { family: "Nunito", weight: 700, category: "Sans" },
   { family: "Quicksand", weight: 700, category: "Sans" },
-  { family: "Open Sans", weight: 700, category: "Sans" },
-  { family: "Lato", weight: 700, category: "Sans" },
+  { family: "Open Sans", weight: 700, category: "Sans", corporate: true },
+  { family: "Lato", weight: 700, category: "Sans", corporate: true },
   { family: "Roboto", weight: 700, category: "Sans" },
 
   // Serif
-  { family: "Playfair Display", weight: 800, category: "Serif" },
-  { family: "Fraunces", weight: 800, category: "Serif" },
+  { family: "Playfair Display", weight: 700, category: "Serif", corporate: true },
+  { family: "Lora", weight: 700, category: "Serif", corporate: true },
+  { family: "Merriweather", weight: 700, category: "Serif", corporate: true },
+  { family: "Libre Baskerville", weight: 700, category: "Serif", corporate: true },
+  { family: "Fraunces", weight: 700, category: "Serif" },
   { family: "Cormorant Garamond", weight: 700, category: "Serif" },
   { family: "DM Serif Display", weight: 400, category: "Serif" },
   { family: "Instrument Serif", weight: 400, category: "Serif" },
   { family: "Newsreader", weight: 600, category: "Serif" },
-  { family: "Lora", weight: 700, category: "Serif" },
-  { family: "Merriweather", weight: 700, category: "Serif" },
-  { family: "Libre Baskerville", weight: 700, category: "Serif" },
   { family: "Crimson Pro", weight: 700, category: "Serif" },
   { family: "Spectral", weight: 700, category: "Serif" },
   { family: "Bitter", weight: 700, category: "Serif" },
@@ -212,10 +233,10 @@ export const FONTS: FontDef[] = [
   { family: "Shadows Into Light", weight: 400, category: "Script" },
 
   // Mono
-  { family: "JetBrains Mono", weight: 700, category: "Mono" },
+  { family: "IBM Plex Mono", weight: 600, category: "Mono", corporate: true },
+  { family: "JetBrains Mono", weight: 700, category: "Mono", corporate: true },
   { family: "Fira Code", weight: 700, category: "Mono" },
   { family: "Space Mono", weight: 700, category: "Mono" },
-  { family: "IBM Plex Mono", weight: 600, category: "Mono" },
   { family: "Source Code Pro", weight: 700, category: "Mono" },
   { family: "Roboto Mono", weight: 700, category: "Mono" },
   { family: "Inconsolata", weight: 700, category: "Mono" },
@@ -232,20 +253,37 @@ type FontPairing = {
 
 const FONT_PAIRINGS: FontPairing[] = [
   {
-    id: "editorial-serif",
-    name: "Editorial Contrast",
-    vibe: "Magazine · Keynote",
+    id: "corporate-executive",
+    name: "Corporate Executive",
+    vibe: "Boardroom · Crisp",
     heading: {
-      family: "Playfair Display",
-      weight: 800,
-      text: "Designing With Intention",
-      size: 74,
+      family: "Plus Jakarta Sans",
+      weight: 700,
+      text: "Annual Strategy & Outlook",
+      size: 72,
     },
     body: {
-      family: "Inter",
+      family: "DM Sans",
       weight: 400,
-      text: "Pair crisp high-contrast serif headlines with clean sans body copy.",
+      text: "Clear geometric titles paired with balanced, high-legibility body copy.",
       size: 28,
+    },
+  },
+  {
+    id: "consulting-brief",
+    name: "Consulting Brief",
+    vibe: "Structured · Analytical",
+    heading: {
+      family: "Manrope",
+      weight: 700,
+      text: "Q4 Revenue Performance",
+      size: 70,
+    },
+    body: {
+      family: "IBM Plex Mono",
+      weight: 500,
+      text: "01 · Key operating metrics and quarterly benchmarks.",
+      size: 24,
     },
   },
   {
@@ -257,6 +295,23 @@ const FONT_PAIRINGS: FontPairing[] = [
       family: "DM Sans",
       weight: 400,
       text: "Geometric clarity built for customer metrics, dashboards, and roadmaps.",
+      size: 28,
+    },
+  },
+  {
+    id: "editorial-serif",
+    name: "Editorial Contrast",
+    vibe: "Magazine · Keynote",
+    heading: {
+      family: "Playfair Display",
+      weight: 700,
+      text: "Designing With Intention",
+      size: 74,
+    },
+    body: {
+      family: "DM Sans",
+      weight: 400,
+      text: "Pair crisp high-contrast serif headlines with clean sans body copy.",
       size: 28,
     },
   },
@@ -276,7 +331,7 @@ const FONT_PAIRINGS: FontPairing[] = [
     id: "warm-craft",
     name: "Warm Heritage",
     vibe: "Literary · Craft",
-    heading: { family: "Fraunces", weight: 800, text: "Storytelling at Scale", size: 74 },
+    heading: { family: "Fraunces", weight: 700, text: "Storytelling at Scale", size: 74 },
     body: {
       family: "Work Sans",
       weight: 400,
@@ -297,7 +352,7 @@ const FONT_PAIRINGS: FontPairing[] = [
     body: {
       family: "IBM Plex Mono",
       weight: 500,
-      text: "01 // Structured typography for design reviews and technical briefs.",
+      text: "01 · Structured typography for design reviews and technical briefs.",
       size: 24,
     },
   },
@@ -370,6 +425,7 @@ const FONT_PAIRINGS: FontPairing[] = [
 
 const CATEGORIES = [
   "All",
+  "Corporate",
   "Saved",
   ...Array.from(new Set([...FONTS.map((f) => f.category), "Custom"])),
 ];
@@ -386,12 +442,19 @@ function readStringList(key: string): string[] {
   }
 }
 
+function isDarkHexBg(bg: string): boolean {
+  const m = bg.trim().match(/^#([0-9a-f]{6})$/i);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const lum = (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
+  return lum < 135;
+}
+
 function FontSpecimenRow({
   font,
   sampleText,
   selectedFont,
   hasSelection,
-  clickApplies,
   starred,
   onToggleStar,
   onPrimaryAction,
@@ -401,7 +464,6 @@ function FontSpecimenRow({
   sampleText: string;
   selectedFont?: string;
   hasSelection: boolean;
-  clickApplies: boolean;
   starred: boolean;
   onToggleStar: () => void;
   onPrimaryAction: () => void;
@@ -446,18 +508,14 @@ function FontSpecimenRow({
       <button
         type="button"
         onClick={onPrimaryAction}
-        title={
-          hasSelection && clickApplies
-            ? `Apply ${font.family} to selection`
-            : `Insert text in ${font.family}`
-        }
+        title={hasSelection ? `Apply ${font.family} to selection` : `Insert text in ${font.family}`}
         className="flex min-w-0 flex-1 flex-col text-left"
       >
         <span
           style={{
             fontFamily: `"${font.family}", sans-serif`,
             fontWeight: font.weight,
-            fontSize: 17,
+            fontSize: 16,
             lineHeight: 1.25,
           }}
           className="truncate text-slate-900"
@@ -466,8 +524,10 @@ function FontSpecimenRow({
         </span>
         <span className="mt-0.5 flex items-center gap-1.5 text-[10px] font-sans text-slate-400">
           <span className="truncate">{font.family}</span>
-          <span>·</span>
-          <span className="text-slate-400">{font.category}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">{font.weight}</span>
+          <span aria-hidden="true">·</span>
+          <span>{font.category}</span>
         </span>
       </button>
 
@@ -491,12 +551,12 @@ function FontSpecimenRow({
           className={`grid size-6 place-items-center rounded transition-colors ${
             starred
               ? "text-amber-500 hover:bg-amber-50"
-              : "text-slate-300 opacity-0 hover:bg-slate-100 hover:text-amber-500 group-hover:opacity-100"
+              : "text-slate-300 opacity-0 hover:bg-slate-100 hover:text-amber-500 focus-visible:opacity-100 group-hover:opacity-100"
           }`}
         >
           <Star className="size-3.5" fill={starred ? "currentColor" : "none"} />
         </button>
-        {hasSelection && clickApplies && (
+        {hasSelection && (
           <button
             type="button"
             onClick={(e) => {
@@ -505,7 +565,7 @@ function FontSpecimenRow({
             }}
             title={`Insert new text in ${font.family}`}
             aria-label={`Insert new text in ${font.family}`}
-            className="grid size-6 place-items-center rounded border border-slate-200 bg-white text-slate-500 opacity-0 transition hover:border-blue-400 hover:text-blue-600 group-hover:opacity-100"
+            className="grid size-6 place-items-center rounded border border-slate-200 bg-white text-slate-500 opacity-0 transition hover:border-blue-400 hover:text-blue-600 focus-visible:opacity-100 group-hover:opacity-100"
           >
             <Plus className="size-3" />
           </button>
@@ -516,20 +576,25 @@ function FontSpecimenRow({
 }
 
 export function TextPanel() {
-  const { add, addGroup, selectedId, selectedIds, elements, update } = useEditor();
+  const { add, addGroup, selectedId, selectedIds, elements, update, bgColor } = useEditor();
   const customFonts = useSettings((s) => s.customFonts);
-  const [tab, setTab] = useState<"fonts" | "pairings">("fonts");
+  const textStyles = useSettings((s) => s.textStyles);
+  const brandKit = useSettings((s) => s.brandKit);
+  const [tab, setTab] = useState<"fonts" | "pairings" | "blocks">("fonts");
   const [search, setSearch] = useState("");
   const [sampleText, setSampleText] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const [clickApplies, setClickApplies] = useState(true);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recentFonts, setRecentFonts] = useState<string[]>([]);
+
+  const darkSlide = isDarkHexBg(bgColor);
+  const primarySlideText = darkSlide ? "#f8fafc" : "#0f172a";
+  const secondarySlideText = darkSlide ? "#cbd5e1" : "#475569";
 
   useEffect(() => {
     setFavorites(readStringList(FAV_KEY));
     setRecentFonts(readStringList(RECENT_KEY));
-    QUICK_PRESETS.forEach((p) => void ensureFontFamily(p.fontFamily));
+    TEXT_BLOCKS.forEach((p) => void ensureFontFamily(p.fontFamily));
     FONT_PAIRINGS.forEach((pair) => {
       void ensureFontFamily(pair.heading.family);
       void ensureFontFamily(pair.body.family);
@@ -545,7 +610,8 @@ export function TextPanel() {
     [elements, selectedId, selectedIds],
   );
   const hasSelection = selectedTexts.length > 0;
-  const activeSelectedFont = selectedTexts[0]?.fontFamily;
+  const primaryText = selectedTexts[0];
+  const activeSelectedFont = primaryText?.fontFamily;
 
   const allFonts = useMemo(
     () => [
@@ -581,18 +647,60 @@ export function TextPanel() {
     });
   };
 
+  const updateSelectedTexts = (patch: Partial<TextElement>) => {
+    for (const el of selectedTexts) {
+      update(el.id, patch);
+    }
+  };
+
+  const insertRoleText = (role: "title" | "subtitle" | "body") => {
+    const style: TextStyle = textStyles[role];
+    void ensureFontFamily(style.fontFamily);
+    recordRecent(style.fontFamily);
+    const defaults = {
+      title: { text: "Presentation Title", width: 880, height: 120, y: 200 },
+      subtitle: {
+        text: "Clear supporting takeaway goes here",
+        width: 760,
+        height: 84,
+        y: 340,
+      },
+      body: {
+        text: "Add crisp supporting details, context, or metrics for your audience.",
+        width: 700,
+        height: 110,
+        y: 440,
+      },
+    }[role];
+
+    add(
+      newText({
+        x: 160,
+        y: defaults.y,
+        width: defaults.width,
+        height: defaults.height,
+        text: defaults.text,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        color: darkSlide ? primarySlideText : style.color,
+        textRole: role,
+      }),
+    );
+  };
+
   const insertFontBox = (family: string, weight = 700, sample?: string) => {
     void ensureFontFamily(family);
     recordRecent(family);
     add(
       newText({
         text: sampleText.trim() || sample || family,
-        fontSize: 76,
+        fontSize: 68,
         fontWeight: weight,
         fontFamily: family,
-        height: 120,
+        height: 116,
         width: 680,
-        color: "#0f172a",
+        color: primarySlideText,
       }),
     );
   };
@@ -604,9 +712,7 @@ export function TextPanel() {
     }
     void ensureFontFamily(family);
     recordRecent(family);
-    for (const el of selectedTexts) {
-      update(el.id, { fontFamily: family });
-    }
+    updateSelectedTexts({ fontFamily: family });
   };
 
   const insertPairing = (pair: FontPairing) => {
@@ -624,7 +730,7 @@ export function TextPanel() {
         fontFamily: pair.heading.family,
         fontWeight: pair.heading.weight,
         fontSize: pair.heading.size,
-        color: "#0f172a",
+        color: primarySlideText,
       }),
       newText({
         x: 160,
@@ -635,7 +741,7 @@ export function TextPanel() {
         fontFamily: pair.body.family,
         fontWeight: pair.body.weight,
         fontSize: pair.body.size,
-        color: "#475569",
+        color: secondarySlideText,
         lineHeight: 1.35,
       }),
     ]);
@@ -647,9 +753,11 @@ export function TextPanel() {
       const matchesCategory =
         activeCategory === "All"
           ? true
-          : activeCategory === "Saved"
-            ? favSet.has(font.family)
-            : font.category === activeCategory;
+          : activeCategory === "Corporate"
+            ? Boolean(font.corporate)
+            : activeCategory === "Saved"
+              ? favSet.has(font.family)
+              : font.category === activeCategory;
       const matchesSearch =
         !q || font.family.toLowerCase().includes(q) || font.category.toLowerCase().includes(q);
       return matchesCategory && matchesSearch;
@@ -668,123 +776,70 @@ export function TextPanel() {
     );
   }, [search]);
 
+  const filteredBlocks = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return TEXT_BLOCKS;
+    return TEXT_BLOCKS.filter(
+      (b) =>
+        b.type.toLowerCase().includes(q) ||
+        b.sub.toLowerCase().includes(q) ||
+        b.fontFamily.toLowerCase().includes(q),
+    );
+  }, [search]);
+
   return (
-    <div className="panel-content flex h-full w-full flex-col gap-3 text-slate-800">
+    <div className="panel-content flex h-full w-full flex-col gap-2.5 text-slate-800">
       <PanelHeader
         kicker="Typography"
-        title="Text & Google Fonts"
-        description={`Insert styled blocks, browse ${allFonts.length} Google Fonts, or drop paired typography.`}
+        title="Text & Fonts"
+        description={`Quick hierarchy, ${allFonts.length} Google Fonts, and paired slide typography.`}
         icon={Type}
       />
 
-      {/* Quick Text Presets */}
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-semibold text-slate-500">Quick insert</span>
-        <div className="grid grid-cols-2 gap-1.5">
-          {QUICK_PRESETS.map((p) => {
-            const Icon = p.Icon;
-            const spanFull = p.id === "display";
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  void ensureFontFamily(p.fontFamily);
-                  recordRecent(p.fontFamily);
-                  add(
-                    newText({
-                      text: p.text,
-                      fontSize: p.fontSize,
-                      fontWeight: p.fontWeight,
-                      fontFamily: p.fontFamily,
-                      width: p.id === "display" || p.id === "quote" ? 960 : 620,
-                      height: Math.round(p.fontSize * (p.bullet ? 4.2 : 1.55)),
-                      color: p.id === "kicker" ? "#2563eb" : "#0f172a",
-                      ...(p.italic ? { italic: true } : {}),
-                      ...(p.bullet ? { bullet: true } : {}),
-                      ...(p.letterSpacing !== undefined ? { letterSpacing: p.letterSpacing } : {}),
-                      ...(p.textTransform ? { textTransform: p.textTransform } : {}),
-                    }),
-                  );
-                }}
-                className={`group flex items-center justify-between gap-2 rounded-lg border border-slate-200/90 bg-white px-2.5 py-2 text-left transition-colors hover:border-blue-300 hover:bg-slate-50/70 ${
-                  spanFull ? "col-span-2" : ""
-                }`}
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 transition-colors group-hover:bg-blue-600 group-hover:text-white">
-                    <Icon className="size-3.5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span
-                      className="block truncate leading-tight text-slate-900"
-                      style={{
-                        fontFamily: `"${p.fontFamily}", sans-serif`,
-                        fontWeight: p.fontWeight,
-                        fontSize: p.id === "display" ? 15 : 12,
-                      }}
-                    >
-                      {p.type}
-                    </span>
-                    <span className="block truncate text-[10px] font-sans text-slate-400">
-                      {p.fontFamily} · {p.fontSize}px
-                    </span>
-                  </span>
-                </div>
-                <Plus className="size-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-blue-600" />
-              </button>
-            );
-          })}
-        </div>
+      {/* Compact 1-row quick insert */}
+      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Quick add text">
+        {(
+          [
+            ["title", "Title", Heading1, textStyles.title],
+            ["subtitle", "Subtitle", Heading2, textStyles.subtitle],
+            ["body", "Body", AlignLeft, textStyles.body],
+          ] as const
+        ).map(([role, label, Icon, style]) => (
+          <button
+            key={role}
+            type="button"
+            onClick={() => insertRoleText(role)}
+            title={`Add ${label} (${style.fontFamily} · ${style.fontSize}px)`}
+            className="group flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200/90 bg-white px-2 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-700"
+          >
+            <Icon className="size-3.5 shrink-0 text-slate-400 group-hover:text-blue-600" />
+            <span>{label}</span>
+          </button>
+        ))}
       </div>
 
-      {/* Selected Text Mode Bar */}
-      {hasSelection && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50/70 px-2.5 py-1.5 text-[11px]">
-          <div className="min-w-0 truncate text-blue-900">
-            <span className="font-semibold">{selectedTexts.length} selected</span>
-            {activeSelectedFont ? (
-              <span className="text-blue-600"> · {activeSelectedFont}</span>
-            ) : null}
-          </div>
-          <div className="flex shrink-0 items-center rounded-md border border-blue-200 bg-white p-0.5 text-[10px] font-semibold">
-            <button
-              type="button"
-              onClick={() => setClickApplies(true)}
-              className={`rounded px-1.5 py-0.5 transition-colors ${
-                clickApplies ? "bg-blue-600 text-white" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Apply
-            </button>
-            <button
-              type="button"
-              onClick={() => setClickApplies(false)}
-              className={`rounded px-1.5 py-0.5 transition-colors ${
-                !clickApplies ? "bg-blue-600 text-white" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Insert
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Fonts vs Pairings Switcher */}
+      {/* Fonts / Pairings / Blocks Switcher */}
       <SegmentedControl
         value={tab}
         onChange={setTab}
         label="Typography library section"
         options={[
           { value: "fonts", label: `Fonts (${allFonts.length})`, icon: Type },
-          { value: "pairings", label: `Pairings (${FONT_PAIRINGS.length})`, icon: Wand2 },
+          { value: "pairings", label: `Pairs (${FONT_PAIRINGS.length})`, icon: Wand2 },
+          { value: "blocks", label: "Blocks", icon: LayoutTemplate },
         ]}
       />
 
       <SearchField
         value={search}
         onChange={setSearch}
-        placeholder={tab === "fonts" ? "Search 90+ Google Fonts..." : "Search font pairings..."}
+        placeholder={
+          tab === "fonts"
+            ? "Search Google Fonts..."
+            : tab === "pairings"
+              ? "Search font pairings..."
+              : "Search text blocks..."
+        }
       />
 
       {tab === "fonts" && (
@@ -801,31 +856,68 @@ export function TextPanel() {
               <button
                 type="button"
                 onClick={() => setSampleText("")}
-                className="shrink-0 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[10px] font-medium text-slate-500 hover:text-slate-800"
+                className="shrink-0 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[10px] font-medium text-slate-500 hover:text-slate-800"
               >
                 Reset
               </button>
             )}
           </div>
 
+          {!search && activeCategory === "All" && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  hasSelection
+                    ? applyFontToSelection(brandKit.headingFont, 700)
+                    : insertFontBox(brandKit.headingFont, 700)
+                }
+                title={`${hasSelection ? "Apply" : "Insert"} brand heading font (${brandKit.headingFont})`}
+                className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-md border border-slate-200/90 bg-slate-50/70 px-2 py-1 text-left transition hover:border-blue-400 hover:bg-blue-50/50"
+              >
+                <span className="shrink-0 text-[9px] font-semibold text-slate-400">Heading</span>
+                <span
+                  className="truncate text-[11px] font-semibold text-slate-800"
+                  style={{ fontFamily: `"${brandKit.headingFont}", sans-serif` }}
+                >
+                  {brandKit.headingFont}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  hasSelection
+                    ? applyFontToSelection(brandKit.bodyFont, 400)
+                    : insertFontBox(brandKit.bodyFont, 400)
+                }
+                title={`${hasSelection ? "Apply" : "Insert"} brand body font (${brandKit.bodyFont})`}
+                className="flex min-w-0 flex-1 items-center justify-between gap-1 rounded-md border border-slate-200/90 bg-slate-50/70 px-2 py-1 text-left transition hover:border-blue-400 hover:bg-blue-50/50"
+              >
+                <span className="shrink-0 text-[9px] font-semibold text-slate-400">Body</span>
+                <span
+                  className="truncate text-[11px] font-medium text-slate-800"
+                  style={{ fontFamily: `"${brandKit.bodyFont}", sans-serif` }}
+                >
+                  {brandKit.bodyFont}
+                </span>
+              </button>
+            </div>
+          )}
+
           {recentFonts.length > 0 && !search && activeCategory === "All" && (
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold text-slate-400">Recently used</span>
-              <div className="flex flex-wrap gap-1">
-                {recentFonts.map((rf) => (
-                  <button
-                    key={rf}
-                    type="button"
-                    onClick={() =>
-                      hasSelection && clickApplies ? applyFontToSelection(rf) : insertFontBox(rf)
-                    }
-                    className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-700 transition hover:border-blue-400 hover:text-blue-700"
-                    style={{ fontFamily: `"${rf}", sans-serif` }}
-                  >
-                    {rf}
-                  </button>
-                ))}
-              </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <span className="shrink-0 text-[10px] font-semibold text-slate-400">Recent:</span>
+              {recentFonts.map((rf) => (
+                <button
+                  key={rf}
+                  type="button"
+                  onClick={() => (hasSelection ? applyFontToSelection(rf) : insertFontBox(rf))}
+                  className="shrink-0 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-700 transition hover:border-blue-400 hover:text-blue-700"
+                  style={{ fontFamily: `"${rf}", sans-serif` }}
+                >
+                  {rf}
+                </button>
+              ))}
             </div>
           )}
 
@@ -840,10 +932,10 @@ export function TextPanel() {
           />
 
           <div className="flex items-center justify-between text-[10px] text-slate-400">
-            <span>
-              Showing {filteredFonts.length} font{filteredFonts.length === 1 ? "" : "s"}
+            <span className="tabular-nums">
+              {filteredFonts.length} font{filteredFonts.length === 1 ? "" : "s"}
             </span>
-            <span>{hasSelection && clickApplies ? "Click to apply" : "Click to insert"}</span>
+            <span>{hasSelection ? "Click to apply" : "Click to insert"}</span>
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5 pb-6">
@@ -854,11 +946,10 @@ export function TextPanel() {
                 sampleText={sampleText}
                 selectedFont={activeSelectedFont}
                 hasSelection={hasSelection}
-                clickApplies={clickApplies}
                 starred={favSet.has(f.family)}
                 onToggleStar={() => toggleFavorite(f.family)}
                 onPrimaryAction={() =>
-                  hasSelection && clickApplies
+                  hasSelection
                     ? applyFontToSelection(f.family, f.weight)
                     : insertFontBox(f.family, f.weight, f.sample)
                 }
@@ -912,7 +1003,7 @@ export function TextPanel() {
                 <span>
                   {pair.heading.family} + {pair.body.family}
                 </span>
-                <span className="inline-flex items-center gap-0.5 font-semibold text-blue-600 opacity-0 transition-opacity group-hover:opacity-100">
+                <span className="inline-flex items-center gap-0.5 whitespace-nowrap font-semibold text-blue-600 opacity-0 transition-opacity group-hover:opacity-100">
                   <Plus className="size-3" /> Insert pair
                 </span>
               </div>
@@ -921,6 +1012,69 @@ export function TextPanel() {
           {filteredPairings.length === 0 && (
             <div className="py-8 text-center text-xs text-slate-400">
               No pairings match &ldquo;{search}&rdquo;
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === "blocks" && (
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5 pb-6">
+          {filteredBlocks.map((p) => {
+            const Icon = p.Icon;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  void ensureFontFamily(p.fontFamily);
+                  recordRecent(p.fontFamily);
+                  add(
+                    newText({
+                      text: p.text,
+                      fontSize: p.fontSize,
+                      fontWeight: p.fontWeight,
+                      fontFamily: p.fontFamily,
+                      width:
+                        p.id === "display" || p.id === "quote" ? 960 : p.id === "kpi" ? 440 : 660,
+                      height: Math.round(p.fontSize * (p.bullet ? 4.2 : 1.55)),
+                      color: p.accent ? (darkSlide ? "#60a5fa" : "#2563eb") : primarySlideText,
+                      ...(p.italic ? { italic: true } : {}),
+                      ...(p.bullet ? { bullet: true } : {}),
+                      ...(p.letterSpacing !== undefined ? { letterSpacing: p.letterSpacing } : {}),
+                      ...(p.textTransform ? { textTransform: p.textTransform } : {}),
+                    }),
+                  );
+                }}
+                className="group flex items-center justify-between gap-2.5 rounded-lg border border-slate-200/90 bg-white px-3 py-2.5 text-left transition-colors hover:border-blue-400 hover:bg-slate-50/70"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-600 transition-colors group-hover:bg-blue-600 group-hover:text-white">
+                    <Icon className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <span
+                      className="block truncate leading-tight text-slate-900"
+                      style={{
+                        fontFamily: `"${p.fontFamily}", sans-serif`,
+                        fontWeight: p.fontWeight,
+                        fontStyle: p.italic ? "italic" : "normal",
+                        fontSize: p.id === "display" || p.id === "kpi" ? 15 : 13,
+                      }}
+                    >
+                      {p.type}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[10px] font-sans tabular-nums text-slate-400">
+                      {p.sub} · {p.fontFamily} · {p.fontSize}px
+                    </span>
+                  </div>
+                </div>
+                <Plus className="size-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-blue-600" />
+              </button>
+            );
+          })}
+          {filteredBlocks.length === 0 && (
+            <div className="py-8 text-center text-xs text-slate-400">
+              No text blocks match &ldquo;{search}&rdquo;
             </div>
           )}
         </div>

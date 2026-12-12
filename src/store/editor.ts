@@ -404,6 +404,7 @@ export type VideoElement = ElementBase & {
   src: string;
   poster?: string;
   fit?: "cover" | "contain" | "fill";
+  cornerRadius?: number;
   muted?: boolean;
   loop?: boolean;
   /** trim window in seconds — playback starts at "start" and loops/pauses at "end" */
@@ -482,6 +483,7 @@ export type ButtonElement = ElementBase & {
   fontWeight: number;
   action: ButtonAction;
   href?: string;
+  opacity?: number;
   shadow?: ElementShadow;
 };
 
@@ -1227,6 +1229,8 @@ type State = {
   nudgeSelected: (dx: number, dy: number) => void;
   /** insert several elements as one group (one history entry, all selected) */
   addGroup: (els: AnyElement[]) => void;
+  /** replace a set of elements (e.g. a photo grid) in-place at the same z-index */
+  replaceGroup: (removeIds: string[], nextElements: AnyElement[], keepGroup?: boolean) => void;
   /** group the current multi-selection so it moves as one block */
   groupSelected: () => void;
   /** strip the group link from the current selection */
@@ -1234,6 +1238,11 @@ type State = {
   add: (el: AnyElement) => void;
   insertAt: (el: AnyElement, index: number) => void;
   update: (id: string, patch: Partial<AnyElement>) => void;
+  /** apply multiple element patches as one optional history entry */
+  updateMany: (
+    patches: Array<{ id: string; patch: Partial<AnyElement> }>,
+    recordHistory?: boolean,
+  ) => void;
   remove: (id: string) => void;
   duplicate: (id: string) => void;
   bringForward: (id: string) => void;
@@ -1334,9 +1343,9 @@ export const newText = (overrides: Partial<TextElement> = {}): TextElement => ({
   rotation: 0,
   text: "Edit me",
   fontSize: 72,
-  color: "#0a0f1f",
-  fontWeight: 900,
-  fontFamily: "Archivo Black",
+  color: "#0f172a",
+  fontWeight: 700,
+  fontFamily: "Plus Jakarta Sans",
   align: "left",
   ...overrides,
 });
@@ -1658,8 +1667,8 @@ export const newButton = (overrides: Partial<ButtonElement> = {}): ButtonElement
   borderWidth: 4,
   cornerRadius: 12,
   fontSize: 36,
-  fontFamily: "Archivo Black",
-  fontWeight: 900,
+  fontFamily: "Plus Jakarta Sans",
+  fontWeight: 700,
   action: "next-slide",
   ...overrides,
 });
@@ -2380,6 +2389,23 @@ export const useEditor = create<State>((set, get) => {
       updateCurrentPage((p) => ({ ...p, elements: [...p.elements, ...tagged] }));
       set({ selectedId: tagged[tagged.length - 1].id, selectedIds: tagged.map((e) => e.id) });
     },
+    replaceGroup: (removeIds, nextElements, keepGroup = true) => {
+      if (!nextElements.length) return;
+      pushHistory();
+      const removeSet = new Set(removeIds);
+      const gid = keepGroup ? uid() : undefined;
+      const tagged = nextElements.map(
+        (el) => ({ ...el, id: el.id || uid(), groupId: gid }) as AnyElement,
+      );
+      updateCurrentPage((p) => {
+        const firstIdx = p.elements.findIndex((e) => removeSet.has(e.id));
+        const remaining = p.elements.filter((e) => !removeSet.has(e.id));
+        const insertIdx = firstIdx >= 0 ? Math.min(firstIdx, remaining.length) : remaining.length;
+        remaining.splice(insertIdx, 0, ...tagged);
+        return { ...p, elements: remaining };
+      });
+      set({ selectedId: tagged[0].id, selectedIds: tagged.map((e) => e.id) });
+    },
     groupSelected: () => {
       const { selectedIds } = get();
       if (selectedIds.length < 2) return;
@@ -2423,6 +2449,17 @@ export const useEditor = create<State>((set, get) => {
         ...p,
         elements: p.elements.map((e) => (e.id === id ? ({ ...e, ...patch } as AnyElement) : e)),
       })),
+    updateMany: (patches, recordHistory = true) => {
+      if (!patches.length) return;
+      if (recordHistory) pushHistory();
+      const byId = new Map(patches.map((p) => [p.id, p.patch]));
+      updateCurrentPage((p) => ({
+        ...p,
+        elements: p.elements.map((e) =>
+          byId.has(e.id) ? ({ ...e, ...byId.get(e.id) } as AnyElement) : e,
+        ),
+      }));
+    },
     remove: (id) => {
       pushHistory();
       updateCurrentPage((p) => ({ ...p, elements: p.elements.filter((e) => e.id !== id) }));

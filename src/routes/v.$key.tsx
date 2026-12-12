@@ -29,14 +29,22 @@ function VotePage() {
     const chan = supabase.channel("poll-" + key);
     chanRef.current = chan;
     chan
-      .on("broadcast", { event: "state" }, ({ payload }: any) => {
-        if (payload?.question) setQuestion(payload.question);
-        if (Array.isArray(payload?.options)) setOptions(payload.options);
-      })
-      .on("broadcast", { event: "tally" }, ({ payload }: any) => {
-        if (payload?.votes) setVotes(payload.votes);
-      })
-      .on("broadcast", { event: "vote" }, ({ payload }: any) => {
+      .on(
+        "broadcast",
+        { event: "state" },
+        ({ payload }: { payload?: { question?: string; options?: PollOption[] } }) => {
+          if (payload?.question) setQuestion(payload.question);
+          if (Array.isArray(payload?.options)) setOptions(payload.options);
+        },
+      )
+      .on(
+        "broadcast",
+        { event: "tally" },
+        ({ payload }: { payload?: { votes?: Record<string, number> } }) => {
+          if (payload?.votes) setVotes(payload.votes);
+        },
+      )
+      .on("broadcast", { event: "vote" }, ({ payload }: { payload?: { optionId?: string } }) => {
         const id = payload?.optionId;
         if (id) setVotes((v) => ({ ...v, [id]: (v[id] ?? 0) + 1 }));
       })

@@ -33,7 +33,9 @@
     border-color: #e2e8f0;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04);
+    box-shadow:
+      0 12px 32px -8px rgba(15, 23, 42, 0.12),
+      0 0 0 1px rgba(15, 23, 42, 0.04);
   }
 
   /* Thin studio scrollbar */
@@ -108,13 +110,18 @@
     border-color: #e2e8f0;
   }
 
-  /* Inputs: clean crisp field with 1px border */
-  .editor-side-panel input:not([type="color"]),
-  .editor-side-panel textarea,
-  .editor-side-panel select {
+  /* Inputs: clean crisp field with 1px border (skip transparent/borderless composite inputs & range/checkbox/radio/file) */
+  .editor-side-panel
+    :is(
+      input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+          [type="file"]
+        ):not([class*="bg-transparent"]):not([class*="border-0"]),
+      textarea:not([class*="bg-transparent"]):not([class*="border-0"]),
+      select:not([class*="bg-transparent"]):not([class*="border-0"])
+    ) {
     border-color: #e2e8f0;
     border-radius: 0.5rem;
-    background: #f8fafc;
+    background-color: #f8fafc;
     color: #0f172a;
     transition:
       border-color 140ms ease,
@@ -122,9 +129,14 @@
       background-color 140ms ease;
   }
 
-  .editor-side-panel input:not([type="color"]):hover,
-  .editor-side-panel textarea:hover,
-  .editor-side-panel select:hover {
+  .editor-side-panel
+    :is(
+      input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+          [type="file"]
+        ):not([class*="bg-transparent"]):not([class*="border-0"]),
+      textarea:not([class*="bg-transparent"]):not([class*="border-0"]),
+      select:not([class*="bg-transparent"]):not([class*="border-0"])
+    ):hover {
     border-color: #cbd5e1;
   }
 
@@ -133,11 +145,16 @@
     color: #94a3b8;
   }
 
-  .editor-side-panel input:not([type="color"]):focus,
-  .editor-side-panel textarea:focus,
-  .editor-side-panel select:focus {
+  .editor-side-panel
+    :is(
+      input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+          [type="file"]
+        ):not([class*="bg-transparent"]):not([class*="border-0"]),
+      textarea:not([class*="bg-transparent"]):not([class*="border-0"]),
+      select:not([class*="bg-transparent"]):not([class*="border-0"])
+    ):focus {
     border-color: #2563eb;
-    background: #ffffff;
+    background-color: #ffffff;
     outline: none;
     box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
   }
@@ -261,238 +278,258 @@
     flex: 1;
     background: #e2e8f0;
   }
-}
 
-/* Keep editor chrome readable without overriding slide element font families. */
-.editor-ui {
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  background-color: transparent;
-  color: #0f172a;
-}
-div.editor-ui {
-  height: 100vh;
-  max-height: 100vh;
-  overflow: hidden;
-}
-.editor-ui > header,
-.editor-ui > nav,
-.editor-ui > aside,
-.editor-ui > footer,
-.editor-ui button,
-.editor-ui input,
-.editor-ui textarea,
-.editor-ui select {
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-}
+  /* Keep editor chrome readable without overriding Tailwind utilities (font-mono, bg-transparent, etc.). */
+  .editor-ui {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    background-color: transparent;
+    color: #0f172a;
+  }
+  div.editor-ui {
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
+  }
+  .editor-ui > header,
+  .editor-ui > nav,
+  .editor-ui > aside,
+  .editor-ui > footer,
+  .editor-ui :is(button, input, textarea, select):not([class*="font-mono"]) {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
 
-/* The selector kit owns its color and interaction states. */
-.editor-side-panel {
-  width: 300px;
-  padding: 14px;
-  background: var(--selector-surface);
-  color: var(--selector-ink);
-  border-color: var(--selector-border);
-  border-radius: 0.75rem;
-  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.04);
-  overflow-x: hidden;
-  scrollbar-gutter: stable;
-}
-.editor-side-panel > div {
-  padding-left: 0;
-  padding-right: 0;
-}
-.editor-side-panel .selector-grid > .selector-option {
-  border-radius: 0.5rem;
-}
-.editor-side-panel .selector-chips > .selector-chip {
-  border-radius: 0.375rem;
-}
-.editor-side-panel .selector-grid > .selector-option-art {
-  transform: none;
-}
-.editor-side-panel .selector-option-art > svg {
-  width: 28px;
-  height: 28px;
-}
-.editor-inspector {
-  color: var(--selector-ink);
-  background: var(--selector-surface);
-  border-color: var(--selector-border);
-  border-radius: 0.75rem;
-  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12);
-}
-.editor-inspector input:not([type="color"]):not([type="radio"]):not([type="range"]),
-.editor-inspector textarea,
-.editor-inspector select {
-  min-width: 0;
-  max-width: 100%;
-  border-radius: 0.5rem;
-  background: var(--selector-muted);
-  border-color: var(--selector-border);
-  color: var(--selector-ink);
-}
-.editor-inspector .inspector-section {
-  border-color: var(--selector-border);
-}
-.editor-inspector .inspector-section > button {
-  padding: 10px 2px;
-}
-.editor-inspector .inspector-section > div {
-  padding: 10px 2px;
-  border: 0;
-}
-.editor-side-panel .selector-search input {
-  border: 0;
-  box-shadow: none;
-}
+  /* The selector kit owns its color and interaction states. */
+  .editor-side-panel {
+    width: 300px;
+    padding: 14px;
+    background: var(--selector-surface);
+    color: var(--selector-ink);
+    border-color: var(--selector-border);
+    border-radius: 0.75rem;
+    box-shadow:
+      0 12px 32px -8px rgba(15, 23, 42, 0.14),
+      0 0 0 1px rgba(15, 23, 42, 0.04);
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+  }
+  .editor-side-panel > div {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .editor-side-panel .selector-grid > .selector-option {
+    border-radius: 0.5rem;
+  }
+  .editor-side-panel .selector-chips > .selector-chip {
+    border-radius: 0.375rem;
+  }
+  .editor-side-panel .selector-grid > .selector-option-art {
+    transform: none;
+  }
+  .editor-side-panel .selector-option-art > svg {
+    width: 28px;
+    height: 28px;
+  }
+  .editor-inspector {
+    color: var(--selector-ink);
+    background: var(--selector-surface);
+    border-color: var(--selector-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12);
+  }
+  .editor-inspector
+    :is(
+      input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+          [type="file"]
+        ),
+      textarea,
+      select
+    ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .editor-inspector
+    :is(
+      input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+          [type="file"]
+        ):not([class*="bg-transparent"]):not([class*="bg-white"]):not([class*="bg-slate-9"]):not(
+          [class*="border-0"]
+        ),
+      textarea:not([class*="bg-transparent"]):not([class*="bg-white"]):not(
+          [class*="bg-slate-9"]
+        ):not([class*="border-0"]),
+      select:not([class*="bg-transparent"]):not([class*="bg-white"]):not([class*="bg-slate-9"]):not(
+          [class*="border-0"]
+        )
+    ) {
+    border-radius: 0.5rem;
+    background-color: #ffffff;
+    border-color: var(--selector-border);
+    color: var(--selector-ink);
+  }
+  .editor-inspector .inspector-section {
+    border-color: var(--selector-border);
+  }
+  .editor-side-panel .selector-search input {
+    border: 0;
+    box-shadow: none;
+  }
 
-/* Unified studio floating dock (shared by Zoom Dock, Selection Toolbar, and Present Mode HUD) */
-.zoom-dock,
-.studio-dock {
-  border-radius: 0.625rem;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
-  color: #334155;
-  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.05);
-}
-.zoom-dock button,
-.studio-dock button {
-  border-radius: 0.375rem;
-  color: #475569;
-  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
-}
-.zoom-dock button:hover:not(:disabled),
-.studio-dock button:hover:not(:disabled) {
-  background: #f1f5f9;
-  color: #0f172a;
-}
-.zoom-dock button:active:not(:disabled),
-.studio-dock button:active:not(:disabled) {
-  transform: scale(0.96);
-}
-.zoom-dock output {
-  border-radius: 0.375rem;
-  background: #f4f5f7;
-  color: #0f172a;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  padding: 0.25rem 0.5rem;
-}
-.zoom-dock > span {
-  border-left: 1px solid #e2e8f0;
-  margin-left: 0.15rem;
-  padding-left: 0.6rem;
-}
+  /* Unified studio floating dock (shared by Zoom Dock, Selection Toolbar, and Present Mode HUD) */
+  .zoom-dock,
+  .studio-dock {
+    border-radius: 0.625rem;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    box-shadow:
+      0 8px 24px -6px rgba(15, 23, 42, 0.12),
+      0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+  .zoom-dock button,
+  .studio-dock button {
+    border-radius: 0.375rem;
+    color: #475569;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      transform 120ms ease;
+  }
+  .zoom-dock button:hover:not(:disabled),
+  .studio-dock button:hover:not(:disabled) {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .zoom-dock button:active:not(:disabled),
+  .studio-dock button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .zoom-dock output {
+    border-radius: 0.375rem;
+    background: #f4f5f7;
+    color: #0f172a;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 0.25rem 0.5rem;
+  }
+  .zoom-dock > span {
+    border-left: 1px solid #e2e8f0;
+    margin-left: 0.15rem;
+    padding-left: 0.6rem;
+  }
 
-/* Studio structural header & bars */
-.editor-ui > header {
-  background: #ffffff;
-  border-color: #e2e8f0;
-}
-.editor-ui .pages-bar {
-  background: transparent;
-  border-color: transparent;
-  gap: 0.75rem;
-}
-.editor-ui .timeline-bar {
-  background: #ffffff;
-  border-color: #e2e8f0;
-}
-.editor-ui main {
-  background-color: transparent;
-}
-.editor-ui main > .pointer-events-none.absolute.inset-0 {
-  opacity: 0.08;
-}
+  /* Studio structural header & bars */
+  .editor-ui > header {
+    background: #ffffff;
+    border-color: #e2e8f0;
+  }
+  .editor-ui .pages-bar {
+    background: transparent;
+    border-color: transparent;
+    gap: 0.75rem;
+  }
+  .editor-ui .timeline-bar {
+    background: #ffffff;
+    border-color: #e2e8f0;
+  }
+  .editor-ui main {
+    background-color: transparent;
+  }
+  .editor-ui main > .pointer-events-none.absolute.inset-0 {
+    opacity: 0.08;
+  }
 
-.editor-ui .brutal-border,
-.editor-ui .brutal-border-2 {
-  border-color: var(--border);
-  border-radius: 0.5rem;
-  box-shadow: none;
-}
-.editor-ui button:focus-visible {
-  outline: 2px solid rgba(37, 99, 235, 0.5);
-  outline-offset: 2px;
-}
-.editor-ui input:focus-visible,
-.editor-ui textarea:focus-visible,
-.editor-ui select:focus-visible {
-  outline: none;
-}
-.editor-ui .bg-paper {
-  background: var(--paper);
-}
-.editor-ui .bg-ink {
-  background: var(--surface);
-  color: var(--teal);
-}
-.editor-ui .bg-surface {
-  background: var(--surface);
-  color: var(--teal);
-}
-.editor-ui .bg-surface-2 {
-  background: var(--surface-2);
-  color: var(--teal);
-}
-.editor-ui .text-teal {
-  color: var(--teal);
-}
-.editor-ui .text-teal\/70 {
-  color: color-mix(in srgb, var(--teal) 70%, transparent);
-}
-.editor-ui .text-teal\/60 {
-  color: color-mix(in srgb, var(--teal) 60%, transparent);
-}
-.editor-ui .border-teal\/20,
-.editor-ui .border-teal\/25,
-.editor-ui .border-teal\/30 {
-  border-color: #e2e8f0;
-}
-.editor-ui .bg-blue {
-  background: var(--blue);
-  color: var(--primary-foreground);
-}
-.editor-ui .bg-teal {
-  background: var(--teal);
-  color: var(--ink);
-}
-.editor-ui .font-mono {
-  font-family: var(--font-mono);
-}
+  .editor-ui .brutal-border,
+  .editor-ui .brutal-border-2 {
+    border-color: var(--border);
+    border-radius: 0.5rem;
+    box-shadow: none;
+  }
+  .editor-ui button:focus-visible {
+    outline: 2px solid rgba(37, 99, 235, 0.5);
+    outline-offset: 2px;
+  }
+  .editor-ui input:focus-visible,
+  .editor-ui textarea:focus-visible,
+  .editor-ui select:focus-visible {
+    outline: none;
+  }
+  .editor-ui .bg-paper {
+    background: var(--paper);
+  }
+  .editor-ui .bg-ink {
+    background: var(--surface);
+    color: var(--teal);
+  }
+  .editor-ui .bg-surface {
+    background: var(--surface);
+    color: var(--teal);
+  }
+  .editor-ui .bg-surface-2 {
+    background: var(--surface-2);
+    color: var(--teal);
+  }
+  .editor-ui .text-teal {
+    color: var(--teal);
+  }
+  .editor-ui .text-teal\/70 {
+    color: color-mix(in srgb, var(--teal) 70%, transparent);
+  }
+  .editor-ui .text-teal\/60 {
+    color: color-mix(in srgb, var(--teal) 60%, transparent);
+  }
+  .editor-ui .border-teal\/20,
+  .editor-ui .border-teal\/25,
+  .editor-ui .border-teal\/30 {
+    border-color: #e2e8f0;
+  }
+  .editor-ui .bg-blue {
+    background: var(--blue);
+    color: var(--primary-foreground);
+  }
+  .editor-ui .bg-teal {
+    background: var(--teal);
+    color: var(--ink);
+  }
+  .editor-ui .font-mono {
+    font-family: var(--font-mono);
+  }
 
-/* Tool rail: architectural studio rail */
-.editor-tool-rail {
-  background: #ffffff;
-  border-color: #e2e8f0;
-}
-.editor-tool-rail button {
-  transition: background-color 140ms ease, color 140ms ease;
-}
+  /* Tool rail: architectural studio rail */
+  .editor-tool-rail {
+    background: #ffffff;
+    border-color: #e2e8f0;
+  }
+  .editor-tool-rail button {
+    transition:
+      background-color 140ms ease,
+      color 140ms ease;
+  }
 
-/* Toolbar flyouts & menus */
-.toolbar-flyout {
-  border-color: #e2e8f0;
-  border-radius: 0.75rem;
-  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.04);
-}
+  /* Toolbar flyouts & menus */
+  .toolbar-flyout {
+    border-color: #e2e8f0;
+    border-radius: 0.75rem;
+    box-shadow:
+      0 12px 32px -8px rgba(15, 23, 42, 0.14),
+      0 0 0 1px rgba(15, 23, 42, 0.04);
+  }
 
-/* ── Chrome text casing ─────────────────────────────────────────────────────
-   Normalize chrome labels to sentence case without touching slide content. */
-.editor-ui header,
-.editor-ui nav,
-.editor-ui footer,
-.editor-ui .toolbar,
-.editor-ui .toolbar-flyout,
-.editor-ui .pages-bar,
-.editor-ui .timeline-bar,
-.editor-ui .zoom-dock,
-.editor-ui .studio-dock,
-.editor-ui .editor-tool-rail,
-.editor-ui .editor-side-panel,
-.editor-ui .editor-inspector,
-.editor-ui .panel-section-label {
-  text-transform: none;
+  /* Normalize chrome labels to sentence case without touching slide content. */
+  .editor-ui header,
+  .editor-ui nav,
+  .editor-ui footer,
+  .editor-ui .toolbar,
+  .editor-ui .toolbar-flyout,
+  .editor-ui .pages-bar,
+  .editor-ui .timeline-bar,
+  .editor-ui .zoom-dock,
+  .editor-ui .studio-dock,
+  .editor-ui .editor-tool-rail,
+  .editor-ui .editor-side-panel,
+  .editor-ui .editor-inspector,
+  .editor-ui .panel-section-label {
+    text-transform: none;
+  }
 }
 
 /* ── Web embeds & editor-only stage ornaments: export cleanup ───────────── */
@@ -614,51 +651,121 @@ div.editor-ui {
   background: rgba(37, 99, 235, 0.22);
   border-color: #60a5fa;
 }
-/* Chrome text: light slate, preserving accent classes and inline color previews. */
-.editor-dark :is(.editor-side-panel, .editor-inspector) :is(div, button, input, textarea, select, label, p, span, h2, h3, h4, output):not([class*="text-blue"]):not([class*="text-indigo"]):not([class*="text-sky"]):not([class*="text-rose"]):not([class*="text-emerald"]):not([class*="text-amber"]):not([class*="text-white"]):not([style*="color"]) {
+/* Chrome text: light slate, preserving accent classes, white CTAs, and inline color previews. */
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector)
+  :is(div, button, input, textarea, select, label, p, span, h2, h3, h4, output):not(
+    [class*="text-blue"]
+  ):not([class*="text-indigo"]):not([class*="text-sky"]):not([class*="text-rose"]):not(
+    [class*="text-emerald"]
+  ):not([class*="text-amber"]):not([class*="text-white"]):not([class*="text-white"] *):not(
+    [style*="color"]
+  ) {
   color: #cbd5e1;
 }
-.editor-dark .a11y-panel :is(button, p, span):not([class*="text-blue"]):not([class*="text-rose"]):not([class*="text-emerald"]):not([class*="text-amber"]) {
+.editor-dark
+  .a11y-panel
+  :is(button, p, span):not([class*="text-blue"]):not([class*="text-rose"]):not(
+    [class*="text-emerald"]
+  ):not([class*="text-amber"]) {
   color: #cbd5e1;
 }
-/* Panel buttons: dark surface, excluding selector kit buttons, solid colored CTAs, gradients, and color swatches. */
-.editor-dark :is(.editor-side-panel, .editor-inspector) button:not([class*="selector-"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-indigo-6"]):not([class*="bg-sky-6"]):not([class*="bg-rose-6"]):not([class*="bg-emerald-6"]):not([class*="bg-slate-9"]):not([class*="bg-gradient"]):not([style*="background"]) {
+/* Panel buttons: dark surface, excluding selector kit buttons, solid colored CTAs, gradients, transparent buttons, and color swatches. */
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector)
+  button:not([class*="selector-"]):not([class*="bg-transparent"]):not([class*="bg-blue-6"]):not(
+    [class*="bg-blue-7"]
+  ):not([class*="bg-sky-6"]):not([class*="bg-indigo-6"]):not([class*="bg-rose-6"]):not(
+    [class*="bg-emerald-6"]
+  ):not([class*="bg-slate-9"]):not([class*="bg-gradient"]):not([style*="background"]) {
   background-color: rgba(148, 163, 184, 0.08);
   border-color: rgba(148, 163, 184, 0.22);
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector) button:hover:not([class*="selector-"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-indigo-6"]):not([class*="bg-sky-6"]):not([class*="bg-rose-6"]):not([class*="bg-emerald-6"]):not([class*="bg-slate-9"]):not([class*="bg-gradient"]):not([style*="background"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector)
+  button:hover:not([class*="selector-"]):not([class*="bg-transparent"]):not(
+    [class*="bg-blue-6"]
+  ):not([class*="bg-blue-7"]):not([class*="bg-sky-6"]):not([class*="bg-indigo-6"]):not(
+    [class*="bg-rose-6"]
+  ):not([class*="bg-emerald-6"]):not([class*="bg-slate-9"]):not([class*="bg-gradient"]):not(
+    [style*="background"]
+  ) {
   background-color: rgba(148, 163, 184, 0.16);
 }
-/* Inputs: dark filled fields inside side panels & inspector. */
-.editor-dark :is(.editor-side-panel, .editor-inspector) input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
-.editor-dark :is(.editor-side-panel, .editor-inspector) textarea,
-.editor-dark :is(.editor-side-panel, .editor-inspector) select {
+/* Inputs: dark filled fields inside side panels & inspector, leaving transparent/borderless nested inputs clear. */
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector)
+  :is(
+    input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+        [type="file"]
+      ):not([class*="bg-transparent"]):not([class*="border-0"]),
+    textarea:not([class*="bg-transparent"]):not([class*="border-0"]):not([class*="bg-slate-9"]),
+    select:not([class*="bg-transparent"]):not([class*="border-0"])
+  ) {
   background: #0d1629 !important;
   border-color: rgba(148, 163, 184, 0.24) !important;
+  color: #f1f5f9 !important;
+}
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector)
+  :is(
+    input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+        [type="file"]
+      )[class*="bg-transparent"],
+    input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+        [type="file"]
+      )[class*="border-0"],
+    textarea[class*="bg-transparent"],
+    textarea[class*="border-0"],
+    select[class*="bg-transparent"],
+    select[class*="border-0"]
+  ) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
   color: #f1f5f9 !important;
 }
 .editor-dark :is(.editor-side-panel, .editor-inspector) :is(input, textarea)::placeholder {
   color: #64748b !important;
 }
 /* Toolbar buttons: flat dark controls, preserving primary blue CTAs. */
-.editor-dark .editor-ui > header button:not([class*="bg-blue"]) {
+.editor-dark .editor-ui > header button:not([class*="bg-blue"]):not([class*="text-white"]) {
   background-color: transparent;
   border-color: rgba(148, 163, 184, 0.22);
   color: #cbd5e1;
 }
-.editor-dark .editor-ui > header button:not([class*="bg-blue"]):hover:not(:disabled) {
+.editor-dark
+  .editor-ui
+  > header
+  button:not([class*="bg-blue"]):not([class*="text-white"]):hover:not(:disabled) {
   background-color: rgba(148, 163, 184, 0.14);
   color: #f8fafc;
 }
 .editor-dark .pages-bar {
   color: #cbd5e1;
 }
-.editor-dark .zoom-dock button,
-.editor-dark .studio-dock button {
+.editor-dark
+  .zoom-dock
+  button:not([class*="bg-blue-6"]):not([class*="bg-sky-6"]):not([class*="bg-slate-9"]):not(
+    [class*="text-white"]
+  ),
+.editor-dark
+  .studio-dock
+  button:not([class*="bg-blue-6"]):not([class*="bg-sky-6"]):not([class*="bg-slate-9"]):not(
+    [class*="text-white"]
+  ) {
   color: #cbd5e1;
 }
-.editor-dark .zoom-dock button:hover:not(:disabled),
-.editor-dark .studio-dock button:hover:not(:disabled) {
+.editor-dark
+  .zoom-dock
+  button:not([class*="bg-blue-6"]):not([class*="bg-sky-6"]):not([class*="bg-slate-9"]):not(
+    [class*="text-white"]
+  ):hover:not(:disabled),
+.editor-dark
+  .studio-dock
+  button:not([class*="bg-blue-6"]):not([class*="bg-sky-6"]):not([class*="bg-slate-9"]):not(
+    [class*="text-white"]
+  ):hover:not(:disabled) {
   background: rgba(148, 163, 184, 0.14);
   color: #f8fafc;
 }
@@ -678,82 +785,262 @@ div.editor-ui {
 /* ── Dark chrome: full coverage of Tailwind-styled surfaces & text ─────────
    Scoped strictly to editor chrome containers so #canvas-export and slide
    content are never touched. */
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel, .floating-hud, .selection-toolbar, header, .pages-bar) [class*="bg-white"]:not([style*="background"]):not(.size-4.rounded-full) {
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .a11y-panel,
+    .floating-hud,
+    .selection-toolbar,
+    header,
+    .pages-bar
+  )
+  [class*="bg-white"]:not([style*="background"]):not(.size-4.rounded-full) {
   background-color: #16213a !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel, .floating-hud, .selection-toolbar, header) [class*="bg-slate-50"]:not([style*="background"]) {
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .a11y-panel,
+    .floating-hud,
+    .selection-toolbar,
+    header
+  )
+  [class*="bg-slate-50"]:not([style*="background"]) {
   background-color: rgba(15, 23, 42, 0.6) !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel, .floating-hud, .selection-toolbar, header) :is([class*="bg-slate-100"], [class*="bg-slate-200"]):not([style*="background"]) {
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .a11y-panel,
+    .floating-hud,
+    .selection-toolbar,
+    header
+  )
+  :is([class*="bg-slate-100"], [class*="bg-slate-200"]):not([style*="background"]) {
   background-color: rgba(148, 163, 184, 0.14) !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel) [class*="bg-slate-9"]:not([style*="background"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel)
+  [class*="bg-slate-9"]:not([style*="background"]) {
   background-color: #2563eb !important;
   color: #ffffff !important;
 }
 /* Pale tinted cards & soft gradients used in light mode panels. */
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .floating-hud, .selection-toolbar) :is([class*="bg-blue-50"], [class*="bg-blue-100"]):not([style*="background"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .floating-hud, .selection-toolbar)
+  :is([class*="bg-blue-50"], [class*="bg-blue-100"]):not([style*="background"]) {
   background-color: rgba(37, 99, 235, 0.16) !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout) :is([class*="bg-indigo-50"], [class*="bg-indigo-100"]):not([style*="background"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .toolbar-flyout)
+  :is([class*="bg-indigo-50"], [class*="bg-indigo-100"]):not([style*="background"]) {
   background-color: rgba(99, 102, 241, 0.16) !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout) :is([class*="bg-sky-50"], [class*="bg-sky-100"]):not([style*="background"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .toolbar-flyout)
+  :is([class*="bg-sky-50"], [class*="bg-sky-100"]):not([style*="background"]) {
   background-color: rgba(14, 165, 233, 0.16) !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .floating-hud) :is([class*="bg-amber-50"], [class*="bg-amber-100"]):not([style*="background"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .floating-hud)
+  :is([class*="bg-amber-50"], [class*="bg-amber-100"]):not([style*="background"]) {
   background-color: rgba(245, 158, 11, 0.16) !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .floating-hud, .selection-toolbar) :is([class*="bg-rose-50"], [class*="bg-rose-100"]):not([style*="background"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .floating-hud, .selection-toolbar)
+  :is([class*="bg-rose-50"], [class*="bg-rose-100"]):not([style*="background"]) {
   background-color: rgba(244, 63, 94, 0.16) !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout) :is([class*="bg-emerald-50"], [class*="bg-emerald-100"]):not([style*="background"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .toolbar-flyout)
+  :is([class*="bg-emerald-50"], [class*="bg-emerald-100"]):not([style*="background"]) {
   background-color: rgba(16, 185, 129, 0.16) !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector) :is([class*="from-blue-50"], [class*="from-indigo-50"], [class*="from-white"], [class*="from-slate-"]):not([style*="background"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector)
+  :is(
+    [class*="from-blue-50"],
+    [class*="from-indigo-50"],
+    [class*="from-white"],
+    [class*="from-slate-"]
+  ):not([style*="background"]) {
   background-image: none !important;
   background-color: #16213a !important;
 }
 /* Borders */
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel, .floating-hud, .selection-toolbar, header) :is([class*="border-slate-1"], [class*="border-slate-2"], [class*="border-slate-3"], [class*="border-blue-1"], [class*="border-blue-2"], [class*="border-indigo-1"], [class*="border-indigo-2"], [class*="border-white"]) {
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .a11y-panel,
+    .floating-hud,
+    .selection-toolbar,
+    header
+  )
+  :is(
+    [class*="border-slate-1"],
+    [class*="border-slate-2"],
+    [class*="border-slate-3"],
+    [class*="border-blue-1"],
+    [class*="border-blue-2"],
+    [class*="border-indigo-1"],
+    [class*="border-indigo-2"],
+    [class*="border-white"]
+  ) {
   border-color: rgba(148, 163, 184, 0.22) !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .floating-hud) :is([class*="border-amber-2"], [class*="border-amber-3"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .floating-hud)
+  :is([class*="border-amber-2"], [class*="border-amber-3"]) {
   border-color: rgba(245, 158, 11, 0.38) !important;
 }
 .editor-dark :is(.editor-side-panel, .editor-inspector, .floating-hud) [class*="border-rose-2"] {
   border-color: rgba(244, 63, 94, 0.38) !important;
 }
 /* High-contrast dark-mode text colors */
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel, .floating-hud, .selection-toolbar, header, .pages-bar) :is([class*="text-slate-3"], [class*="text-slate-4"], [class*="text-slate-5"]):not([style*="color"]) {
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .a11y-panel,
+    .floating-hud,
+    .selection-toolbar,
+    header,
+    .pages-bar
+  )
+  :is([class*="text-slate-3"], [class*="text-slate-4"], [class*="text-slate-5"]):not(
+    [style*="color"]
+  ) {
   color: #94a3b8 !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel, .floating-hud, .selection-toolbar, header, .pages-bar) :is([class*="text-slate-6"], [class*="text-slate-7"]):not([style*="color"]) {
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .a11y-panel,
+    .floating-hud,
+    .selection-toolbar,
+    header,
+    .pages-bar
+  )
+  :is([class*="text-slate-6"], [class*="text-slate-7"]):not([style*="color"]) {
   color: #cbd5e1 !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel, .floating-hud, .selection-toolbar, header, .pages-bar) :is([class*="text-slate-8"], [class*="text-slate-9"]):not([style*="color"]) {
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .a11y-panel,
+    .floating-hud,
+    .selection-toolbar,
+    header,
+    .pages-bar
+  )
+  :is([class*="text-slate-8"], [class*="text-slate-9"]):not([style*="color"]) {
   color: #f1f5f9 !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel, .floating-hud, .selection-toolbar, header) :is([class*="text-blue-6"], [class*="text-blue-7"], [class*="text-blue-8"], [class*="text-blue-9"]):not([class*="bg-blue-6"]):not([style*="color"]) {
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .a11y-panel,
+    .floating-hud,
+    .selection-toolbar,
+    header
+  )
+  :is(
+    [class*="text-blue-6"],
+    [class*="text-blue-7"],
+    [class*="text-blue-8"],
+    [class*="text-blue-9"]
+  ):not([class*="bg-blue-6"]):not([style*="color"]) {
   color: #93c5fd !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout) :is([class*="text-indigo-6"], [class*="text-indigo-7"], [class*="text-indigo-8"], [class*="text-indigo-9"]):not([class*="bg-indigo-6"]):not([style*="color"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .toolbar-flyout)
+  :is(
+    [class*="text-indigo-6"],
+    [class*="text-indigo-7"],
+    [class*="text-indigo-8"],
+    [class*="text-indigo-9"]
+  ):not([class*="bg-indigo-6"]):not([style*="color"]) {
   color: #a5b4fc !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout) :is([class*="text-sky-6"], [class*="text-sky-7"]):not([style*="color"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .toolbar-flyout)
+  :is([class*="text-sky-6"], [class*="text-sky-7"]):not([style*="color"]) {
   color: #7dd3fc !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .floating-hud) :is([class*="text-amber-6"], [class*="text-amber-7"]):not([style*="color"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .floating-hud)
+  :is([class*="text-amber-6"], [class*="text-amber-7"]):not([style*="color"]) {
   color: #fcd34d !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector, .floating-hud) :is([class*="text-rose-5"], [class*="text-rose-6"], [class*="text-rose-7"]):not([style*="color"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector, .floating-hud)
+  :is([class*="text-rose-5"], [class*="text-rose-6"], [class*="text-rose-7"]):not(
+    [style*="color"]
+  ) {
   color: #fda4af !important;
 }
-.editor-dark :is(.editor-side-panel, .editor-inspector) :is([class*="text-emerald-6"], [class*="text-emerald-7"]):not([style*="color"]) {
+.editor-dark
+  :is(.editor-side-panel, .editor-inspector)
+  :is([class*="text-emerald-6"], [class*="text-emerald-7"]):not([style*="color"]) {
   color: #6ee7b7 !important;
 }
-/* Keep primary white-text CTA buttons crisp when utility classes coexist. */
-.editor-dark :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .floating-hud, header) :is([class*="bg-blue-6"], [class*="bg-blue-7"], [class*="bg-indigo-6"], [class*="bg-rose-6"], [class*="bg-gradient"])[class*="text-white"] {
+/* Keep primary white-text CTA buttons and their icons/labels crisp when utility classes coexist. */
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .floating-hud,
+    .studio-dock,
+    .zoom-dock,
+    header
+  )
+  :is(
+    [class*="bg-blue-6"],
+    [class*="bg-blue-7"],
+    [class*="bg-sky-6"],
+    [class*="bg-indigo-6"],
+    [class*="bg-rose-6"],
+    [class*="bg-emerald-6"],
+    [class*="bg-slate-9"],
+    [class*="bg-gradient"]
+  )[class*="text-white"],
+.editor-dark
+  :is(
+    .editor-side-panel,
+    .editor-inspector,
+    .toolbar-flyout,
+    .floating-hud,
+    .studio-dock,
+    .zoom-dock,
+    header
+  )
+  :is(
+    [class*="bg-blue-6"],
+    [class*="bg-blue-7"],
+    [class*="bg-sky-6"],
+    [class*="bg-indigo-6"],
+    [class*="bg-rose-6"],
+    [class*="bg-emerald-6"],
+    [class*="bg-slate-9"],
+    [class*="bg-gradient"]
+  )[class*="text-white"]
+  * {
   color: #ffffff !important;
 }
 /* Thumbnails: the black border disappears on the dark backdrop — lighten it. */
@@ -785,14 +1072,55 @@ aside.editor-ui {
 }
 
 /* ── Animated icons: micro-animations on the canvas and while presenting ── */
-.icon-anim-pulse { animation: diapolab-icon-pulse 1.6s ease-in-out infinite; transform-origin: center; }
-.icon-anim-spin { animation: diapolab-icon-spin 3.2s linear infinite; transform-origin: center; }
-.icon-anim-bounce { animation: diapolab-icon-bounce 1.4s ease-in-out infinite; transform-origin: center; }
-.icon-anim-draw svg { stroke-dasharray: 640; stroke-dashoffset: 640; animation: diapolab-icon-draw 2.6s ease-in-out infinite; }
-@keyframes diapolab-icon-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
-@keyframes diapolab-icon-spin { to { transform: rotate(360deg); } }
-@keyframes diapolab-icon-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8%); } }
-@keyframes diapolab-icon-draw { 0% { stroke-dashoffset: 640; } 55%, 100% { stroke-dashoffset: 0; } }
+.icon-anim-pulse {
+  animation: diapolab-icon-pulse 1.6s ease-in-out infinite;
+  transform-origin: center;
+}
+.icon-anim-spin {
+  animation: diapolab-icon-spin 3.2s linear infinite;
+  transform-origin: center;
+}
+.icon-anim-bounce {
+  animation: diapolab-icon-bounce 1.4s ease-in-out infinite;
+  transform-origin: center;
+}
+.icon-anim-draw svg {
+  stroke-dasharray: 640;
+  stroke-dashoffset: 640;
+  animation: diapolab-icon-draw 2.6s ease-in-out infinite;
+}
+@keyframes diapolab-icon-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+@keyframes diapolab-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes diapolab-icon-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8%);
+  }
+}
+@keyframes diapolab-icon-draw {
+  0% {
+    stroke-dashoffset: 640;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
 
 /* ── Custom bar color & Liquid Glass chrome (Settings > Appearance) ───────── */
 .editor-bar-tinted > header,
@@ -869,29 +1197,45 @@ aside.editor-ui {
 }
 
 /* Contrast synchronization when custom bar colors are light or dark */
-.editor-bar-tinted.editor-bar-dark > header button:not([class*="bg-blue"]),
+.editor-bar-tinted.editor-bar-dark
+  > header
+  button:not([class*="bg-blue"]):not([class*="text-white"]),
 .editor-bar-tinted.editor-bar-dark .editor-tool-rail button:not(.editor-theme-btn),
-.editor-bar-tinted.editor-bar-dark .zoom-dock button,
-.editor-bar-tinted.editor-bar-dark .studio-dock button {
+.editor-bar-tinted.editor-bar-dark .zoom-dock button:not([class*="text-white"]),
+.editor-bar-tinted.editor-bar-dark .studio-dock button:not([class*="text-white"]) {
   color: var(--editor-bar-muted) !important;
   border-color: var(--editor-bar-border) !important;
 }
 
-.editor-bar-tinted.editor-bar-dark > header button:not([class*="bg-blue"]):hover:not(:disabled),
+.editor-bar-tinted.editor-bar-dark
+  > header
+  button:not([class*="bg-blue"]):not([class*="text-white"]):hover:not(:disabled),
 .editor-bar-tinted.editor-bar-dark .editor-tool-rail button:not(.editor-theme-btn):hover,
-.editor-bar-tinted.editor-bar-dark .zoom-dock button:hover:not(:disabled),
-.editor-bar-tinted.editor-bar-dark .studio-dock button:hover:not(:disabled) {
+.editor-bar-tinted.editor-bar-dark
+  .zoom-dock
+  button:not([class*="text-white"]):hover:not(:disabled),
+.editor-bar-tinted.editor-bar-dark
+  .studio-dock
+  button:not([class*="text-white"]):hover:not(:disabled) {
   background-color: var(--editor-bar-hover) !important;
   color: var(--editor-bar-fg) !important;
 }
 
 .editor-bar-tinted.editor-bar-dark > header input,
 .editor-bar-tinted.editor-bar-dark .zoom-dock output,
-.editor-bar-tinted.editor-bar-dark :is(.editor-side-panel, .editor-inspector) :is(h2, h3, h4, label, span, p, output):not([class*="text-blue"]):not([class*="text-rose"]):not([class*="text-emerald"]):not([class*="text-amber"]):not([class*="text-white"]):not([style*="color"]) {
+.editor-bar-tinted.editor-bar-dark
+  :is(.editor-side-panel, .editor-inspector)
+  :is(h2, h3, h4, label, span, p, output):not([class*="text-blue"]):not([class*="text-rose"]):not(
+    [class*="text-emerald"]
+  ):not([class*="text-amber"]):not([class*="text-white"]):not([class*="text-white"] *):not(
+    [style*="color"]
+  ) {
   color: var(--editor-bar-fg) !important;
 }
 
-.editor-bar-tinted.editor-bar-dark > header :is(div, span):not([class*="bg-blue"]):not([style*="background"]) {
+.editor-bar-tinted.editor-bar-dark
+  > header
+  :is(div, span):not([class*="bg-blue"]):not([style*="background"]) {
   border-color: var(--editor-bar-border) !important;
 }
 
@@ -900,25 +1244,39 @@ aside.editor-ui {
   background-color: var(--editor-bar-input-bg) !important;
 }
 
-.editor-bar-tinted:not(.editor-bar-dark) > header button:not([class*="bg-blue"]),
+.editor-bar-tinted:not(.editor-bar-dark)
+  > header
+  button:not([class*="bg-blue"]):not([class*="text-white"]),
 .editor-bar-tinted:not(.editor-bar-dark) .editor-tool-rail button:not(.editor-theme-btn),
-.editor-bar-tinted:not(.editor-bar-dark) .zoom-dock button,
-.editor-bar-tinted:not(.editor-bar-dark) .studio-dock button {
+.editor-bar-tinted:not(.editor-bar-dark) .zoom-dock button:not([class*="text-white"]),
+.editor-bar-tinted:not(.editor-bar-dark) .studio-dock button:not([class*="text-white"]) {
   color: var(--editor-bar-muted) !important;
   border-color: var(--editor-bar-border) !important;
 }
 
-.editor-bar-tinted:not(.editor-bar-dark) > header button:not([class*="bg-blue"]):hover:not(:disabled),
+.editor-bar-tinted:not(.editor-bar-dark)
+  > header
+  button:not([class*="bg-blue"]):not([class*="text-white"]):hover:not(:disabled),
 .editor-bar-tinted:not(.editor-bar-dark) .editor-tool-rail button:not(.editor-theme-btn):hover,
-.editor-bar-tinted:not(.editor-bar-dark) .zoom-dock button:hover:not(:disabled),
-.editor-bar-tinted:not(.editor-bar-dark) .studio-dock button:hover:not(:disabled) {
+.editor-bar-tinted:not(.editor-bar-dark)
+  .zoom-dock
+  button:not([class*="text-white"]):hover:not(:disabled),
+.editor-bar-tinted:not(.editor-bar-dark)
+  .studio-dock
+  button:not([class*="text-white"]):hover:not(:disabled) {
   background-color: var(--editor-bar-hover) !important;
   color: var(--editor-bar-fg) !important;
 }
 
 .editor-bar-tinted:not(.editor-bar-dark) > header input,
 .editor-bar-tinted:not(.editor-bar-dark) .zoom-dock output,
-.editor-bar-tinted:not(.editor-bar-dark) :is(.editor-side-panel, .editor-inspector) :is(h2, h3, h4, label, span, p, output):not([class*="text-blue"]):not([class*="text-rose"]):not([class*="text-emerald"]):not([class*="text-amber"]):not([class*="text-white"]):not([style*="color"]) {
+.editor-bar-tinted:not(.editor-bar-dark)
+  :is(.editor-side-panel, .editor-inspector)
+  :is(h2, h3, h4, label, span, p, output):not([class*="text-blue"]):not([class*="text-rose"]):not(
+    [class*="text-emerald"]
+  ):not([class*="text-amber"]):not([class*="text-white"]):not([class*="text-white"] *):not(
+    [style*="color"]
+  ) {
   color: var(--editor-bar-fg) !important;
 }
 
@@ -927,7 +1285,10 @@ aside.editor-ui {
   background-color: var(--editor-bar-input-bg) !important;
 }
 
-.editor-liquid-glass .editor-side-panel :is(button, input, textarea, select, [class*="bg-white"], [class*="bg-slate-50"]):not([class*="bg-blue"]):not([style*="background"]) {
+.editor-liquid-glass
+  .editor-side-panel
+  :is(button, input, textarea, select, [class*="bg-white"], [class*="bg-slate-50"]):not(
+    [class*="bg-blue"]
+  ):not([style*="background"]) {
   backdrop-filter: blur(8px);
 }
-

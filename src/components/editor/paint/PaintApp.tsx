@@ -134,7 +134,7 @@ function paintStroke(ctx: CanvasRenderingContext2D, s: Stroke, sx: number, sy: n
       }
     }
   } else if (s.tool === "text" && s.text) {
-    ctx.font = `900 ${Math.max(14, s.size * 2.4) * sx}px "Archivo Black", Inter, system-ui, sans-serif`;
+    ctx.font = `700 ${Math.max(14, s.size * 2.4) * sx}px "Plus Jakarta Sans", Inter, system-ui, sans-serif`;
     ctx.textBaseline = "top";
     ctx.fillStyle = s.color;
     ctx.fillText(s.text, p0.x * sx, p0.y * sy);

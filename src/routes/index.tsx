@@ -75,8 +75,13 @@ function Editor() {
         setPaletteOpen((v) => !v);
       }
     };
+    const onTogglePalette = () => setPaletteOpen((v) => !v);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("diapolab:toggle-palette", onTogglePalette);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("diapolab:toggle-palette", onTogglePalette);
+    };
   }, []);
 
   return (
