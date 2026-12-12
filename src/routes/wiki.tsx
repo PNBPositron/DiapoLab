@@ -24,7 +24,6 @@ import {
   Braces,
   Folder,
   Moon,
-  Scissors,
   Puzzle,
   Plug,
 } from "lucide-react";
@@ -101,7 +100,6 @@ const SECTIONS = [
   { id: "elements", label: "Elements", icon: <Shapes className="size-3.5" /> },
   { id: "blocks", label: "Saved blocks", icon: <Layers3 className="size-3.5" /> },
   { id: "plugins", label: "Plugins & packs", icon: <Puzzle className="size-3.5" /> },
-  { id: "rotoscope", label: "Rotoscope", icon: <Scissors className="size-3.5" /> },
   { id: "palette", label: "Command palette", icon: <Command className="size-3.5" /> },
   { id: "ai", label: "AI slideshow JSON", icon: <Braces className="size-3.5" /> },
   { id: "shortcuts", label: "Shortcuts", icon: <Keyboard className="size-3.5" /> },
@@ -171,7 +169,7 @@ const ELEMENTS: Array<[string, string]> = [
   ["Icons", "A searchable icon library, recolorable per element, with animated icons."],
   [
     "Images",
-    "Crop, shape masks, one-click remove background and rotoscope cutouts, plus filters including glitch, pixelate and posterize.",
+    "Crop, shape masks, one-click remove background, plus filters including glitch, pixelate and posterize.",
   ],
   ["Photo grids", "Photo and illustration grids where any cell can be swapped for a video."],
   [
@@ -288,8 +286,7 @@ function Wiki() {
           </div>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600">
             Everything you need to build decks fast: formats, panels, elements, motion, audio,
-            rotoscope cutouts, shortcuts, effects, dark mode, and how to share your work with the
-            community.
+            shortcuts, effects, dark mode, and how to share your work with the community.
           </p>
         </div>
       </header>
@@ -488,31 +485,6 @@ function Wiki() {
             <Callout icon={<Zap className="size-3.5" />}>
               Plugin widgets behave like native elements: they are restyled by the inspector, group
               as one block, and can be saved inside any deck.
-            </Callout>
-          </Section>
-
-          <Section
-            id="rotoscope"
-            icon={<Scissors className="size-4" />}
-            kicker="Images"
-            title="Rotoscope & cutouts"
-          >
-            <p>
-              Select an image and open the <strong>rotoscope editor</strong> from the inspector to
-              cut a subject out of its background. Paint over the areas to hide with the
-              erase/restore brushes, or switch to <strong>Outline (points)</strong> mode and click
-              point by point around the subject, then close the shape. The tinted overlay shows
-              exactly what will be hidden, and you choose whether the outlined shape is kept or
-              masked out.
-            </p>
-            <p>
-              The cutout is stored as a <strong>non-destructive mask</strong> on the element: the
-              original image is never modified, and you can reopen the editor at any time to refine
-              the mask.
-            </p>
-            <Callout icon={<Zap className="size-3.5" />}>
-              For a quick cutout, start from Outline mode and click a point every few pixels around
-              the subject; undo a point with the step-back button.
             </Callout>
           </Section>
 
