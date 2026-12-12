@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  newAudio,
   newImage,
   newShape,
   newText,
-  newVideo,
   useEditor,
   type ElementAnimation,
   type SlideTransition,
@@ -12,14 +10,6 @@ import {
 import { CanvasElement } from "./CanvasElement";
 import { ensureFontsForPages } from "@/lib/fontLoader";
 import { prepareImage } from "@/lib/image-assets";
-import { saveMedia } from "@/lib/media-library";
-import {
-  DIAPOLAB_MEDIA_MIME,
-  applyMediaToCanvasCells,
-  isMediaGridElement,
-  type DraggedLibraryMedia,
-  type MediaSlotAsset,
-} from "@/lib/media-grid";
 import { importPPTXFile } from "@/lib/import-pptx";
 import { importJSONFile } from "@/lib/export";
 import { toast } from "sonner";
@@ -137,7 +127,6 @@ export function Canvas() {
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [panning, setPanning] = useState(false);
   const [dragOverFile, setDragOverFile] = useState(false);
-  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const [hoveredTransition, setHoveredTransition] = useState<SlideTransition | null>(null);
   const [transitionCategory, setTransitionCategory] = useState<TransitionCategory>("all");
   const [appliedDeckNotice, setAppliedDeckNotice] = useState(false);
@@ -169,15 +158,7 @@ export function Canvas() {
 
   const insertImageFile = async (file: File, offsetIndex = 0) => {
     try {
-      const dataUrl =
-        file.type === "image/gif"
-          ? await new Promise<string>((resolve, reject) => {
-              const r = new FileReader();
-              r.onload = () => resolve(String(r.result));
-              r.onerror = () => reject(new Error("Could not read this file."));
-              r.readAsDataURL(file);
-            })
-          : await prepareImage(file);
+      const dataUrl = await prepareImage(file);
       const img = new Image();
       img.src = dataUrl;
       await new Promise<void>((resolve) => {
@@ -201,42 +182,6 @@ export function Canvas() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not add image");
     }
-  };
-
-  const findMediaDropTargetId = (target: EventTarget | null): string | null => {
-    const elNode = (target as HTMLElement | null)?.closest<HTMLElement>("[data-element-id]");
-    const id = elNode?.dataset.elementId;
-    if (!id) return null;
-    const match = useEditor.getState().elements.find((el) => el.id === id);
-    return match && isMediaGridElement(match) ? match.id : null;
-  };
-
-  const readFileAsMediaSlot = async (file: File): Promise<MediaSlotAsset | null> => {
-    if (file.type.startsWith("image/")) {
-      const src =
-        file.type === "image/gif"
-          ? await new Promise<string>((resolve, reject) => {
-              const r = new FileReader();
-              r.onload = () => resolve(String(r.result));
-              r.onerror = () => reject(new Error("Could not read this file."));
-              r.readAsDataURL(file);
-            })
-          : await prepareImage(file);
-      return { kind: "image", src };
-    }
-    if (file.type.startsWith("video/")) {
-      if (file.size > 25 * 1024 * 1024) {
-        throw new Error(`${file.name} is too large (max 25 MB).`);
-      }
-      const src = await new Promise<string>((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result));
-        r.onerror = () => reject(new Error("Could not read this file."));
-        r.readAsDataURL(file);
-      });
-      return { kind: "video", src };
-    }
-    return null;
   };
 
   useEffect(() => {
@@ -465,55 +410,21 @@ export function Canvas() {
         if (!(e.target as HTMLElement).closest("[data-canvas-element]")) select(null);
       }}
       onDragOver={(e) => {
-        const hasFiles = e.dataTransfer.types.includes("Files");
-        const hasLibraryMedia = e.dataTransfer.types.includes(DIAPOLAB_MEDIA_MIME);
-        if (hasFiles || hasLibraryMedia) {
+        if (e.dataTransfer.types.includes("Files")) {
           e.preventDefault();
           e.dataTransfer.dropEffect = "copy";
-          const targetId = findMediaDropTargetId(e.target);
-          setDropTargetId(targetId);
-          setDragOverFile(hasFiles && !targetId);
+          setDragOverFile(true);
         }
       }}
       onDragLeave={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           setDragOverFile(false);
-          setDropTargetId(null);
         }
       }}
       onDrop={(e) => {
-        const targetId = findMediaDropTargetId(e.target);
-        setDragOverFile(false);
-        setDropTargetId(null);
-
-        const rawLibrary = e.dataTransfer.getData(DIAPOLAB_MEDIA_MIME);
-        if (rawLibrary) {
-          e.preventDefault();
-          try {
-            const media = JSON.parse(rawLibrary) as DraggedLibraryMedia;
-            if (targetId && media.kind !== "audio") {
-              applyMediaToCanvasCells(targetId, [{ kind: media.kind, src: media.src }]);
-              toast.success("Updated grid cell");
-              return;
-            }
-            const st = useEditor.getState();
-            if (media.kind === "image") {
-              st.add(
-                newImage(media.src, { x: 200, y: 200, width: 480, height: 480, fit: "cover" }),
-              );
-            } else if (media.kind === "video") {
-              st.add(newVideo(media.src, { muted: true, loop: true }));
-            } else {
-              st.add(newAudio(media.src));
-            }
-          } catch {
-            // Ignore malformed drag payload.
-          }
-          return;
-        }
-
         if (!e.dataTransfer.files?.length) return;
         e.preventDefault();
+        setDragOverFile(false);
         const files = Array.from(e.dataTransfer.files);
         const deckFile = files.find((f) => /\.(pptx|json)$/i.test(f.name));
         if (deckFile) {
@@ -527,54 +438,11 @@ export function Canvas() {
             );
           return;
         }
-
-        const mediaFiles = files.filter(
-          (f) => f.type.startsWith("image/") || f.type.startsWith("video/"),
-        );
-        if (targetId && mediaFiles.length > 0) {
-          void (async () => {
-            try {
-              const slots: MediaSlotAsset[] = [];
-              for (const f of mediaFiles) {
-                const slot = await readFileAsMediaSlot(f);
-                if (slot) {
-                  slots.push(slot);
-                  if (slot.src.length <= 6_000_000) {
-                    void saveMedia({ name: f.name, kind: slot.kind, src: slot.src }).catch(
-                      () => {},
-                    );
-                  }
-                }
-              }
-              const filled = applyMediaToCanvasCells(targetId, slots);
-              if (filled > 0) {
-                toast.success(filled === 1 ? "Filled grid cell" : `Filled ${filled} grid cells`);
-              }
-            } catch (err) {
-              toast.error(err instanceof Error ? err.message : "Could not load dropped media");
-            }
-          })();
-          return;
-        }
-
         const imageFiles = files.filter((f) => f.type.startsWith("image/"));
-        const videoFiles = files.filter((f) => f.type.startsWith("video/"));
-        if (imageFiles.length > 0 || videoFiles.length > 0) {
+        if (imageFiles.length > 0) {
           imageFiles.forEach((f, idx) => void insertImageFile(f, idx));
-          videoFiles.forEach((f) => {
-            void readFileAsMediaSlot(f)
-              .then((slot) => {
-                if (slot) {
-                  useEditor.getState().add(newVideo(slot.src, { muted: true, loop: true }));
-                  toast.success(`Added ${f.name || "video"}`);
-                }
-              })
-              .catch((err) =>
-                toast.error(err instanceof Error ? err.message : "Could not add video"),
-              );
-          });
         } else {
-          toast.info("Drop an image, video, or deck (.pptx, .json)");
+          toast.info("Drop an image (.png, .jpg, .webp) or deck (.pptx, .json)");
         }
       }}
       onContextMenu={(e) => {
@@ -682,12 +550,7 @@ export function Canvas() {
                 {elements
                   .filter((el) => !el.hidden)
                   .map((el) => (
-                    <CanvasElement
-                      key={el.id}
-                      element={el}
-                      scale={scale}
-                      dropHighlight={dropTargetId === el.id}
-                    />
+                    <CanvasElement key={el.id} element={el} scale={scale} />
                   ))}
               </div>
               {(guides.v.length > 0 || guides.h.length > 0) && (

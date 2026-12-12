@@ -10,7 +10,6 @@ import { isBuiltin } from "node:module";
 import { loadEnv, type ConfigEnv, type Plugin } from "vite";
 
 function nitroCompatPlugin(): Plugin {
-  const clientBuiltinVirtualId = "\0browser-external:https";
   return {
     name: "nitro-vercel-compat",
     enforce: "pre",
@@ -18,27 +17,11 @@ function nitroCompatPlugin(): Plugin {
       if (source === "cloudflare:workers") {
         return { id: source, external: true };
       }
-      const envName = this.environment?.name;
-      const consumer = this.environment?.config?.consumer;
-      const isServerEnv =
-        consumer === "server" ||
-        envName === "nitro" ||
-        envName === "ssr" ||
-        envName === "server" ||
-        envName === "vercel" ||
-        !this.environment;
-
-      if (isServerEnv && isBuiltin(source)) {
+      if (
+        (this.environment?.name === "nitro" || this.environment?.name === "ssr") &&
+        isBuiltin(source)
+      ) {
         return { id: source.startsWith("node:") ? source : `node:${source}`, external: true };
-      }
-      if (!isServerEnv && (source === "https" || source === "node:https")) {
-        return clientBuiltinVirtualId;
-      }
-      return null;
-    },
-    load(id) {
-      if (id === clientBuiltinVirtualId) {
-        return "export default {};";
       }
       return null;
     },

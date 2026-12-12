@@ -29,11 +29,6 @@ import { toast } from "sonner";
 import { prepareImage } from "@/lib/image-assets";
 import { toEmbedSrc } from "@/store/editor";
 import { ELEMENT_ANIMATION_LABELS } from "@/lib/motion-catalog";
-import {
-  ILLUSTRATION_SWATCHES,
-  isColorableIllustration,
-  isSvgIllustration,
-} from "@/lib/illustrations";
 import { ColorPicker } from "./ColorPicker";
 import { Dropdown } from "./ui/Dropdown";
 import {
@@ -1189,49 +1184,6 @@ export function PropertiesPanel() {
 
         {el.type === "image" && (
           <>
-            {isColorableIllustration(el) && (
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setColorPaletteOpen(!colorPaletteOpen)}
-                  className={`grid size-8 place-items-center rounded-md transition hover:bg-slate-100 ${colorPaletteOpen ? "bg-slate-100 ring-2 ring-blue-500/20" : ""}`}
-                  title="Illustration color"
-                >
-                  <div
-                    className="size-4 rounded-sm border border-slate-300 shadow-xs"
-                    style={
-                      el.tint
-                        ? { backgroundColor: el.tint, opacity: el.opacity ?? 1 }
-                        : {
-                            background:
-                              "conic-gradient(#f43f5e, #f59e0b, #10b981, #2563eb, #8b5cf6, #f43f5e)",
-                            opacity: el.opacity ?? 1,
-                          }
-                    }
-                  />
-                </button>
-                {colorPaletteOpen && (
-                  <div className="absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 space-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
-                    <ModernColorPicker
-                      label="Illustration color"
-                      value={el.tint ?? "#2563eb"}
-                      onChange={(color) => update(el.id, { tint: color })}
-                      opacity={el.opacity ?? 1}
-                      onOpacityChange={(opacity) => update(el.id, { opacity })}
-                    />
-                    {el.tint && !isSvgIllustration(el) && (
-                      <button
-                        type="button"
-                        onClick={() => update(el.id, { tint: undefined })}
-                        className="w-full rounded-lg border border-slate-200 bg-white py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
-                      >
-                        Reset to original colors
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
             <button
               type="button"
               onClick={() =>
@@ -2978,45 +2930,6 @@ export function PropertiesPanel() {
             {el.type === "image" && (
               <>
                 <Section title="Image">
-                  {isColorableIllustration(el) && (
-                    <Field label="Illustration color">
-                      <div className="space-y-2">
-                        <ModernColorPicker
-                          value={el.tint ?? "#2563eb"}
-                          onChange={(color) => update(el.id, { tint: color })}
-                        />
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {ILLUSTRATION_SWATCHES.map((swatch) => {
-                            const active = el.tint?.toLowerCase() === swatch.toLowerCase();
-                            return (
-                              <button
-                                key={swatch}
-                                type="button"
-                                onClick={() => update(el.id, { tint: swatch })}
-                                title={`Set color ${swatch}`}
-                                className={`size-5 rounded-md border transition ${
-                                  active
-                                    ? "border-blue-600 ring-2 ring-blue-500/30"
-                                    : "border-slate-300 hover:scale-110"
-                                }`}
-                                style={{ backgroundColor: swatch }}
-                              />
-                            );
-                          })}
-                          {el.tint && !isSvgIllustration(el) && (
-                            <button
-                              type="button"
-                              onClick={() => update(el.id, { tint: undefined })}
-                              className="ml-auto rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
-                            >
-                              Original
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </Field>
-                  )}
-
                   <Field label="Shape Mask">
                     <MaskPicker
                       value={el.maskShape ?? ""}

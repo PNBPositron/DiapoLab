@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GoogleGenAI, ThinkingLevel, Type, type GenerateContentResponse } from "@google/genai/web";
+import { GoogleGenAI, ThinkingLevel, Type, type GenerateContentResponse } from "@google/genai";
 import type {
   AgentDeckContext,
   AgentElementSpec,

@@ -37,17 +37,11 @@ import {
   Play,
   Pause,
   VolumeX,
-  ImagePlus,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/integrations/supabase/client";
 import { isSafeBrowserUrl } from "@/lib/url-safety";
 import { ensureFontFamily } from "@/lib/fontLoader";
-import { prepareImage } from "@/lib/image-assets";
-import { saveMedia } from "@/lib/media-library";
-import { applyMediaToCanvasCells, isGridPlaceholder, type MediaSlotAsset } from "@/lib/media-grid";
-import { isSvgIllustration } from "@/lib/illustrations";
-import { toast } from "sonner";
 
 const svgFilterUrl = (inner: string) =>
   `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(
@@ -388,7 +382,6 @@ export function CanvasElement({
   morph = false,
   preview = false,
   replayEpoch = 0,
-  dropHighlight = false,
 }: {
   element: AnyElement;
   scale: number;
@@ -398,8 +391,6 @@ export function CanvasElement({
   preview?: boolean;
   /** bump to replay the entrance animation while presenting (key R) */
   replayEpoch?: number;
-  /** true when dragging a media file/library item over this cell */
-  dropHighlight?: boolean;
 }) {
   const { selectedId, selectedIds, select, toggleSelect, update, setCurrentPage } = useEditor();
   const presenting = useEditor((s) => s.presenting);
@@ -407,8 +398,6 @@ export function CanvasElement({
   const canvasW = useEditor((s) => s.canvasW);
   const canvasH = useEditor((s) => s.canvasH);
   const selected = !presenting && !preview && selectedIds.includes(sourceElement.id);
-  const cellFileInputRef = useRef<HTMLInputElement>(null);
-  const isPlaceholderImage = sourceElement.type === "image" && isGridPlaceholder(sourceElement.src);
   // Interactive crop mode (double-click an image or press the Crop button).
   // The zustand hook MUST be called unconditionally — short-circuiting it with
   // && flips the hook count between renders (React error #311) as soon as
@@ -1263,11 +1252,7 @@ export function CanvasElement({
         }
         if (element.type === "image" && !presenting) {
           e.stopPropagation();
-          if (isPlaceholderImage) {
-            cellFileInputRef.current?.click();
-          } else {
-            useEditor.getState().setCroppingId(element.id);
-          }
+          useEditor.getState().setCroppingId(element.id);
         }
         // Double-click any rich element: open the inspector on its content.
         if (
@@ -1499,43 +1484,12 @@ export function CanvasElement({
           </defs>
         </svg>
       )}
-      {element.type === "video" && (
-        <div className="relative size-full">
-          {!presenting && !preview && !morph ? (
-            <VideoEditReader element={element} />
-          ) : (
-            <VideoPresentPlayer element={element} presenting={presenting} />
-          )}
-          {dropHighlight && !presenting && !preview && (
-            <div
-              className="editor-only-badge"
-              style={{
-                position: "absolute",
-                inset: 0,
-                pointerEvents: "none",
-                borderRadius: element.cornerRadius ?? 0,
-                border: "3px solid #2563eb",
-                background: "rgba(37, 99, 235, 0.16)",
-                display: "grid",
-                placeItems: "center",
-              }}
-            >
-              <span
-                style={{
-                  padding: "6px 12px",
-                  borderRadius: 8,
-                  background: "#2563eb",
-                  color: "#ffffff",
-                  fontSize: 12,
-                  fontWeight: 700,
-                }}
-              >
-                Drop to fill
-              </span>
-            </div>
-          )}
-        </div>
-      )}
+      {element.type === "video" &&
+        (!presenting && !preview && !morph ? (
+          <VideoEditReader element={element} />
+        ) : (
+          <VideoPresentPlayer element={element} presenting={presenting} />
+        ))}
 
       {element.type === "audio" && (
         <div
@@ -1640,7 +1594,7 @@ export function CanvasElement({
               </defs>
             </svg>
           )}
-          {isSvgIllustration(element) && element.tint ? (
+          {element.illustrationFormat === "svg" && element.tint ? (
             <div
               aria-hidden="true"
               style={{
@@ -1649,18 +1603,8 @@ export function CanvasElement({
                 backgroundColor: element.tint,
                 WebkitMaskImage: `url("${element.src}")`,
                 maskImage: `url("${element.src}")`,
-                WebkitMaskSize:
-                  element.fit === "contain"
-                    ? "contain"
-                    : element.fit === "cover"
-                      ? "cover"
-                      : "100% 100%",
-                maskSize:
-                  element.fit === "contain"
-                    ? "contain"
-                    : element.fit === "cover"
-                      ? "cover"
-                      : "100% 100%",
+                WebkitMaskSize: element.fit === "contain" ? "contain" : "100% 100%",
+                maskSize: element.fit === "contain" ? "contain" : "100% 100%",
                 WebkitMaskPosition: "center",
                 maskPosition: "center",
                 WebkitMaskRepeat: "no-repeat",
@@ -1669,95 +1613,61 @@ export function CanvasElement({
                 filter: [filterCss(element.filters, (key) => `url("#img-fx-${element.id}-${key}")`)]
                   .filter(Boolean)
                   .join(" "),
+                opacity: element.opacity ?? 1,
               }}
             />
           ) : (
-            <>
-              <img
-                src={element.src}
-                alt=""
-                onError={() => {
-                  if (element.illustrationFormat === "png" && element.src.endsWith(".png")) {
-                    update(element.id, {
-                      src: element.src.replace(/\.png$/i, ".svg"),
-                      illustrationFormat: "svg",
-                    });
-                  }
-                }}
-                draggable={false}
-                onLoad={(e) => {
-                  const im = e.currentTarget;
-                  if (im.naturalWidth && im.naturalHeight) {
-                    setNatSize({ w: im.naturalWidth, h: im.naturalHeight });
-                  }
-                }}
-                style={{
-                  ...(cropLayout
-                    ? {
-                        position: "absolute",
-                        width: cropLayout.imgW,
-                        height: cropLayout.imgH,
-                        left: cropLayout.left,
-                        top: cropLayout.top,
-                        maxWidth: "none",
-                        display: "block",
-                        transformOrigin: "50% 50%",
-                        transform: `scale(${element.flipX ? -1 : 1}, ${element.flipY ? -1 : 1})`,
-                      }
-                    : {
-                        width: "100%",
-                        height: "100%",
-                        objectFit: element.fit ?? "cover",
-                        objectPosition: `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
-                        display: "block",
-                        transformOrigin: `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
-                        transform: `scale(${(element.flipX ? -1 : 1) * (element.cropZoom ?? 1)}, ${(element.flipY ? -1 : 1) * (element.cropZoom ?? 1)})`,
-                      }),
-                  filter: [
-                    element.assetKind === "icon" && element.tint
-                      ? `brightness(0) drop-shadow(0 0 0 ${element.tint})`
-                      : "",
-                    filterCss(element.filters, (key) => `url("#img-fx-${element.id}-${key}")`),
-                  ]
-                    .filter(Boolean)
-                    .join(" "),
-                  ...maskStyle,
-                }}
-              />
-              {element.tint && element.assetKind !== "icon" && (
-                <div
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    pointerEvents: "none",
-                    backgroundColor: element.tint,
-                    mixBlendMode: "color",
-                    opacity: 0.9,
-                    WebkitMaskImage: `url("${element.src}")`,
-                    maskImage: `url("${element.src}")`,
-                    WebkitMaskSize:
-                      element.fit === "contain"
-                        ? "contain"
-                        : element.fit === "cover"
-                          ? "cover"
-                          : "100% 100%",
-                    maskSize:
-                      element.fit === "contain"
-                        ? "contain"
-                        : element.fit === "cover"
-                          ? "cover"
-                          : "100% 100%",
-                    WebkitMaskPosition: `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
-                    maskPosition: `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
-                    WebkitMaskRepeat: "no-repeat",
-                    maskRepeat: "no-repeat",
-                    transformOrigin: `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
-                    transform: `scale(${(element.flipX ? -1 : 1) * (element.cropZoom ?? 1)}, ${(element.flipY ? -1 : 1) * (element.cropZoom ?? 1)})`,
-                  }}
-                />
-              )}
-            </>
+            <img
+              src={element.src}
+              alt=""
+              onError={() => {
+                if (element.illustrationFormat === "png" && element.src.endsWith(".png")) {
+                  update(element.id, {
+                    src: element.src.replace(/\.png$/i, ".svg"),
+                    illustrationFormat: "svg",
+                  });
+                }
+              }}
+              draggable={false}
+              onLoad={(e) => {
+                const im = e.currentTarget;
+                if (im.naturalWidth && im.naturalHeight) {
+                  setNatSize({ w: im.naturalWidth, h: im.naturalHeight });
+                }
+              }}
+              style={{
+                ...(cropLayout
+                  ? {
+                      position: "absolute",
+                      width: cropLayout.imgW,
+                      height: cropLayout.imgH,
+                      left: cropLayout.left,
+                      top: cropLayout.top,
+                      maxWidth: "none",
+                      display: "block",
+                      transformOrigin: "50% 50%",
+                      transform: `scale(${element.flipX ? -1 : 1}, ${element.flipY ? -1 : 1})`,
+                    }
+                  : {
+                      width: "100%",
+                      height: "100%",
+                      objectFit: element.fit ?? "cover",
+                      objectPosition: `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
+                      display: "block",
+                      transformOrigin: `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
+                      transform: `scale(${(element.flipX ? -1 : 1) * (element.cropZoom ?? 1)}, ${(element.flipY ? -1 : 1) * (element.cropZoom ?? 1)})`,
+                    }),
+                filter: [
+                  element.assetKind === "icon" && element.tint
+                    ? `brightness(0) drop-shadow(0 0 0 ${element.tint})`
+                    : "",
+                  filterCss(element.filters, (key) => `url("#img-fx-${element.id}-${key}")`),
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+                ...maskStyle,
+              }}
+            />
           )}
           {/* color grading — tint wash (kept live on the slide) */}
           {element.filters?.tintColor && (element.filters.tintOpacity ?? 0) > 0 && (
@@ -1953,129 +1863,6 @@ export function CanvasElement({
                   );
                 })}
               </div>
-            </div>
-          )}
-          {/* Placeholder grid cell chrome (hidden during presentation, thumbnails, and export) */}
-          {isPlaceholderImage && !presenting && !preview && (
-            <div
-              className="editor-only-badge"
-              style={{
-                position: "absolute",
-                inset: 0,
-                pointerEvents: "none",
-                borderRadius: maskPath ? 0 : (element.cornerRadius ?? 0),
-                border: "2px dashed rgba(100, 116, 139, 0.45)",
-                boxSizing: "border-box",
-                display: "flex",
-                alignItems: "flex-end",
-                justifyContent: "center",
-                padding: 12,
-              }}
-            >
-              {(hovered || selected) && (
-                <button
-                  type="button"
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    cellFileInputRef.current?.click();
-                  }}
-                  style={{
-                    pointerEvents: "auto",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "6px 12px",
-                    borderRadius: 8,
-                    border: "1px solid rgba(15, 23, 42, 0.14)",
-                    background: "rgba(255, 255, 255, 0.94)",
-                    color: "#0f172a",
-                    fontSize: 12,
-                    fontWeight: 600,
-                    boxShadow: "0 4px 12px rgba(15, 23, 42, 0.12)",
-                    cursor: "pointer",
-                  }}
-                >
-                  <ImagePlus style={{ width: 14, height: 14, color: "#2563eb" }} />
-                  <span>Add media</span>
-                </button>
-              )}
-              <input
-                ref={cellFileInputRef}
-                type="file"
-                multiple
-                accept="image/*,video/*"
-                style={{ display: "none" }}
-                onChange={async (e) => {
-                  const files = Array.from(e.target.files ?? []);
-                  e.target.value = "";
-                  if (!files.length) return;
-                  try {
-                    const slots: MediaSlotAsset[] = [];
-                    for (const file of files) {
-                      if (file.type.startsWith("image/")) {
-                        const src =
-                          file.type === "image/gif"
-                            ? await new Promise<string>((resolve, reject) => {
-                                const r = new FileReader();
-                                r.onload = () => resolve(String(r.result));
-                                r.onerror = () => reject(new Error("Could not read this file."));
-                                r.readAsDataURL(file);
-                              })
-                            : await prepareImage(file);
-                        slots.push({ kind: "image", src });
-                        if (src.length <= 6_000_000) {
-                          void saveMedia({ name: file.name, kind: "image", src }).catch(() => {});
-                        }
-                      } else if (file.type.startsWith("video/")) {
-                        if (file.size > 25 * 1024 * 1024)
-                          throw new Error(`${file.name} is too large (max 25 MB).`);
-                        const src = await new Promise<string>((resolve, reject) => {
-                          const r = new FileReader();
-                          r.onload = () => resolve(String(r.result));
-                          r.onerror = () => reject(new Error("Could not read this file."));
-                          r.readAsDataURL(file);
-                        });
-                        slots.push({ kind: "video", src });
-                        if (src.length <= 6_000_000) {
-                          void saveMedia({ name: file.name, kind: "video", src }).catch(() => {});
-                        }
-                      }
-                    }
-                    if (slots.length > 0) applyMediaToCanvasCells(element.id, slots);
-                  } catch (err) {
-                    toast.error(err instanceof Error ? err.message : "Could not load file.");
-                  }
-                }}
-              />
-            </div>
-          )}
-          {dropHighlight && !presenting && !preview && (
-            <div
-              className="editor-only-badge"
-              style={{
-                position: "absolute",
-                inset: 0,
-                pointerEvents: "none",
-                borderRadius: maskPath ? 0 : (element.cornerRadius ?? 0),
-                border: "3px solid #2563eb",
-                background: "rgba(37, 99, 235, 0.16)",
-                display: "grid",
-                placeItems: "center",
-              }}
-            >
-              <span
-                style={{
-                  padding: "6px 12px",
-                  borderRadius: 8,
-                  background: "#2563eb",
-                  color: "#ffffff",
-                  fontSize: 12,
-                  fontWeight: 700,
-                }}
-              >
-                Drop to fill
-              </span>
             </div>
           )}
         </div>
@@ -3264,7 +3051,7 @@ function VideoPresentPlayer({
         height: "100%",
         objectFit: element.fit ?? "cover",
         display: "block",
-        borderRadius: element.cornerRadius ?? 0,
+        borderRadius: 0,
       }}
     />
   );
@@ -3289,10 +3076,7 @@ function VideoEditReader({ element }: { element: VideoElement }) {
   };
 
   return (
-    <div
-      className="group/video relative size-full overflow-hidden"
-      style={{ borderRadius: element.cornerRadius ?? 0 }}
-    >
+    <div className="group/video relative size-full">
       <video
         ref={ref}
         src={element.src}

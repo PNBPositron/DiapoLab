@@ -1,13 +1,7 @@
-import { useMemo, useState } from "react";
-import { Search, X, Check, Sparkles, User, Filter, Boxes, Palette } from "lucide-react";
-import { newImage, useEditor, type ImageElement } from "@/store/editor";
+import { useState, useMemo } from "react";
+import { Search, X, Check, Sparkles, User, Filter, Boxes } from "lucide-react";
+import { newImage, useEditor } from "@/store/editor";
 import { useSettings } from "@/store/settings";
-import {
-  ILLUSTRATION_SWATCHES,
-  isColorableIllustration,
-  isDarkSlideBackground,
-  isSvgIllustration,
-} from "@/lib/illustrations";
 import { PanelHeader, SegmentedControl } from "../ui/selectors";
 
 const HIGHLIGHTS = [
@@ -113,70 +107,14 @@ function displayName(file: string): string {
 type Collection = "Highlights" | "Transhumans" | "Icons";
 
 export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } = {}) {
-  const { add, update, elements, selectedId, bgColor } = useEditor();
-  const brandKit = useSettings((state) => state.brandKit);
+  const { add } = useEditor();
+  const editorTheme = useSettings((state) => state.editorTheme);
+  const editorDark = useSettings((state) => state.editorDark);
+  const isDark = editorDark || editorTheme?.includes("dark");
 
   const [activeTab, setActiveTab] = useState<Collection>("Highlights");
   const [searchQuery, setSearchQuery] = useState("");
   const [recentlyAdded, setRecentlyAdded] = useState<string | null>(null);
-  // "auto" adapts SVG highlights to the active slide's contrast; null keeps PNGs original.
-  const [highlightColor, setHighlightColor] = useState<string>("auto");
-  const [pngColor, setPngColor] = useState<string | null>(null);
-
-  const slideAutoColor = isDarkSlideBackground(bgColor) ? "#ffffff" : "#0f172a";
-
-  const selectedIllustration = useMemo<ImageElement | null>(() => {
-    if (!selectedId) return null;
-    const el = elements.find((item) => item.id === selectedId);
-    if (!el || el.type !== "image" || !isColorableIllustration(el)) return null;
-    return el;
-  }, [elements, selectedId]);
-
-  const swatches = useMemo(() => {
-    const brandColors = [brandKit?.primary, brandKit?.secondary, brandKit?.accent].filter(
-      (c): c is string => Boolean(c && /^#[0-9a-f]{3,8}$/i.test(c)),
-    );
-    const seen = new Set<string>();
-    const list: string[] = [];
-    for (const c of [...brandColors, ...ILLUSTRATION_SWATCHES]) {
-      const key = c.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        list.push(c);
-      }
-    }
-    return list;
-  }, [brandKit]);
-
-  const isSelectedSvg = selectedIllustration ? isSvgIllustration(selectedIllustration) : false;
-
-  // Color currently shown as active in the swatch bar
-  const currentBarColor: string | null = selectedIllustration
-    ? (selectedIllustration.tint ?? (isSelectedSvg ? slideAutoColor : null))
-    : activeTab === "Highlights"
-      ? highlightColor === "auto"
-        ? slideAutoColor
-        : highlightColor
-      : pngColor;
-
-  const isAutoOrOriginal = selectedIllustration
-    ? !selectedIllustration.tint
-    : activeTab === "Highlights"
-      ? highlightColor === "auto"
-      : pngColor === null;
-
-  const applyColor = (next: string | null) => {
-    if (selectedIllustration) {
-      update(selectedIllustration.id, {
-        tint: next ?? (isSelectedSvg ? slideAutoColor : undefined),
-      });
-    }
-    if (selectedIllustration ? isSelectedSvg : activeTab === "Highlights") {
-      setHighlightColor(next ?? "auto");
-    } else {
-      setPngColor(next);
-    }
-  };
 
   const filteredFiles = useMemo(() => {
     const pool =
@@ -194,13 +132,12 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
     const isHighlight = activeTab === "Highlights";
     const isIcon = activeTab === "Icons";
     const src = `/illustrations/${isHighlight ? "" : isIcon ? "icons/" : "transhumans/"}${file}`;
-    const resolvedHighlightColor = highlightColor === "auto" ? slideAutoColor : highlightColor;
 
     add(
       newImage(src, {
         illustrationFormat: isHighlight ? "svg" : "png",
         fit: "contain",
-        ...(isHighlight ? { tint: resolvedHighlightColor } : pngColor ? { tint: pngColor } : {}),
+        ...(isHighlight ? { tint: isDark ? "#ffffff" : "#0f172a" } : {}),
       }),
     );
 
@@ -208,10 +145,8 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
     setTimeout(() => setRecentlyAdded(null), 1200);
   };
 
-  const highlightPreviewColor = highlightColor === "auto" ? slideAutoColor : highlightColor;
-
   return (
-    <div className="panel-content flex h-full w-full flex-col gap-3 text-slate-800">
+    <div className="flex h-full flex-col gap-3.5 p-1 text-slate-800 dark:text-slate-100">
       {!embedded && (
         <PanelHeader
           kicker="Illus."
@@ -237,114 +172,27 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
           { value: "Icons", label: "3D", icon: Boxes, title: "3D icons" },
         ]}
       />
-
-      {/* Illustration color bar (applies to selected illustration & next insert) */}
-      <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-semibold text-slate-600">
-            {selectedIllustration ? "Selected illustration color" : "Illustration color"}
-          </span>
-          <span className="font-mono text-[10px] tabular-nums text-slate-400">
-            {isAutoOrOriginal
-              ? activeTab === "Highlights" && !selectedIllustration
-                ? "Auto"
-                : selectedIllustration && isSelectedSvg
-                  ? slideAutoColor
-                  : "Original"
-              : currentBarColor?.toUpperCase()}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {/* Auto / Original reset swatch */}
-          <button
-            type="button"
-            onClick={() => applyColor(null)}
-            title={
-              selectedIllustration
-                ? isSelectedSvg
-                  ? "Match slide contrast"
-                  : "Restore original colors"
-                : activeTab === "Highlights"
-                  ? "Auto match slide background"
-                  : "Keep original colors"
-            }
-            aria-pressed={isAutoOrOriginal}
-            className={`grid size-6 shrink-0 place-items-center rounded-md border text-[9px] font-bold transition ${
-              isAutoOrOriginal
-                ? "border-blue-600 ring-2 ring-blue-500/25"
-                : "border-slate-200 hover:border-blue-400"
-            }`}
-            style={
-              activeTab === "Highlights" && !(selectedIllustration && !isSelectedSvg)
-                ? {
-                    background: "linear-gradient(135deg, #0f172a 50%, #ffffff 50%)",
-                  }
-                : {
-                    background:
-                      "conic-gradient(#f43f5e, #f59e0b, #10b981, #2563eb, #8b5cf6, #f43f5e)",
-                  }
-            }
-          />
-
-          {swatches.map((swatch) => {
-            const active =
-              !isAutoOrOriginal && currentBarColor?.toLowerCase() === swatch.toLowerCase();
-            return (
-              <button
-                key={swatch}
-                type="button"
-                onClick={() => applyColor(swatch)}
-                title={`Color ${swatch}`}
-                aria-pressed={active}
-                className={`size-6 shrink-0 rounded-md border transition ${
-                  active
-                    ? "border-blue-600 ring-2 ring-blue-500/30"
-                    : "border-slate-300 hover:scale-105"
-                }`}
-                style={{ backgroundColor: swatch }}
-              />
-            );
-          })}
-
-          {/* Custom color picker */}
-          <label
-            title="Custom color"
-            className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-blue-400 hover:text-blue-600"
-          >
-            <Palette className="size-3.5" />
-            <input
-              type="color"
-              value={currentBarColor ?? "#2563eb"}
-              onChange={(e) => applyColor(e.target.value)}
-              className="sr-only"
-              aria-label="Pick custom illustration color"
-            />
-          </label>
-        </div>
-      </div>
-
       {/* Search */}
       <div className="relative">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+        <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={`Search ${
             activeTab === "Icons"
-              ? "3D icons"
+              ? "3d icons"
               : activeTab === "Transhumans"
                 ? "transhumans"
                 : "highlights"
-          }…`}
-          className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-blue-500"
+          }...`}
+          className="w-full rounded-lg border border-slate-200/80 bg-slate-50/60 py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-slate-800 dark:bg-slate-850/60 dark:text-slate-200 dark:placeholder-slate-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-950/40"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           >
             <X className="size-3.5" />
           </button>
@@ -360,15 +208,13 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
             <span className="text-[11px] opacity-70">Try searching for something else</span>
           </div>
         ) : (
-          <div className="grid max-h-[calc(100vh-310px)] grid-cols-3 gap-2 overflow-y-auto pb-2 pr-0.5">
+          <div className="grid grid-cols-3 gap-2 overflow-y-auto pr-0.5 pb-2 max-h-[calc(100vh-240px)]">
             {filteredFiles.map((file) => {
               const src = `/illustrations/${
                 activeTab === "Transhumans" ? "transhumans/" : activeTab === "Icons" ? "icons/" : ""
               }${file}`;
               const name = displayName(file);
               const isAdded = recentlyAdded === file;
-              const isLightPreview =
-                activeTab === "Highlights" && !isDarkSlideBackground(highlightPreviewColor);
 
               return (
                 <button
@@ -376,75 +222,27 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
                   type="button"
                   onClick={() => handleInsert(file)}
                   title={name}
-                  style={
-                    activeTab === "Highlights"
-                      ? { backgroundColor: isLightPreview ? "#0f172a" : "#ffffff" }
-                      : undefined
-                  }
-                  className={`group relative flex aspect-square flex-col items-center justify-center rounded-xl border p-2 transition hover:-translate-y-0.5 hover:border-blue-400 active:translate-y-0 active:scale-95 ${
-                    isLightPreview ? "border-slate-700" : "border-slate-200 bg-white"
-                  }`}
+                  className="group relative flex aspect-square flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md active:translate-y-0 active:scale-95 dark:border-slate-800 dark:bg-slate-850 dark:hover:border-indigo-500/50 dark:hover:shadow-slate-950/30"
                 >
                   <div className="flex size-full items-center justify-center">
-                    {activeTab === "Highlights" ? (
-                      <div
-                        aria-label={name}
-                        className="size-full transition-transform duration-200 group-hover:scale-110"
-                        style={{
-                          backgroundColor: highlightPreviewColor,
-                          WebkitMaskImage: `url("${src}")`,
-                          maskImage: `url("${src}")`,
-                          WebkitMaskSize: "contain",
-                          maskSize: "contain",
-                          WebkitMaskPosition: "center",
-                          maskPosition: "center",
-                          WebkitMaskRepeat: "no-repeat",
-                          maskRepeat: "no-repeat",
-                        }}
-                      />
-                    ) : (
-                      <div className="relative flex size-full items-center justify-center transition-transform duration-200 group-hover:scale-110">
-                        <img
-                          src={src}
-                          alt={name}
-                          loading="lazy"
-                          decoding="async"
-                          className="max-h-full max-w-full object-contain"
-                        />
-                        {pngColor && (
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0"
-                            style={{
-                              backgroundColor: pngColor,
-                              mixBlendMode: "color",
-                              opacity: 0.9,
-                              WebkitMaskImage: `url("${src}")`,
-                              maskImage: `url("${src}")`,
-                              WebkitMaskSize: "contain",
-                              maskSize: "contain",
-                              WebkitMaskPosition: "center",
-                              maskPosition: "center",
-                              WebkitMaskRepeat: "no-repeat",
-                              maskRepeat: "no-repeat",
-                            }}
-                          />
-                        )}
-                      </div>
-                    )}
+                    <img
+                      src={src}
+                      alt={name}
+                      loading="lazy"
+                      decoding="async"
+                      className={`max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-110 ${
+                        activeTab === "Highlights" && isDark ? "invert" : ""
+                      }`}
+                    />
                   </div>
 
                   {isAdded && (
-                    <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-blue-600/90 text-white backdrop-blur-[1px] animate-in fade-in zoom-in-75 duration-150">
+                    <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-indigo-600/90 text-white backdrop-blur-[1px] animate-in fade-in zoom-in-75 duration-150">
                       <Check className="size-4 stroke-[3]" />
                     </div>
                   )}
 
-                  <span
-                    className={`pointer-events-none absolute bottom-1 truncate px-1 text-[9px] font-medium opacity-0 transition-opacity group-hover:opacity-100 ${
-                      isLightPreview ? "text-slate-300" : "text-slate-400"
-                    }`}
-                  >
+                  <span className="pointer-events-none absolute bottom-1 truncate px-1 text-[9px] font-medium text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 dark:text-slate-500">
                     {name}
                   </span>
                 </button>
