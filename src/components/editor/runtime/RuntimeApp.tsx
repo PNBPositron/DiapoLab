@@ -66,7 +66,7 @@ function toCanvasElement(raw: unknown): AnyElement | null {
       height,
       rotation,
       text: str(r.text, 1000, "Text"),
-      fontSize: num(r.fontSize, 8, 400, 48),
+      fontSize: num(r.fontSize, 8, 700, 48),
       color: str(r.color, 64, "#0a0f1f"),
       fontFamily: str(r.fontFamily, 64, "Inter"),
       fontWeight: num(r.fontWeight, 100, 900, 700),

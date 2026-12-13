@@ -90,7 +90,7 @@ export function SelectionToolbar() {
     align?: "left" | "center" | "right";
   };
   const btn = "grid size-7 place-items-center rounded-md transition";
-  const clampFont = (v: number) => Math.max(8, Math.min(400, Math.round(v)));
+  const clampFont = (v: number) => Math.max(8, Math.min(700, Math.round(v)));
 
   // Arrange the multi-selection into a photo grid over its bounding box,
   // then group it so the whole grid can be moved as one block.
