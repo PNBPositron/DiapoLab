@@ -184,6 +184,7 @@ export function BrandKitPanel() {
     setBrandKit(next);
   };
   const [generating, setGenerating] = useState(false);
+  const [colorsAndFontsOnly, setColorsAndFontsOnly] = useState(false);
   const [openKey, setOpenKey] = useState<keyof BrandKit | null>(null);
   const locked = !!brandKit.locked;
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -454,6 +455,22 @@ export function BrandKitPanel() {
         <div className="text-[10px] font-semibold tracking-wide text-slate-500">
           Apply brand kit
         </div>
+        <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
+          <input
+            type="checkbox"
+            checked={colorsAndFontsOnly}
+            onChange={(event) => setColorsAndFontsOnly(event.target.checked)}
+            className="mt-0.5 accent-blue-600"
+          />
+          <span>
+            <span className="block text-[11px] font-semibold text-slate-700">
+              Colors &amp; fonts only
+            </span>
+            <span className="block text-[10px] text-slate-500">
+              Keep slide backgrounds unchanged
+            </span>
+          </span>
+        </label>
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={adaptToSlide}
@@ -462,13 +479,13 @@ export function BrandKitPanel() {
             <SlidersHorizontal className="size-3.5" /> Adapt to slide
           </button>
           <button
-            onClick={() => applyBrandKit(brandKit, "slide")}
+            onClick={() => applyBrandKit(brandKit, "slide", { colorsAndFontsOnly })}
             className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
           >
             <Check className="size-3.5 text-blue-600" /> This slide
           </button>
           <button
-            onClick={() => applyBrandKit(brandKit, "deck")}
+            onClick={() => applyBrandKit(brandKit, "deck", { colorsAndFontsOnly })}
             className="col-span-2 flex items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-blue-700"
           >
             <Layers className="size-3.5" /> Whole deck

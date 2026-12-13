@@ -1260,6 +1260,7 @@ type State = {
       bodyFont: string;
     },
     scope: "slide" | "deck",
+    options?: { colorsAndFontsOnly?: boolean },
   ) => void;
   setPresenting: (v: boolean) => void;
   setGuides: (g: { v: number[]; h: number[] }) => void;
@@ -2112,12 +2113,12 @@ export const useEditor = create<State>((set, get) => {
       });
     },
 
-    applyBrandKit: (kit, scope) => {
+    applyBrandKit: (kit, scope, options) => {
       pushHistory();
       const { pages, currentIndex } = get();
       const paint = (p: Page): Page => ({
         ...p,
-        bgColor: kit.bg,
+        bgColor: options?.colorsAndFontsOnly ? p.bgColor : kit.bg,
         elements: p.elements.map((e): AnyElement => {
           if (e.type === "text") {
             const heading = e.fontSize >= 48;
