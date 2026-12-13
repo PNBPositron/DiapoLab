@@ -1260,7 +1260,7 @@ type State = {
       bodyFont: string;
     },
     scope: "slide" | "deck",
-    options?: { colorsAndFontsOnly?: boolean },
+    options?: { mode?: "all" | "colors" | "fonts" },
   ) => void;
   setPresenting: (v: boolean) => void;
   setGuides: (g: { v: number[]; h: number[] }) => void;
@@ -2116,33 +2116,45 @@ export const useEditor = create<State>((set, get) => {
     applyBrandKit: (kit, scope, options) => {
       pushHistory();
       const { pages, currentIndex } = get();
+      const mode = options?.mode ?? "all";
       const paint = (p: Page): Page => ({
         ...p,
-        bgColor: options?.colorsAndFontsOnly ? p.bgColor : kit.bg,
+        bgColor: mode === "fonts" ? p.bgColor : kit.bg,
         elements: p.elements.map((e): AnyElement => {
           if (e.type === "text") {
             const heading = e.fontSize >= 48;
             return {
               ...e,
-              color: heading ? kit.text : kit.text,
-              fontFamily: heading ? kit.headingFont : kit.bodyFont,
+              color: mode === "fonts" ? e.color : kit.text,
+              fontFamily:
+                mode === "colors" ? e.fontFamily : heading ? kit.headingFont : kit.bodyFont,
             };
           }
           if (e.type === "shape") {
-            return { ...e, fill: e.fill === kit.primary ? kit.secondary : kit.primary };
+            return mode === "fonts"
+              ? e
+              : { ...e, fill: e.fill === kit.primary ? kit.secondary : kit.primary };
           }
-          if (e.type === "icon") return { ...e, color: kit.accent };
+          if (e.type === "icon") return mode === "fonts" ? e : { ...e, color: kit.accent };
           if (e.type === "quiz") {
-            return { ...e, accentColor: kit.accent, fgColor: kit.text, bgColor: kit.bg };
+            return mode === "fonts"
+              ? e
+              : { ...e, accentColor: kit.accent, fgColor: kit.text, bgColor: kit.bg };
           }
           if (e.type === "button") {
-            return { ...e, bgColor: kit.primary, fgColor: kit.text };
+            return mode === "fonts" ? e : { ...e, bgColor: kit.primary, fgColor: kit.text };
           }
           if (e.type === "ui") {
-            return { ...e, accentColor: kit.accent, fontFamily: kit.bodyFont };
+            return {
+              ...e,
+              ...(mode === "fonts" ? {} : { accentColor: kit.accent }),
+              ...(mode === "colors" ? {} : { fontFamily: kit.bodyFont }),
+            };
           }
           if (e.type === "chart") {
-            return { ...e, colors: [kit.primary, kit.secondary, kit.accent], fgColor: kit.text };
+            return mode === "fonts"
+              ? e
+              : { ...e, colors: [kit.primary, kit.secondary, kit.accent], fgColor: kit.text };
           }
           return e;
         }),

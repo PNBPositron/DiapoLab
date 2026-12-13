@@ -184,7 +184,7 @@ export function BrandKitPanel() {
     setBrandKit(next);
   };
   const [generating, setGenerating] = useState(false);
-  const [colorsAndFontsOnly, setColorsAndFontsOnly] = useState(false);
+  const [applyMode, setApplyMode] = useState<"all" | "colors" | "fonts">("all");
   const [openKey, setOpenKey] = useState<keyof BrandKit | null>(null);
   const locked = !!brandKit.locked;
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -455,22 +455,38 @@ export function BrandKitPanel() {
         <div className="text-[10px] font-semibold tracking-wide text-slate-500">
           Apply brand kit
         </div>
-        <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
-          <input
-            type="checkbox"
-            checked={colorsAndFontsOnly}
-            onChange={(event) => setColorsAndFontsOnly(event.target.checked)}
-            className="mt-0.5 accent-blue-600"
-          />
-          <span>
-            <span className="block text-[11px] font-semibold text-slate-700">
-              Colors &amp; fonts only
-            </span>
-            <span className="block text-[10px] text-slate-500">
-              Keep slide backgrounds unchanged
-            </span>
-          </span>
-        </label>
+        <fieldset className="space-y-1.5 rounded-lg border border-slate-200 bg-white p-2.5">
+          <legend className="px-1 text-[10px] font-semibold tracking-wide text-slate-500">
+            What should change?
+          </legend>
+          {[
+            { value: "all", label: "Full kit (colors & fonts)" },
+            { value: "colors", label: "Colors only" },
+            { value: "fonts", label: "Fonts only" },
+          ].map((option) => (
+            <label
+              key={option.value}
+              className="flex cursor-pointer items-center gap-2 text-[11px] text-slate-700"
+            >
+              <input
+                type="radio"
+                name="brand-kit-apply-mode"
+                value={option.value}
+                checked={applyMode === option.value}
+                onChange={() => setApplyMode(option.value as "all" | "colors" | "fonts")}
+                className="accent-blue-600"
+              />
+              {option.label}
+            </label>
+          ))}
+          <p className="pl-5 text-[10px] leading-relaxed text-slate-500">
+            {applyMode === "colors"
+              ? "Updates colors and backgrounds; fonts stay unchanged."
+              : applyMode === "fonts"
+                ? "Updates fonts; all colors and backgrounds stay unchanged."
+                : "Applies the complete brand kit."}
+          </p>
+        </fieldset>
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={adaptToSlide}
@@ -479,13 +495,13 @@ export function BrandKitPanel() {
             <SlidersHorizontal className="size-3.5" /> Adapt to slide
           </button>
           <button
-            onClick={() => applyBrandKit(brandKit, "slide", { colorsAndFontsOnly })}
+            onClick={() => applyBrandKit(brandKit, "slide", { mode: applyMode })}
             className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
           >
             <Check className="size-3.5 text-blue-600" /> This slide
           </button>
           <button
-            onClick={() => applyBrandKit(brandKit, "deck", { colorsAndFontsOnly })}
+            onClick={() => applyBrandKit(brandKit, "deck", { mode: applyMode })}
             className="col-span-2 flex items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-blue-700"
           >
             <Layers className="size-3.5" /> Whole deck
