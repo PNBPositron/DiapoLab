@@ -768,18 +768,18 @@ export function PropertiesPanel() {
               <input
                 type="number"
                 min={12}
-                max={240}
+                max={700}
                 value={el.fontSize}
                 onChange={(e) => {
                   const val = Number(e.target.value);
                   if (Number.isFinite(val))
-                    update(el.id, { fontSize: Math.min(240, Math.max(12, val)) });
+                    update(el.id, { fontSize: Math.min(700, Math.max(12, val)) });
                 }}
                 className="w-9 appearance-none border-0 bg-transparent text-center font-mono text-xs font-semibold text-slate-800 outline-none"
               />
               <button
                 type="button"
-                onClick={() => update(el.id, { fontSize: Math.min(240, el.fontSize + 1) })}
+                onClick={() => update(el.id, { fontSize: Math.min(700, el.fontSize + 1) })}
                 className="grid size-6 place-items-center rounded text-slate-500 hover:bg-white hover:text-slate-900"
               >
                 <Plus className="size-3" />
