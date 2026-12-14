@@ -160,7 +160,7 @@ const PANELS = [
 const ELEMENTS: Array<[string, string]> = [
   [
     "Text",
-    "Inline-editable titles and paragraphs, with fonts, transforms, typewriter and count-up animations, masks.",
+    "Inline-editable titles and paragraphs, with fonts (sizes up to 700 px), transforms, typewriter and count-up animations, masks.",
   ],
   [
     "Shapes",
@@ -339,7 +339,9 @@ function Wiki() {
               badge when it carries notes, so nothing gets lost while you rehearse.
             </p>
             <p>
-              Two more helpers live in the pages bar: the <strong>slide grid</strong> button opens
+              Slides reorder right in the pages bar: drag a thumbnail to its new spot, or hover it and
+              use the move-left / move-right buttons; the left and right arrow keys step between
+              slides. Two more helpers live there too: the <strong>slide grid</strong> button opens
               an overview of every slide, so you can jump anywhere or reorder the deck at a glance,
               and the <strong>eye</strong> toggle on any slide hides it from the presentation — the
               deck keeps it while editing, but the audience never sees it during Present.
@@ -465,12 +467,11 @@ function Wiki() {
             title="Plugins & widget packs"
           >
             <p>
-              Plugins extend the editor with ready-made widgets and mini-apps. Four ships built in —
+              Plugins extend the editor with ready-made widgets and mini-apps. Two ship built in —
               you never have to install them: <strong>Widget packs</strong> (glitch, terminal,
               digital, glass and modern text and shape groups that drop on the canvas as one grouped
-              block), <strong>Paint</strong> (a drawing studio: brush, shapes, arrows),{" "}
-              <strong>Video</strong> (upload, trim and insert clips) and <strong>AI Search</strong>{" "}
-              (web search with sourced results from Context.dev).
+              block) and <strong>AI Search</strong> (web search with sourced results from
+              Context.dev).
             </p>
             <p>
               You can also plug in your own: the plugin formats are small pieces of JavaScript —{" "}
