@@ -160,6 +160,22 @@ export const FONTS: FontDef[] = [
   { family: "Open Sans", weight: 700, category: "Sans", corporate: true },
   { family: "Lato", weight: 700, category: "Sans", corporate: true },
   { family: "Roboto", weight: 700, category: "Sans" },
+  { family: "Albert Sans", weight: 700, category: "Sans" },
+  { family: "Arimo", weight: 700, category: "Sans" },
+  { family: "Asap", weight: 700, category: "Sans" },
+  { family: "Assistant", weight: 700, category: "Sans" },
+  { family: "Cabin", weight: 700, category: "Sans" },
+  { family: "Epilogue", weight: 700, category: "Sans" },
+  { family: "Hanken Grotesk", weight: 700, category: "Sans" },
+  { family: "Heebo", weight: 700, category: "Sans" },
+  { family: "Karla", weight: 700, category: "Sans" },
+  { family: "Kumbh Sans", weight: 700, category: "Sans" },
+  { family: "Mulish", weight: 700, category: "Sans" },
+  { family: "Noto Sans", weight: 700, category: "Sans" },
+  { family: "Onest", weight: 700, category: "Sans" },
+  { family: "Red Hat Display", weight: 700, category: "Sans" },
+  { family: "Red Hat Text", weight: 700, category: "Sans" },
+  { family: "Source Sans 3", weight: 700, category: "Sans" },
 
   // Serif
   { family: "Playfair Display", weight: 700, category: "Serif", corporate: true },
@@ -178,6 +194,13 @@ export const FONTS: FontDef[] = [
   { family: "Cinzel", weight: 800, category: "Serif" },
   { family: "Abril Fatface", weight: 400, category: "Serif" },
   { family: "Prata", weight: 400, category: "Serif" },
+  { family: "Alegreya", weight: 700, category: "Serif" },
+  { family: "Eczar", weight: 700, category: "Serif" },
+  { family: "Gelasio", weight: 700, category: "Serif" },
+  { family: "Literata", weight: 700, category: "Serif" },
+  { family: "Noto Serif", weight: 700, category: "Serif" },
+  { family: "Roboto Slab", weight: 700, category: "Serif" },
+  { family: "Vollkorn", weight: 700, category: "Serif" },
 
   // Display / Headline
   { family: "Archivo Black", weight: 900, category: "Display" },
@@ -197,6 +220,10 @@ export const FONTS: FontDef[] = [
   { family: "Shrikhand", weight: 400, category: "Display" },
   { family: "Tilt Prism", weight: 400, category: "Display" },
   { family: "Zen Dots", weight: 400, category: "Display" },
+  { family: "Fjalla One", weight: 400, category: "Display" },
+  { family: "Lilita One", weight: 400, category: "Display" },
+  { family: "Paytone One", weight: 400, category: "Display" },
+  { family: "Teko", weight: 700, category: "Display" },
 
   // Futurist / Techno
   { family: "Orbitron", weight: 800, category: "Techno" },
@@ -210,6 +237,9 @@ export const FONTS: FontDef[] = [
   { family: "Rajdhani", weight: 700, category: "Techno" },
   { family: "Syncopate", weight: 700, category: "Techno" },
   { family: "Electrolize", weight: 400, category: "Techno" },
+  { family: "Aldrich", weight: 400, category: "Techno" },
+  { family: "Oxanium", weight: 700, category: "Techno" },
+  { family: "Tektur", weight: 700, category: "Techno" },
 
   // Retro / Pixel
   { family: "Press Start 2P", weight: 400, sample: "PIXEL", category: "Retro" },
@@ -231,6 +261,10 @@ export const FONTS: FontDef[] = [
   { family: "Kalam", weight: 700, category: "Script" },
   { family: "Sacramento", weight: 400, category: "Script" },
   { family: "Shadows Into Light", weight: 400, category: "Script" },
+  { family: "Allura", weight: 400, category: "Script" },
+  { family: "Courgette", weight: 400, category: "Script" },
+  { family: "Kaushan Script", weight: 400, category: "Script" },
+  { family: "Yellowtail", weight: 400, category: "Script" },
 
   // Mono
   { family: "IBM Plex Mono", weight: 600, category: "Mono", corporate: true },
@@ -241,6 +275,9 @@ export const FONTS: FontDef[] = [
   { family: "Roboto Mono", weight: 700, category: "Mono" },
   { family: "Inconsolata", weight: 700, category: "Mono" },
   { family: "Overpass Mono", weight: 700, category: "Mono" },
+  { family: "Anonymous Pro", weight: 700, category: "Mono" },
+  { family: "DM Mono", weight: 500, category: "Mono" },
+  { family: "Ubuntu Mono", weight: 700, category: "Mono" },
 ];
 
 type FontPairing = {
