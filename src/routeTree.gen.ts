@@ -14,22 +14,28 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LicenseRouteImport } from './routes/license'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as McpGuideRouteImport } from './routes/mcp-guide'
 import { Route as PrivacypolicyRouteImport } from './routes/privacypolicy'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WikiRouteImport } from './routes/wiki'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as ApiContextFetchRouteImport } from './routes/api.context-fetch'
 import { Route as ApiContextProxyRouteImport } from './routes/api.context-proxy'
 import { Route as ApiContextSearchRouteImport } from './routes/api.context-search'
 import { Route as ApiContextShotRouteImport } from './routes/api.context-shot'
 import { Route as ApiLlamaparseRouteImport } from './routes/api.llamaparse'
+import { Route as ApiSlideAgentRouteImport } from './routes/api.slide-agent'
 import { Route as ApiSlideAnalysisRouteImport } from './routes/api.slide-analysis'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as TIdRouteImport } from './routes/t.$id'
 import { Route as VKeyRouteImport } from './routes/v.$key'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as ApiDesignMediaSignRouteImport } from './routes/api.design-media.sign'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -54,6 +60,11 @@ const LicenseRoute = LicenseRouteImport.update({
 const MarketplaceRoute = MarketplaceRouteImport.update({
   id: '/marketplace',
   path: '/marketplace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpGuideRoute = McpGuideRouteImport.update({
@@ -81,6 +92,18 @@ const WikiRoute = WikiRouteImport.update({
   path: '/wiki',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiContextFetchRoute = ApiContextFetchRouteImport.update({
   id: '/api/context-fetch',
   path: '/api/context-fetch',
@@ -104,6 +127,11 @@ const ApiContextShotRoute = ApiContextShotRouteImport.update({
 const ApiLlamaparseRoute = ApiLlamaparseRouteImport.update({
   id: '/api/llamaparse',
   path: '/api/llamaparse',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSlideAgentRoute = ApiSlideAgentRouteImport.update({
+  id: '/api/slide-agent',
+  path: '/api/slide-agent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSlideAnalysisRoute = ApiSlideAnalysisRouteImport.update({
@@ -136,6 +164,17 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiDesignMediaSignRoute = ApiDesignMediaSignRouteImport.update({
+  id: '/api/design-media/sign',
+  path: '/api/design-media/sign',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -143,22 +182,28 @@ export interface FileRoutesByFullPath {
   '/home': typeof HomeRoute
   '/license': typeof LicenseRoute
   '/marketplace': typeof MarketplaceRoute
+  '/mcp': typeof McpRoute
   '/mcp-guide': typeof McpGuideRoute
   '/privacypolicy': typeof PrivacypolicyRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wiki': typeof WikiRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/context-fetch': typeof ApiContextFetchRoute
   '/api/context-proxy': typeof ApiContextProxyRoute
   '/api/context-search': typeof ApiContextSearchRoute
   '/api/context-shot': typeof ApiContextShotRoute
   '/api/llamaparse': typeof ApiLlamaparseRoute
+  '/api/slide-agent': typeof ApiSlideAgentRoute
   '/api/slide-analysis': typeof ApiSlideAnalysisRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/t/$id': typeof TIdRoute
   '/v/$key': typeof VKeyRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/design-media/sign': typeof ApiDesignMediaSignRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -166,22 +211,28 @@ export interface FileRoutesByTo {
   '/home': typeof HomeRoute
   '/license': typeof LicenseRoute
   '/marketplace': typeof MarketplaceRoute
+  '/mcp': typeof McpRoute
   '/mcp-guide': typeof McpGuideRoute
   '/privacypolicy': typeof PrivacypolicyRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wiki': typeof WikiRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/context-fetch': typeof ApiContextFetchRoute
   '/api/context-proxy': typeof ApiContextProxyRoute
   '/api/context-search': typeof ApiContextSearchRoute
   '/api/context-shot': typeof ApiContextShotRoute
   '/api/llamaparse': typeof ApiLlamaparseRoute
+  '/api/slide-agent': typeof ApiSlideAgentRoute
   '/api/slide-analysis': typeof ApiSlideAnalysisRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/t/$id': typeof TIdRoute
   '/v/$key': typeof VKeyRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/design-media/sign': typeof ApiDesignMediaSignRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -190,22 +241,28 @@ export interface FileRoutesById {
   '/home': typeof HomeRoute
   '/license': typeof LicenseRoute
   '/marketplace': typeof MarketplaceRoute
+  '/mcp': typeof McpRoute
   '/mcp-guide': typeof McpGuideRoute
   '/privacypolicy': typeof PrivacypolicyRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wiki': typeof WikiRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/api/context-fetch': typeof ApiContextFetchRoute
   '/api/context-proxy': typeof ApiContextProxyRoute
   '/api/context-search': typeof ApiContextSearchRoute
   '/api/context-shot': typeof ApiContextShotRoute
   '/api/llamaparse': typeof ApiLlamaparseRoute
+  '/api/slide-agent': typeof ApiSlideAgentRoute
   '/api/slide-analysis': typeof ApiSlideAnalysisRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/t/$id': typeof TIdRoute
   '/v/$key': typeof VKeyRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/design-media/sign': typeof ApiDesignMediaSignRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -215,22 +272,28 @@ export interface FileRouteTypes {
     | '/home'
     | '/license'
     | '/marketplace'
+    | '/mcp'
     | '/mcp-guide'
     | '/privacypolicy'
     | '/settings'
     | '/sitemap.xml'
     | '/wiki'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/api/context-fetch'
     | '/api/context-proxy'
     | '/api/context-search'
     | '/api/context-shot'
     | '/api/llamaparse'
+    | '/api/slide-agent'
     | '/api/slide-analysis'
     | '/auth/callback'
     | '/profile/$username'
     | '/t/$id'
     | '/v/$key'
     | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
+    | '/api/design-media/sign'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -238,22 +301,28 @@ export interface FileRouteTypes {
     | '/home'
     | '/license'
     | '/marketplace'
+    | '/mcp'
     | '/mcp-guide'
     | '/privacypolicy'
     | '/settings'
     | '/sitemap.xml'
     | '/wiki'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/api/context-fetch'
     | '/api/context-proxy'
     | '/api/context-search'
     | '/api/context-shot'
     | '/api/llamaparse'
+    | '/api/slide-agent'
     | '/api/slide-analysis'
     | '/auth/callback'
     | '/profile/$username'
     | '/t/$id'
     | '/v/$key'
     | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
+    | '/api/design-media/sign'
   id:
     | '__root__'
     | '/'
@@ -261,22 +330,28 @@ export interface FileRouteTypes {
     | '/home'
     | '/license'
     | '/marketplace'
+    | '/mcp'
     | '/mcp-guide'
     | '/privacypolicy'
     | '/settings'
     | '/sitemap.xml'
     | '/wiki'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/api/context-fetch'
     | '/api/context-proxy'
     | '/api/context-search'
     | '/api/context-shot'
     | '/api/llamaparse'
+    | '/api/slide-agent'
     | '/api/slide-analysis'
     | '/auth/callback'
     | '/profile/$username'
     | '/t/$id'
     | '/v/$key'
     | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
+    | '/api/design-media/sign'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -285,21 +360,27 @@ export interface RootRouteChildren {
   HomeRoute: typeof HomeRoute
   LicenseRoute: typeof LicenseRoute
   MarketplaceRoute: typeof MarketplaceRoute
+  McpRoute: typeof McpRoute
   McpGuideRoute: typeof McpGuideRoute
   PrivacypolicyRoute: typeof PrivacypolicyRoute
   SettingsRoute: typeof SettingsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WikiRoute: typeof WikiRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiContextFetchRoute: typeof ApiContextFetchRoute
   ApiContextProxyRoute: typeof ApiContextProxyRoute
   ApiContextSearchRoute: typeof ApiContextSearchRoute
   ApiContextShotRoute: typeof ApiContextShotRoute
   ApiLlamaparseRoute: typeof ApiLlamaparseRoute
+  ApiSlideAgentRoute: typeof ApiSlideAgentRoute
   ApiSlideAnalysisRoute: typeof ApiSlideAnalysisRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
   TIdRoute: typeof TIdRoute
   VKeyRoute: typeof VKeyRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiDesignMediaSignRoute: typeof ApiDesignMediaSignRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -339,6 +420,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketplaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mcp-guide': {
       id: '/mcp-guide'
       path: '/mcp-guide'
@@ -374,6 +462,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WikiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/context-fetch': {
       id: '/api/context-fetch'
       path: '/api/context-fetch'
@@ -407,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/api/llamaparse'
       fullPath: '/api/llamaparse'
       preLoaderRoute: typeof ApiLlamaparseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/slide-agent': {
+      id: '/api/slide-agent'
+      path: '/api/slide-agent'
+      fullPath: '/api/slide-agent'
+      preLoaderRoute: typeof ApiSlideAgentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/slide-analysis': {
@@ -451,6 +560,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/design-media/sign': {
+      id: '/api/design-media/sign'
+      path: '/api/design-media/sign'
+      fullPath: '/api/design-media/sign'
+      preLoaderRoute: typeof ApiDesignMediaSignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -470,21 +593,28 @@ const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRoute,
   LicenseRoute: LicenseRoute,
   MarketplaceRoute: MarketplaceRoute,
+  McpRoute: McpRoute,
   McpGuideRoute: McpGuideRoute,
   PrivacypolicyRoute: PrivacypolicyRoute,
   SettingsRoute: SettingsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   WikiRoute: WikiRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiContextFetchRoute: ApiContextFetchRoute,
   ApiContextProxyRoute: ApiContextProxyRoute,
   ApiContextSearchRoute: ApiContextSearchRoute,
   ApiContextShotRoute: ApiContextShotRoute,
   ApiLlamaparseRoute: ApiLlamaparseRoute,
+  ApiSlideAgentRoute: ApiSlideAgentRoute,
   ApiSlideAnalysisRoute: ApiSlideAnalysisRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
   TIdRoute: TIdRoute,
   VKeyRoute: VKeyRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiDesignMediaSignRoute: ApiDesignMediaSignRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

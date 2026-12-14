@@ -150,6 +150,9 @@ export function Toolbar() {
   const navigate = useNavigate();
 
   const [saving, setSaving] = useState(false);
+  const [assetProgress, setAssetProgress] = useState<{ completed: number; total: number } | null>(
+    null,
+  );
   const [publishing, setPublishing] = useState(false);
   const [shareLink, setShareLink] = useState<string | null>(null);
   const [publishDialogOpen, setPublishDialogOpen] = useState(false);
@@ -220,7 +223,7 @@ export function Toolbar() {
       else if (kind === "pdf") await exportPDF(n);
       else if (kind === "pptx") await exportPPTX(n);
       else if (kind === "markdown") exportMarkdown(n);
-      else if (kind === "json") exportJSON(n);
+      else if (kind === "json") await exportJSON(n);
       else await exportGIF(n);
       toast.success(`Exported .${kind.toUpperCase()}`);
     } catch (e) {
@@ -248,6 +251,7 @@ export function Toolbar() {
   const handleSave = async (): Promise<string | null> => {
     if (!user) return null;
     setSaving(true);
+    setAssetProgress(null);
     try {
       const { pages, canvasW, canvasH } = useEditor.getState();
       const saved = await saveDesign({
@@ -256,7 +260,10 @@ export function Toolbar() {
         canvas_w: canvasW,
         canvas_h: canvasH,
         pages,
+        onAssetProgress: (completed, total) =>
+          setAssetProgress(total ? { completed, total } : null),
       });
+      if (useEditor.getState().pages === pages) useEditor.setState({ pages: saved.pages });
       setDesignMeta({ id: saved.id, name: saved.name });
       setSavedAt(Date.now());
       toast.success("Design saved");
@@ -267,6 +274,7 @@ export function Toolbar() {
       return null;
     } finally {
       setSaving(false);
+      setAssetProgress(null);
     }
   };
 
@@ -521,7 +529,13 @@ export function Toolbar() {
               ) : (
                 <Save className="h-3.5 w-3.5 text-slate-500" strokeWidth={2} />
               )}
-              <span>Save</span>
+              <span>
+                {saving
+                  ? assetProgress
+                    ? `Uploading ${assetProgress.completed}/${assetProgress.total}`
+                    : "Saving…"
+                  : "Save"}
+              </span>
             </button>
           ) : (
             <Link

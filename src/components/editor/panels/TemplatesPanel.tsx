@@ -17,6 +17,7 @@ import {
 import { useEditor, type Page } from "@/store/editor";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PanelHeader } from "./TextPanel";
+import { resolveDesignMedia } from "@/lib/design-media";
 import {
   listPublicTemplates,
   listTemplateLikeCounts,
@@ -194,15 +195,20 @@ export function TemplatesPanel() {
     }
   };
 
-  const loadTemplate = (c: PublicTemplate) => {
-    useEditor.getState().loadPages(c.pages as Page[]);
-    useEditor.getState().setCanvasSize(c.canvas_w, c.canvas_h);
-    toast.success(`Loaded "${c.name}"`, {
-      action: {
-        label: "Undo",
-        onClick: () => useEditor.getState().undo(),
-      },
-    });
+  const loadTemplate = async (c: PublicTemplate) => {
+    try {
+      const pages = await resolveDesignMedia(c.pages, { type: "template", id: c.id });
+      useEditor.getState().loadPages(pages as Page[]);
+      useEditor.getState().setCanvasSize(c.canvas_w, c.canvas_h);
+      toast.success(`Loaded "${c.name}"`, {
+        action: {
+          label: "Undo",
+          onClick: () => useEditor.getState().undo(),
+        },
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not load this template's images");
+    }
   };
 
   const filteredCommunity = filterTemplates(community, {

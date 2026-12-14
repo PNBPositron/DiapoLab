@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveDesignMedia } from "@/lib/design-media";
 import { useEditor, type Page } from "@/store/editor";
 import {
   PresentationMode,
@@ -177,64 +178,84 @@ function SharedTemplate() {
     setAutoAdvance(false);
 
     (async () => {
-      if (share) {
-        type SharedRpc = (
-          fn: string,
-          args: { p_design_id: string; p_token: string },
-        ) => Promise<{
-          data: { name: string; canvas_w: number; canvas_h: number; pages: Page[] } | null;
-          error: { message: string } | null;
-        }>;
-        const { data, error: rpcError } = await (supabase.rpc as unknown as SharedRpc)(
-          "get_shared_design",
-          { p_design_id: id, p_token: share },
-        );
-        if (cancelled) return;
-        if (rpcError) {
-          setError(
-            /^could not find|does not exist|function/i.test(rpcError.message)
-              ? "Private links are not enabled on this server yet. The database function get_shared_design must be installed."
-              : rpcError.message,
+      try {
+        if (share) {
+          type SharedRpc = (
+            fn: string,
+            args: { p_design_id: string; p_token: string },
+          ) => Promise<{
+            data: { name: string; canvas_w: number; canvas_h: number; pages: Page[] } | null;
+            error: { message: string } | null;
+          }>;
+          const { data, error: rpcError } = await (supabase.rpc as unknown as SharedRpc)(
+            "get_shared_design",
+            { p_design_id: id, p_token: share },
           );
+          if (cancelled) return;
+          if (rpcError) {
+            setError(
+              /^could not find|does not exist|function/i.test(rpcError.message)
+                ? "Private links are not enabled on this server yet. The database function get_shared_design must be installed."
+                : rpcError.message,
+            );
+            return;
+          }
+          if (!data) {
+            setError("This private link is invalid or has been revoked by the owner.");
+            return;
+          }
+          const shared = data as {
+            name: string;
+            canvas_w: number;
+            canvas_h: number;
+            pages: Page[];
+          };
+          const sharedPages = await resolveDesignMedia(shared.pages, {
+            type: "share",
+            id,
+            token: share,
+          });
+          if (cancelled) return;
+          const st = useEditor.getState();
+          st.setCanvasSize(shared.canvas_w, shared.canvas_h);
+          st.loadPages(sharedPages);
+          const firstVis = sharedPages.findIndex((p) => !p.hiddenInPresent);
+          if (firstVis > 0) st.setCurrentPage(firstVis);
+          st.setDesignMeta({ id: null, name: shared.name });
+          setName(shared.name);
+          setReady(true);
+          setShareUrl(window.location.href);
           return;
         }
-        if (!data) {
-          setError("This private link is invalid or has been revoked by the owner.");
+
+        const { data, error: err } = await supabase
+          .from("public_templates")
+          .select("name, canvas_w, canvas_h, pages")
+          .eq("id", id)
+          .maybeSingle();
+        if (cancelled) return;
+        if (err || !data) {
+          setError("This shared deck doesn't exist or is no longer public.");
           return;
         }
-        const shared = data as { name: string; canvas_w: number; canvas_h: number; pages: Page[] };
+        const loadedPages = await resolveDesignMedia(data.pages as unknown as Page[], {
+          type: "template",
+          id,
+        });
+        if (cancelled) return;
         const st = useEditor.getState();
-        st.setCanvasSize(shared.canvas_w, shared.canvas_h);
-        st.loadPages(shared.pages);
-        const firstVis = shared.pages.findIndex((p) => !p.hiddenInPresent);
+        st.setCanvasSize(data.canvas_w, data.canvas_h);
+        st.loadPages(loadedPages);
+        const firstVis = loadedPages.findIndex((p) => !p.hiddenInPresent);
         if (firstVis > 0) st.setCurrentPage(firstVis);
-        st.setDesignMeta({ id: null, name: shared.name });
-        setName(shared.name);
+        st.setDesignMeta({ id: null, name: data.name });
+        setName(data.name);
         setReady(true);
         setShareUrl(window.location.href);
-        return;
+      } catch (error) {
+        if (!cancelled)
+          setError(error instanceof Error ? error.message : "Could not load slideshow media.");
       }
-
-      const { data, error: err } = await supabase
-        .from("public_templates")
-        .select("name, canvas_w, canvas_h, pages")
-        .eq("id", id)
-        .maybeSingle();
-      if (cancelled) return;
-      if (err || !data) {
-        setError("This shared deck doesn't exist or is no longer public.");
-        return;
-      }
-      const loadedPages = data.pages as unknown as Page[];
-      const st = useEditor.getState();
-      st.setCanvasSize(data.canvas_w, data.canvas_h);
-      st.loadPages(loadedPages);
-      const firstVis = loadedPages.findIndex((p) => !p.hiddenInPresent);
-      if (firstVis > 0) st.setCurrentPage(firstVis);
-      st.setDesignMeta({ id: null, name: data.name });
-      setName(data.name);
-      setReady(true);
-      setShareUrl(window.location.href);
     })();
 
     return () => {
