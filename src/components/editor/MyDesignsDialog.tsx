@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, Loader2, Trash2, Layers, FilePlus2, FolderOpen, Search } from "lucide-react";
 import { listDesigns, deleteDesign, type SavedDesign } from "@/lib/designs";
-import { useEditor } from "@/store/editor";
+import { resolveDesignMedia } from "@/lib/design-media";
+import { useEditor, type Page } from "@/store/editor";
 import { SlideThumbnail } from "./SlideThumbnail";
 import { ensureFontsForPages } from "@/lib/fontLoader";
 
@@ -17,6 +18,7 @@ export function MyDesignsDialog({
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [openingId, setOpeningId] = useState<string | null>(null);
 
   const refresh = async () => {
     setError(null);
@@ -26,10 +28,28 @@ export function MyDesignsDialog({
       const sorted = [...designs].sort(
         (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
       );
+      const firstPages = sorted.map((design) => design.pages?.[0] ?? null);
+      const resolvedPreviews = [...firstPages];
+      for (let start = 0; start < sorted.length; start += 60) {
+        const group = sorted.slice(start, start + 60);
+        const previews = await resolveDesignMedia(
+          group.map((design) => design.pages?.[0] ?? null),
+          { type: "designs", ids: group.map((design) => design.id) },
+        );
+        previews.forEach((page, index) => {
+          resolvedPreviews[start + index] = page;
+        });
+      }
+      const previewed = sorted.map((design, index) => ({
+        ...design,
+        pages: resolvedPreviews[index]
+          ? [resolvedPreviews[index] as Page, ...design.pages.slice(1)]
+          : design.pages,
+      }));
       // Preload every font family referenced by the saved designs so
       // thumbnails render with the correct fonts instead of fallbacks.
-      sorted.forEach((d) => ensureFontsForPages(d.pages as never));
-      setItems(sorted);
+      previewed.forEach((d) => ensureFontsForPages(d.pages as never));
+      setItems(previewed);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load");
     }
@@ -46,17 +66,25 @@ export function MyDesignsDialog({
     return items.filter((d) => d.name.toLowerCase().includes(q));
   }, [items, query]);
 
-  const handleOpen = (d: SavedDesign) => {
-    // Also ensure fonts before loading the design onto the canvas
-    ensureFontsForPages(d.pages as never);
-    loadDesign({
-      id: d.id,
-      name: d.name,
-      pages: d.pages,
-      canvasW: d.canvas_w,
-      canvasH: d.canvas_h,
-    });
-    onClose();
+  const handleOpen = async (d: SavedDesign) => {
+    if (openingId) return;
+    setOpeningId(d.id);
+    try {
+      const pages = await resolveDesignMedia(d.pages, { type: "design", id: d.id });
+      ensureFontsForPages(pages as never);
+      loadDesign({
+        id: d.id,
+        name: d.name,
+        pages,
+        canvasW: d.canvas_w,
+        canvasH: d.canvas_h,
+      });
+      onClose();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not open this slideshow");
+    } finally {
+      setOpeningId(null);
+    }
   };
 
   const handleDelete = async (id: string, name: string) => {

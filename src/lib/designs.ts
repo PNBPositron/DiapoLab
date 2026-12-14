@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { externalizeDesignMedia, resolveDesignMedia } from "@/lib/design-media";
 import type { Page } from "@/store/editor";
 
 type UntypedQueryResult = Promise<{ data: unknown; error: Error | null }>;
@@ -40,33 +41,58 @@ export async function saveDesign(input: {
   canvas_h: number;
   pages: Page[];
   thumbnail?: string | null;
+  onAssetProgress?: (completed: number, total: number) => void;
 }): Promise<SavedDesign> {
   const { data: userData } = await supabase.auth.getUser();
   const user = userData.user;
   if (!user) throw new Error("Not signed in");
 
+  const designId = input.id || crypto.randomUUID();
+  const { value: pages, uploadedPaths } = await externalizeDesignMedia(
+    input.pages,
+    user.id,
+    designId,
+    input.onAssetProgress,
+  );
   const payload = {
     user_id: user.id,
     name: input.name,
     canvas_w: input.canvas_w,
     canvas_h: input.canvas_h,
-    pages: input.pages as unknown as never,
+    pages: pages as unknown as never,
     thumbnail: input.thumbnail ?? null,
   };
 
-  if (input.id) {
-    const { data, error } = await supabase
-      .from("designs")
-      .update(payload)
-      .eq("id", input.id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data as unknown as SavedDesign;
+  let savedRow: SavedDesign;
+  try {
+    const result = input.id
+      ? await supabase.from("designs").update(payload).eq("id", designId).select().single()
+      : await supabase
+          .from("designs")
+          .insert({ ...payload, id: designId })
+          .select()
+          .single();
+    if (result.error) throw result.error;
+    savedRow = result.data as unknown as SavedDesign;
+  } catch (error) {
+    if (uploadedPaths.length) {
+      await supabase.storage
+        .from("presentation-media")
+        .remove(uploadedPaths)
+        .catch(() => undefined);
+    }
+    throw error;
   }
-  const { data, error } = await supabase.from("designs").insert(payload).select().single();
-  if (error) throw error;
-  return data as unknown as SavedDesign;
+
+  try {
+    const resolvedPages = await resolveDesignMedia(savedRow.pages, {
+      type: "design",
+      id: designId,
+    });
+    return { ...savedRow, pages: resolvedPages };
+  } catch {
+    return { ...savedRow, pages: input.pages };
+  }
 }
 
 export async function deleteDesign(id: string) {
@@ -162,8 +188,17 @@ export async function listPublicTemplates(): Promise<PublicTemplate[]> {
     .limit(60);
   if (error) throw error;
   const rows = (data ?? []) as unknown as PublicTemplate[];
+  if (!rows.length) return rows;
+  const previewPages = await resolveDesignMedia(
+    rows.map((row) => row.pages?.[0] ?? null),
+    { type: "templates", ids: rows.map((row) => row.id) },
+  );
+  const withPreviews = rows.map((row, index) => ({
+    ...row,
+    pages: previewPages[index] ? [previewPages[index] as Page, ...row.pages.slice(1)] : row.pages,
+  }));
   const ids = [...new Set(rows.map((row) => row.user_id))];
-  if (!ids.length) return rows;
+  if (!ids.length) return withPreviews;
   const { data: profiles } = await untypedSupabase.rpc("get_creator_profiles", { _ids: ids });
   const profileRows = (profiles ?? []) as Array<
     NonNullable<PublicTemplate["creator_profile"]> & { id: string }
@@ -171,7 +206,7 @@ export async function listPublicTemplates(): Promise<PublicTemplate[]> {
   const byId = new Map<string, NonNullable<PublicTemplate["creator_profile"]>>(
     profileRows.map((profile) => [profile.id, profile]),
   );
-  return rows.map((row) => ({ ...row, creator_profile: byId.get(row.user_id) ?? null }));
+  return withPreviews.map((row) => ({ ...row, creator_profile: byId.get(row.user_id) ?? null }));
 }
 
 export async function publishAsTemplate(input: {
@@ -184,20 +219,37 @@ export async function publishAsTemplate(input: {
   const { data: userData } = await supabase.auth.getUser();
   const user = userData.user;
   if (!user) throw new Error("Not signed in");
-  const { data, error } = await supabase
-    .from("public_templates")
-    .insert({
-      user_id: user.id,
-      name: input.name,
-      canvas_w: input.canvas_w,
-      canvas_h: input.canvas_h,
-      pages: input.pages as unknown as never,
-      thumbnail: input.thumbnail ?? null,
-    })
-    .select()
-    .single();
-  if (error) throw error;
-  return data as unknown as PublicTemplate;
+  const templateId = crypto.randomUUID();
+  const { value: pages, uploadedPaths } = await externalizeDesignMedia(
+    input.pages,
+    user.id,
+    `template-${templateId}`,
+  );
+  try {
+    const { data, error } = await supabase
+      .from("public_templates")
+      .insert({
+        id: templateId,
+        user_id: user.id,
+        name: input.name,
+        canvas_w: input.canvas_w,
+        canvas_h: input.canvas_h,
+        pages: pages as unknown as never,
+        thumbnail: input.thumbnail ?? null,
+      })
+      .select()
+      .single();
+    if (error) throw error;
+    return data as unknown as PublicTemplate;
+  } catch (error) {
+    if (uploadedPaths.length) {
+      await supabase.storage
+        .from("presentation-media")
+        .remove(uploadedPaths)
+        .catch(() => undefined);
+    }
+    throw error;
+  }
 }
 
 export async function listMyPublicTemplates(): Promise<PublicTemplate[]> {
