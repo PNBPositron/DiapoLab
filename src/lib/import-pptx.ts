@@ -540,14 +540,81 @@ const PRST_TO_KIND: Record<string, ShapeKind> = {
   bracePair: "curly_brace",
 };
 
+function customRoundedRectRadius(sp: Element, box: Partial<Xfrm>): number | undefined {
+  const geom = firstChildByLocal(sp, "custGeom");
+  const pathList = geom ? directChild(geom, "pathLst") : null;
+  const paths = pathList ? directChildren(pathList, "path") : [];
+  if (paths.length !== 1) return undefined;
+
+  const path = paths[0];
+  const pathWidth = Number(path.getAttribute("w"));
+  const pathHeight = Number(path.getAttribute("h"));
+  if (
+    !Number.isFinite(pathWidth) ||
+    !Number.isFinite(pathHeight) ||
+    pathWidth <= 0 ||
+    pathHeight <= 0
+  ) {
+    return undefined;
+  }
+
+  const commands = Array.from(path.children);
+  const moves = commands.filter((command) => command.localName === "moveTo");
+  const lines = commands.filter((command) => command.localName === "lnTo");
+  const curves = commands.filter((command) => command.localName === "cubicBezTo");
+  if (moves.length !== 1 || lines.length !== 4 || curves.length < 4 || curves.length > 8) {
+    return undefined;
+  }
+
+  const movePoint = firstChildByLocal(moves[0], "pt");
+  const topEdgePoint = firstChildByLocal(lines[0], "pt");
+  const finalTopCornerCurve = commands
+    .slice(commands.indexOf(lines[0]) + 1, commands.indexOf(lines[1]))
+    .filter((command) => command.localName === "cubicBezTo")
+    .at(-1);
+  const topCornerPoint = finalTopCornerCurve
+    ? Array.from(finalTopCornerCurve.getElementsByTagName("*"))
+        .filter((point) => point.localName === "pt")
+        .at(-1)
+    : null;
+  if (!movePoint || !topEdgePoint || !topCornerPoint) return undefined;
+
+  const startX = Number(movePoint.getAttribute("x"));
+  const startY = Number(movePoint.getAttribute("y"));
+  const topEdgeX = Number(topEdgePoint.getAttribute("x"));
+  const cornerY = Number(topCornerPoint.getAttribute("y"));
+  const radiusX = Math.min(startX, pathWidth - topEdgeX);
+  if (
+    !Number.isFinite(radiusX) ||
+    !Number.isFinite(cornerY) ||
+    startY !== 0 ||
+    radiusX <= 0 ||
+    cornerY <= 0 ||
+    Math.abs(radiusX - cornerY) > Math.max(2, pathWidth * 0.01)
+  ) {
+    return undefined;
+  }
+
+  const width = box.width ?? 0;
+  const height = box.height ?? 0;
+  if (width <= 0 || height <= 0) return undefined;
+  return Math.round(Math.min((radiusX / pathWidth) * width, (cornerY / pathHeight) * height));
+}
+
 function parseShapeKind(
   sp: Element,
   flipH?: boolean,
   flipV?: boolean,
+  box?: Partial<Xfrm>,
 ): { kind: ShapeKind; prst: string | null } {
   const geom = firstChildByLocal(sp, "prstGeom");
   const prst = geom?.getAttribute("prst") ?? null;
-  let kind: ShapeKind = prst ? (PRST_TO_KIND[prst] ?? "rect") : "rect";
+  const customRoundedRect = !prst && box ? customRoundedRectRadius(sp, box) : undefined;
+  let kind: ShapeKind = prst
+    ? (PRST_TO_KIND[prst] ?? "rect")
+    : customRoundedRect !== undefined
+      ? "rounded_rect"
+      : "rect";
   if (flipH) {
     if (kind === "arrow") kind = "arrow_left";
     else if (kind === "arrow_left") kind = "arrow";
@@ -556,19 +623,19 @@ function parseShapeKind(
     if (kind === "arrow_up") kind = "arrow_down";
     else if (kind === "arrow_down") kind = "arrow_up";
   }
-  return { kind, prst };
+  return { kind, prst: prst ?? (customRoundedRect !== undefined ? "roundRect" : null) };
 }
 
 function roundRectRadius(sp: Element, box: Partial<Xfrm>): number | undefined {
   const geom = firstChildByLocal(sp, "prstGeom");
   const prst = geom?.getAttribute("prst");
+  if (!geom || !prst) return customRoundedRectRadius(sp, box);
   if (
-    !prst ||
     !["roundRect", "round1Rect", "round2SameRect", "round2DiagRect", "snipRoundRect"].includes(prst)
   ) {
     return undefined;
   }
-  const gd = Array.from(geom!.getElementsByTagName("*")).find((e) => e.localName === "gd");
+  const gd = Array.from(geom.getElementsByTagName("*")).find((e) => e.localName === "gd");
   const m = gd?.getAttribute("fmla")?.match(/val\s+(\d+)/);
   const pct = m ? Number(m[1]) / 100000 : 1 / 6;
   const min = Math.min(box.width ?? 100, box.height ?? 60);
@@ -1523,7 +1590,7 @@ async function convertLeafNodes(params: {
         if (rid && box) {
           const src = await mediaToDataUrl(zip, rid, partPath, rels);
           if (src) {
-            const { kind } = parseShapeKind(node, box.flipH, box.flipV);
+            const { kind } = parseShapeKind(node, box.flipH, box.flipV, box);
             const cornerRadius = roundRectRadius(node, box);
             push(
               newImage(src, {
@@ -1572,7 +1639,7 @@ async function convertLeafNodes(params: {
         : (solidColor?.css ?? parsedGrad?.fallbackHex ?? refFillColor?.css ?? "transparent");
       const hasFill =
         !noFill && (Boolean(solidColor) || Boolean(parsedGrad) || Boolean(refFillColor));
-      const { kind, prst } = parseShapeKind(node, box.flipH, box.flipV);
+      const { kind, prst } = parseShapeKind(node, box.flipH, box.flipV, box);
       const cornerRadius = roundRectRadius(node, box);
       const shadow = parseOuterShadow(spPr, ctx);
 
@@ -1785,7 +1852,7 @@ async function convertLeafNodes(params: {
         const spPr = directChild(node, "spPr");
         const shadow = parseOuterShadow(spPr, ctx);
         const cornerRadius = roundRectRadius(node, box);
-        const { kind } = parseShapeKind(node);
+        const { kind } = parseShapeKind(node, box.flipH, box.flipV, box);
         push(
           newImage(src, {
             ...box,
