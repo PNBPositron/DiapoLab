@@ -17,6 +17,7 @@ import {
   type SlideTransition,
 } from "@/store/editor";
 import { useSettings } from "@/store/settings";
+import { registerCustomFont } from "@/lib/fontLoader";
 import type { ThemeTokens } from "@/lib/themes";
 
 /* PPTX import: unzip the deck, resolve theme/master/layout inheritance, read
@@ -561,7 +562,12 @@ function parseShapeKind(
 function roundRectRadius(sp: Element, box: Partial<Xfrm>): number | undefined {
   const geom = firstChildByLocal(sp, "prstGeom");
   const prst = geom?.getAttribute("prst");
-  if (prst !== "roundRect" && prst !== "round1Rect" && prst !== "round2SameRect") return undefined;
+  if (
+    !prst ||
+    !["roundRect", "round1Rect", "round2SameRect", "round2DiagRect", "snipRoundRect"].includes(prst)
+  ) {
+    return undefined;
+  }
   const gd = Array.from(geom!.getElementsByTagName("*")).find((e) => e.localName === "gd");
   const m = gd?.getAttribute("fmla")?.match(/val\s+(\d+)/);
   const pct = m ? Number(m[1]) / 100000 : 1 / 6;
@@ -1524,7 +1530,7 @@ async function convertLeafNodes(params: {
                 ...box,
                 fit: "cover",
                 ...(kind !== "rect" && kind !== "rounded_rect" ? { maskShape: kind } : {}),
-                ...(cornerRadius ? { cornerRadius } : {}),
+                ...(cornerRadius !== undefined ? { cornerRadius } : {}),
               }),
             );
             continue;
@@ -1588,7 +1594,7 @@ async function convertLeafNodes(params: {
             stroke: strokeColor?.css ?? "transparent",
             strokeWidth,
             ...(strokeStyle ? { strokeStyle } : {}),
-            ...(cornerRadius ? { cornerRadius } : {}),
+            ...(cornerRadius !== undefined ? { cornerRadius } : {}),
             ...(shadow ? { shadow } : {}),
           }),
         );
@@ -1682,7 +1688,7 @@ async function convertLeafNodes(params: {
             stroke: strokeColor?.css ?? "transparent",
             strokeWidth,
             ...(strokeStyle ? { strokeStyle } : {}),
-            ...(cornerRadius ? { cornerRadius } : {}),
+            ...(cornerRadius !== undefined ? { cornerRadius } : {}),
             ...(shadow ? { shadow } : {}),
           }),
         );
@@ -1695,7 +1701,7 @@ async function convertLeafNodes(params: {
             stroke: strokeColor?.css ?? "transparent",
             strokeWidth,
             ...(strokeStyle ? { strokeStyle } : {}),
-            ...(cornerRadius ? { cornerRadius } : {}),
+            ...(cornerRadius !== undefined ? { cornerRadius } : {}),
             ...(shadow ? { shadow } : {}),
           }),
         );
@@ -1788,7 +1794,7 @@ async function convertLeafNodes(params: {
             ...(box.flipH ? { flipX: true } : {}),
             ...(box.flipV ? { flipY: true } : {}),
             ...(shadow ? { shadow } : {}),
-            ...(cornerRadius ? { cornerRadius } : {}),
+            ...(cornerRadius !== undefined ? { cornerRadius } : {}),
             ...(kind !== "rect" && kind !== "rounded_rect" ? { maskShape: kind } : {}),
           }),
         );
@@ -1813,6 +1819,63 @@ async function convertLeafNodes(params: {
 /* Main Importer                                                              */
 /* -------------------------------------------------------------------------- */
 
+function rawFontDataUrl(bytes: Uint8Array): string | null {
+  const signature = String.fromCharCode(...bytes.slice(0, 4));
+  const mime =
+    signature === "OTTO" || signature === "true" || signature === "typ1"
+      ? "font/otf"
+      : bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0
+        ? "font/ttf"
+        : signature === "wOFF"
+          ? "font/woff"
+          : signature === "wOF2"
+            ? "font/woff2"
+            : null;
+  if (!mime) return null;
+
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return `data:${mime};base64,${btoa(binary)}`;
+}
+
+async function loadEmbeddedFonts(
+  zip: JSZip,
+  presentation: Document,
+  rels: Map<string, string>,
+): Promise<void> {
+  const fontList = firstChildByLocal(presentation.documentElement, "embeddedFontLst");
+  if (!fontList) return;
+
+  const settings = useSettings.getState();
+  for (const embedded of directChildren(fontList, "embeddedFont")) {
+    const font = directChild(embedded, "font");
+    const family = font?.getAttribute("typeface")?.trim();
+    if (!family) continue;
+    const variant = directChild(embedded, "regular") ?? directChild(embedded, "bold");
+    const relId = variant?.getAttribute("r:id");
+    const target = relId ? rels.get(relId) : undefined;
+    if (!target) continue;
+
+    const path = resolveRelPath("ppt/presentation.xml", target);
+    const entry = zip.file(path);
+    if (!entry) continue;
+    const bytes = await entry.async("uint8array");
+    if (bytes.length === 0 || bytes.length > 3_000_000) continue;
+    const dataUrl = rawFontDataUrl(bytes);
+    if (!dataUrl) continue;
+
+    const existing = settings.customFonts.find(
+      (item) => item.name.toLowerCase() === family.toLowerCase(),
+    );
+    if (existing) continue;
+    settings.addCustomFont({ id: `pptx-${uid()}`, name: family, dataUrl });
+    await registerCustomFont(family, dataUrl);
+  }
+}
+
 export async function importPPTXFile(file: File): Promise<void> {
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
   const defaultTheme = await parseTheme(zip, "ppt/theme/theme1.xml");
@@ -1830,6 +1893,7 @@ export async function importPPTXFile(file: File): Promise<void> {
   }
 
   const presRels = await parseRels(zip, "ppt/presentation.xml");
+  await loadEmbeddedFonts(zip, presDoc, presRels);
   const slideIds = Array.from(presDoc.getElementsByTagName("*")).filter(
     (el) => el.localName === "sldId",
   );
