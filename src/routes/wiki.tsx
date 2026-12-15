@@ -64,7 +64,7 @@ export const Route = createFileRoute("/wiki")({
               name: "Where are my designs stored?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Locally in your browser, and in your account when you sign in. Publish or share to move them onto the server.",
+                text: "Locally in your browser, and in your account when you sign in. Publish or share to move them onto the server. Images are uploaded separately from the deck JSON, so media-heavy designs stay light.",
               },
             },
             {
@@ -754,7 +754,11 @@ function Wiki() {
             <p className="mt-2">
               <Plug className="mr-1 inline size-3.5 text-blue-500" />
               <strong>Cloud saving</strong> — sign in to save your designs online and reopen them
-              from the Projects panel on any device.
+              from the Projects panel on any device. When a design is saved online, its images are
+              uploaded to private storage and referenced from the deck instead of being embedded in
+              the JSON (each image up to 25 MB), so media-heavy designs stay light. Saved blocks,
+              published templates and private share links all serve those images through short-lived
+              signed links.
             </p>
           </Section>
 
@@ -769,7 +773,8 @@ function Wiki() {
             </Faq>
             <Faq q="Where are my designs stored?">
               Locally in your browser, and in your account when you sign in. Publish or share to
-              move them onto the server.
+              move them onto the server. Images are uploaded separately from the deck JSON, so
+              media-heavy designs stay light.
             </Faq>
             <Faq q="Can I import and export PowerPoint files?">
               Yes. The import button brings a .pptx into the editor, and the Export menu writes
