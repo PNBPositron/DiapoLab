@@ -2009,6 +2009,34 @@ export function CanvasElement({
           );
         })()}
 
+      {element.overlayImage && (
+        <img
+          src={element.overlayImage}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            opacity: element.overlayImageOpacity ?? 0.85,
+            mixBlendMode: (element.overlayImageBlendMode ??
+              "normal") as React.CSSProperties["mixBlendMode"],
+            pointerEvents: "none",
+            borderRadius: element.type === "image" ? element.cornerRadius : undefined,
+            clipPath:
+              element.type === "image"
+                ? (maskClipPath(element.maskShape) ??
+                  (maskPath ? `url("#img-mask-${element.id}")` : undefined))
+                : maskPath
+                  ? `url("#el-mask-${element.id}")`
+                  : undefined,
+          }}
+        />
+      )}
+
       {element.hideInPresent && !preview && !presenting && (
         <div
           className="editor-only-badge"
