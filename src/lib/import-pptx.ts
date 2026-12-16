@@ -17,6 +17,7 @@ import {
   type SlideTransition,
 } from "@/store/editor";
 import { useSettings } from "@/store/settings";
+import { registerCustomFont } from "@/lib/fontLoader";
 import type { ThemeTokens } from "@/lib/themes";
 
 /* PPTX import: unzip the deck, resolve theme/master/layout inheritance, read
@@ -539,14 +540,81 @@ const PRST_TO_KIND: Record<string, ShapeKind> = {
   bracePair: "curly_brace",
 };
 
+function customRoundedRectRadius(sp: Element, box: Partial<Xfrm>): number | undefined {
+  const geom = firstChildByLocal(sp, "custGeom");
+  const pathList = geom ? directChild(geom, "pathLst") : null;
+  const paths = pathList ? directChildren(pathList, "path") : [];
+  if (paths.length !== 1) return undefined;
+
+  const path = paths[0];
+  const pathWidth = Number(path.getAttribute("w"));
+  const pathHeight = Number(path.getAttribute("h"));
+  if (
+    !Number.isFinite(pathWidth) ||
+    !Number.isFinite(pathHeight) ||
+    pathWidth <= 0 ||
+    pathHeight <= 0
+  ) {
+    return undefined;
+  }
+
+  const commands = Array.from(path.children);
+  const moves = commands.filter((command) => command.localName === "moveTo");
+  const lines = commands.filter((command) => command.localName === "lnTo");
+  const curves = commands.filter((command) => command.localName === "cubicBezTo");
+  if (moves.length !== 1 || lines.length !== 4 || curves.length < 4 || curves.length > 8) {
+    return undefined;
+  }
+
+  const movePoint = firstChildByLocal(moves[0], "pt");
+  const topEdgePoint = firstChildByLocal(lines[0], "pt");
+  const finalTopCornerCurve = commands
+    .slice(commands.indexOf(lines[0]) + 1, commands.indexOf(lines[1]))
+    .filter((command) => command.localName === "cubicBezTo")
+    .at(-1);
+  const topCornerPoint = finalTopCornerCurve
+    ? Array.from(finalTopCornerCurve.getElementsByTagName("*"))
+        .filter((point) => point.localName === "pt")
+        .at(-1)
+    : null;
+  if (!movePoint || !topEdgePoint || !topCornerPoint) return undefined;
+
+  const startX = Number(movePoint.getAttribute("x"));
+  const startY = Number(movePoint.getAttribute("y"));
+  const topEdgeX = Number(topEdgePoint.getAttribute("x"));
+  const cornerY = Number(topCornerPoint.getAttribute("y"));
+  const radiusX = Math.min(startX, pathWidth - topEdgeX);
+  if (
+    !Number.isFinite(radiusX) ||
+    !Number.isFinite(cornerY) ||
+    startY !== 0 ||
+    radiusX <= 0 ||
+    cornerY <= 0 ||
+    Math.abs(radiusX - cornerY) > Math.max(2, pathWidth * 0.01)
+  ) {
+    return undefined;
+  }
+
+  const width = box.width ?? 0;
+  const height = box.height ?? 0;
+  if (width <= 0 || height <= 0) return undefined;
+  return Math.round(Math.min((radiusX / pathWidth) * width, (cornerY / pathHeight) * height));
+}
+
 function parseShapeKind(
   sp: Element,
   flipH?: boolean,
   flipV?: boolean,
+  box?: Partial<Xfrm>,
 ): { kind: ShapeKind; prst: string | null } {
   const geom = firstChildByLocal(sp, "prstGeom");
   const prst = geom?.getAttribute("prst") ?? null;
-  let kind: ShapeKind = prst ? (PRST_TO_KIND[prst] ?? "rect") : "rect";
+  const customRoundedRect = !prst && box ? customRoundedRectRadius(sp, box) : undefined;
+  let kind: ShapeKind = prst
+    ? (PRST_TO_KIND[prst] ?? "rect")
+    : customRoundedRect !== undefined
+      ? "rounded_rect"
+      : "rect";
   if (flipH) {
     if (kind === "arrow") kind = "arrow_left";
     else if (kind === "arrow_left") kind = "arrow";
@@ -555,14 +623,19 @@ function parseShapeKind(
     if (kind === "arrow_up") kind = "arrow_down";
     else if (kind === "arrow_down") kind = "arrow_up";
   }
-  return { kind, prst };
+  return { kind, prst: prst ?? (customRoundedRect !== undefined ? "roundRect" : null) };
 }
 
 function roundRectRadius(sp: Element, box: Partial<Xfrm>): number | undefined {
   const geom = firstChildByLocal(sp, "prstGeom");
   const prst = geom?.getAttribute("prst");
-  if (prst !== "roundRect" && prst !== "round1Rect" && prst !== "round2SameRect") return undefined;
-  const gd = Array.from(geom!.getElementsByTagName("*")).find((e) => e.localName === "gd");
+  if (!geom || !prst) return customRoundedRectRadius(sp, box);
+  if (
+    !["roundRect", "round1Rect", "round2SameRect", "round2DiagRect", "snipRoundRect"].includes(prst)
+  ) {
+    return undefined;
+  }
+  const gd = Array.from(geom.getElementsByTagName("*")).find((e) => e.localName === "gd");
   const m = gd?.getAttribute("fmla")?.match(/val\s+(\d+)/);
   const pct = m ? Number(m[1]) / 100000 : 1 / 6;
   const min = Math.min(box.width ?? 100, box.height ?? 60);
@@ -1327,23 +1400,29 @@ function parseEntranceTimings(
   for (const el of Array.from(doc.getElementsByTagName("*"))) {
     if (el.localName !== "cTn" || el.getAttribute("presetClass") !== "entr") continue;
     const preset = Number(el.getAttribute("presetID") ?? 0);
-    if (preset === 1) continue;
     const subtype = Number(el.getAttribute("presetSubtype") ?? 0);
     let animation: ElementAnimation = "fade-up";
-    if (preset === 2) {
+    if (preset === 1) animation = "pop";
+    else if (preset === 2) {
       animation =
-        subtype === 4
+        subtype === 1
           ? "move-up"
-          : subtype === 1
+          : subtype === 4
             ? "move-down"
             : subtype === 2
               ? "move-right"
               : subtype === 8
                 ? "move-left"
                 : "fade-up";
-    } else if (preset === 16) animation = "pop";
-    else if (preset === 23) animation = "flip-in";
-    else if (preset === 26) animation = "spin-in";
+    } else if (preset === 9) animation = "blur-in";
+    else if (preset === 10) animation = "fade-up";
+    else if (preset === 13) animation = "pop";
+    else if (preset === 16) animation = "flip-in";
+    else if (preset === 20 || preset === 21) animation = "spin-in";
+    else if (preset === 22) animation = "fade-up";
+    else if (preset === 23) animation = "pop";
+    else if (preset === 26) animation = "bounce-in";
+    else if (preset === 30) animation = "flip-in";
     let delay = 0;
     const st = directChild(el, "stCondLst");
     const cond = st ? directChild(st, "cond") : null;
@@ -1517,14 +1596,14 @@ async function convertLeafNodes(params: {
         if (rid && box) {
           const src = await mediaToDataUrl(zip, rid, partPath, rels);
           if (src) {
-            const { kind } = parseShapeKind(node, box.flipH, box.flipV);
+            const { kind } = parseShapeKind(node, box.flipH, box.flipV, box);
             const cornerRadius = roundRectRadius(node, box);
             push(
               newImage(src, {
                 ...box,
                 fit: "cover",
                 ...(kind !== "rect" && kind !== "rounded_rect" ? { maskShape: kind } : {}),
-                ...(cornerRadius ? { cornerRadius } : {}),
+                ...(cornerRadius !== undefined ? { cornerRadius } : {}),
               }),
             );
             continue;
@@ -1566,7 +1645,7 @@ async function convertLeafNodes(params: {
         : (solidColor?.css ?? parsedGrad?.fallbackHex ?? refFillColor?.css ?? "transparent");
       const hasFill =
         !noFill && (Boolean(solidColor) || Boolean(parsedGrad) || Boolean(refFillColor));
-      const { kind, prst } = parseShapeKind(node, box.flipH, box.flipV);
+      const { kind, prst } = parseShapeKind(node, box.flipH, box.flipV, box);
       const cornerRadius = roundRectRadius(node, box);
       const shadow = parseOuterShadow(spPr, ctx);
 
@@ -1588,7 +1667,7 @@ async function convertLeafNodes(params: {
             stroke: strokeColor?.css ?? "transparent",
             strokeWidth,
             ...(strokeStyle ? { strokeStyle } : {}),
-            ...(cornerRadius ? { cornerRadius } : {}),
+            ...(cornerRadius !== undefined ? { cornerRadius } : {}),
             ...(shadow ? { shadow } : {}),
           }),
         );
@@ -1682,7 +1761,7 @@ async function convertLeafNodes(params: {
             stroke: strokeColor?.css ?? "transparent",
             strokeWidth,
             ...(strokeStyle ? { strokeStyle } : {}),
-            ...(cornerRadius ? { cornerRadius } : {}),
+            ...(cornerRadius !== undefined ? { cornerRadius } : {}),
             ...(shadow ? { shadow } : {}),
           }),
         );
@@ -1695,7 +1774,7 @@ async function convertLeafNodes(params: {
             stroke: strokeColor?.css ?? "transparent",
             strokeWidth,
             ...(strokeStyle ? { strokeStyle } : {}),
-            ...(cornerRadius ? { cornerRadius } : {}),
+            ...(cornerRadius !== undefined ? { cornerRadius } : {}),
             ...(shadow ? { shadow } : {}),
           }),
         );
@@ -1779,7 +1858,7 @@ async function convertLeafNodes(params: {
         const spPr = directChild(node, "spPr");
         const shadow = parseOuterShadow(spPr, ctx);
         const cornerRadius = roundRectRadius(node, box);
-        const { kind } = parseShapeKind(node);
+        const { kind } = parseShapeKind(node, box.flipH, box.flipV, box);
         push(
           newImage(src, {
             ...box,
@@ -1788,7 +1867,7 @@ async function convertLeafNodes(params: {
             ...(box.flipH ? { flipX: true } : {}),
             ...(box.flipV ? { flipY: true } : {}),
             ...(shadow ? { shadow } : {}),
-            ...(cornerRadius ? { cornerRadius } : {}),
+            ...(cornerRadius !== undefined ? { cornerRadius } : {}),
             ...(kind !== "rect" && kind !== "rounded_rect" ? { maskShape: kind } : {}),
           }),
         );
@@ -1813,6 +1892,63 @@ async function convertLeafNodes(params: {
 /* Main Importer                                                              */
 /* -------------------------------------------------------------------------- */
 
+function rawFontDataUrl(bytes: Uint8Array): string | null {
+  const signature = String.fromCharCode(...bytes.slice(0, 4));
+  const mime =
+    signature === "OTTO" || signature === "true" || signature === "typ1"
+      ? "font/otf"
+      : bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0
+        ? "font/ttf"
+        : signature === "wOFF"
+          ? "font/woff"
+          : signature === "wOF2"
+            ? "font/woff2"
+            : null;
+  if (!mime) return null;
+
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return `data:${mime};base64,${btoa(binary)}`;
+}
+
+async function loadEmbeddedFonts(
+  zip: JSZip,
+  presentation: Document,
+  rels: Map<string, string>,
+): Promise<void> {
+  const fontList = firstChildByLocal(presentation.documentElement, "embeddedFontLst");
+  if (!fontList) return;
+
+  const settings = useSettings.getState();
+  for (const embedded of directChildren(fontList, "embeddedFont")) {
+    const font = directChild(embedded, "font");
+    const family = font?.getAttribute("typeface")?.trim();
+    if (!family) continue;
+    const variant = directChild(embedded, "regular") ?? directChild(embedded, "bold");
+    const relId = variant?.getAttribute("r:id");
+    const target = relId ? rels.get(relId) : undefined;
+    if (!target) continue;
+
+    const path = resolveRelPath("ppt/presentation.xml", target);
+    const entry = zip.file(path);
+    if (!entry) continue;
+    const bytes = await entry.async("uint8array");
+    if (bytes.length === 0 || bytes.length > 3_000_000) continue;
+    const dataUrl = rawFontDataUrl(bytes);
+    if (!dataUrl) continue;
+
+    const existing = settings.customFonts.find(
+      (item) => item.name.toLowerCase() === family.toLowerCase(),
+    );
+    if (existing) continue;
+    settings.addCustomFont({ id: `pptx-${uid()}`, name: family, dataUrl });
+    await registerCustomFont(family, dataUrl);
+  }
+}
+
 export async function importPPTXFile(file: File): Promise<void> {
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
   const defaultTheme = await parseTheme(zip, "ppt/theme/theme1.xml");
@@ -1830,6 +1966,7 @@ export async function importPPTXFile(file: File): Promise<void> {
   }
 
   const presRels = await parseRels(zip, "ppt/presentation.xml");
+  await loadEmbeddedFonts(zip, presDoc, presRels);
   const slideIds = Array.from(presDoc.getElementsByTagName("*")).filter(
     (el) => el.localName === "sldId",
   );

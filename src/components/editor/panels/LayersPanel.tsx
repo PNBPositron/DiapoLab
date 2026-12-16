@@ -42,7 +42,7 @@ const OVERLAY_BLEND_MODES = [
   { value: "darken", label: "Darken" },
 ] as const;
 
-type OverlayPlacement = "cover" | "contain" | "center";
+type OverlayPlacement = "cover" | "contain" | "center" | "element";
 type OverlayOrder = "top" | "above";
 
 const readFileAsDataUrl = (file: File): Promise<string> =>
@@ -159,6 +159,20 @@ export function LayersPanel() {
   const isBottommost = activeEl ? elements[0]?.id === activeEl.id : false;
 
   const insertOverlayFromSrc = (src: string, rawName?: string) => {
+    if (placement === "element") {
+      if (!activeEl) {
+        setError("Select an element before adding an element-only overlay.");
+        return;
+      }
+      update(activeEl.id, {
+        overlayImage: src,
+        overlayImageOpacity: Math.max(0.05, Math.min(1, opacityPct / 100)),
+        overlayImageBlendMode: blendMode === "normal" ? undefined : blendMode,
+      } as never);
+      setOverlayOpen(false);
+      return;
+    }
+
     const cleanName = rawName ? stripExt(rawName) : "";
     const layerName = cleanName ? `Overlay · ${cleanName}` : "Overlay image";
     const size = Math.min(480, Math.round(Math.min(canvasW, canvasH) * 0.6));
@@ -311,11 +325,20 @@ export function LayersPanel() {
               <SegmentedControl
                 label="Overlay coverage"
                 value={placement}
-                onChange={setPlacement}
+                onChange={(value) => setPlacement(value as OverlayPlacement)}
                 options={[
                   { value: "cover", label: "Full slide", title: "Cover entire slide" },
                   { value: "contain", label: "Fit slide", title: "Fit inside slide bounds" },
                   { value: "center", label: "Centered", title: "Insert centered overlay" },
+                  ...(activeEl
+                    ? [
+                        {
+                          value: "element",
+                          label: "Selected element",
+                          title: "Apply only to the selected element",
+                        },
+                      ]
+                    : []),
                 ]}
               />
             </div>
@@ -585,6 +608,61 @@ export function LayersPanel() {
               />
             </label>
           </div>
+        </div>
+      )}
+
+      {activeEl?.overlayImage && (
+        <div className="space-y-2 rounded-lg border border-slate-200/90 bg-slate-50/70 p-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              Element overlay
+            </span>
+            <button
+              type="button"
+              onClick={() => update(activeEl.id, { overlayImage: undefined } as never)}
+              className="rounded border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-rose-600 hover:border-rose-300 hover:bg-rose-50"
+            >
+              Remove
+            </button>
+          </div>
+          <label className="space-y-1">
+            <span className="flex items-center justify-between text-[10px] text-slate-500">
+              <span>Opacity</span>
+              <span className="font-mono tabular-nums text-slate-600">
+                {Math.round((activeEl.overlayImageOpacity ?? 0.85) * 100)}%
+              </span>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round((activeEl.overlayImageOpacity ?? 0.85) * 100)}
+              onChange={(e) =>
+                update(activeEl.id, { overlayImageOpacity: Number(e.target.value) / 100 } as never)
+              }
+              aria-label="Element overlay opacity"
+              className="w-full accent-blue-600"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="block text-[10px] text-slate-500">Blend mode</span>
+            <select
+              value={activeEl.overlayImageBlendMode ?? "normal"}
+              onChange={(e) =>
+                update(activeEl.id, {
+                  overlayImageBlendMode: e.target.value === "normal" ? undefined : e.target.value,
+                } as never)
+              }
+              className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500"
+            >
+              {OVERLAY_BLEND_MODES.map((mode) => (
+                <option key={mode.value} value={mode.value}>
+                  {mode.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       )}
 

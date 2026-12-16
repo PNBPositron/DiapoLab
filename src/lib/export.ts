@@ -416,6 +416,7 @@ function entranceTimingXml(effects: Array<{ spid: string; delay: number }>): str
  *  no real OOXML equivalent fall back to a plain rect so nothing is lost. */
 const PPTX_SHAPES: Record<string, string> = {
   rect: "rect",
+  rounded_rect: "roundRect",
   circle: "ellipse",
   capsule: "roundRect",
   ring: "donut",
@@ -532,7 +533,7 @@ export async function exportPPTX(name: string) {
             ...(element.stroke === "transparent" ? { transparency: 100 } : {}),
           },
           rotate: element.rotation,
-          ...(element.shape === "rect" && element.cornerRadius
+          ...((element.shape === "rect" || element.shape === "rounded_rect") && element.cornerRadius
             ? { rectRadius: element.cornerRadius / 96 }
             : {}),
           ...(element.shadow ? { shadow: pptxShadow(element.shadow) } : {}),

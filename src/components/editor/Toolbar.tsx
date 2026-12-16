@@ -413,7 +413,7 @@ export function Toolbar() {
                 className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
               >
                 <Upload className="h-3.5 w-3.5 text-slate-500" />
-                <span>Import .json / .pptx</span>
+                <span>Import .json / Canva PPTX</span>
               </button>
             </div>
           )}
@@ -455,7 +455,7 @@ export function Toolbar() {
         <div className="hidden items-center gap-0.5 rounded-md border border-slate-200 bg-white p-0.5 sm:flex">
           <button
             onClick={() => importRef.current?.click()}
-            title="Import .json design or .pptx deck"
+            title="Import a Canva-exported PPTX or .json deck"
             aria-label="Import file"
             className="flex h-7 w-7 items-center justify-center rounded text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >

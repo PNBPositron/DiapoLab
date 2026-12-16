@@ -2009,6 +2009,45 @@ export function CanvasElement({
           );
         })()}
 
+      {element.type === "shape" && element.overlayImage && (
+        <svg aria-hidden="true" width={0} height={0} style={{ position: "absolute" }}>
+          <defs>
+            <clipPath id={`shape-overlay-${element.id}`} clipPathUnits="objectBoundingBox">
+              <path d={pathFor(element.shape) ?? undefined} transform="scale(0.01)" />
+            </clipPath>
+          </defs>
+        </svg>
+      )}
+      {element.overlayImage && (
+        <img
+          src={element.overlayImage}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            opacity: element.overlayImageOpacity ?? 0.85,
+            mixBlendMode: (element.overlayImageBlendMode ??
+              "normal") as React.CSSProperties["mixBlendMode"],
+            pointerEvents: "none",
+            borderRadius: element.type === "image" ? element.cornerRadius : undefined,
+            clipPath:
+              element.type === "shape"
+                ? `url("#shape-overlay-${element.id}")`
+                : element.type === "image"
+                  ? (maskClipPath(element.maskShape) ??
+                    (maskPath ? `url("#img-mask-${element.id}")` : undefined))
+                  : maskPath
+                    ? `url("#el-mask-${element.id}")`
+                    : undefined,
+          }}
+        />
+      )}
+
       {element.hideInPresent && !preview && !presenting && (
         <div
           className="editor-only-badge"
