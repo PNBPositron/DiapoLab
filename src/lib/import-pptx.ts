@@ -1400,23 +1400,29 @@ function parseEntranceTimings(
   for (const el of Array.from(doc.getElementsByTagName("*"))) {
     if (el.localName !== "cTn" || el.getAttribute("presetClass") !== "entr") continue;
     const preset = Number(el.getAttribute("presetID") ?? 0);
-    if (preset === 1) continue;
     const subtype = Number(el.getAttribute("presetSubtype") ?? 0);
     let animation: ElementAnimation = "fade-up";
-    if (preset === 2) {
+    if (preset === 1) animation = "pop";
+    else if (preset === 2) {
       animation =
-        subtype === 4
+        subtype === 1
           ? "move-up"
-          : subtype === 1
+          : subtype === 4
             ? "move-down"
             : subtype === 2
               ? "move-right"
               : subtype === 8
                 ? "move-left"
                 : "fade-up";
-    } else if (preset === 16) animation = "pop";
-    else if (preset === 23) animation = "flip-in";
-    else if (preset === 26) animation = "spin-in";
+    } else if (preset === 9) animation = "blur-in";
+    else if (preset === 10) animation = "fade-up";
+    else if (preset === 13) animation = "pop";
+    else if (preset === 16) animation = "flip-in";
+    else if (preset === 20 || preset === 21) animation = "spin-in";
+    else if (preset === 22) animation = "fade-up";
+    else if (preset === 23) animation = "pop";
+    else if (preset === 26) animation = "bounce-in";
+    else if (preset === 30) animation = "flip-in";
     let delay = 0;
     const st = directChild(el, "stCondLst");
     const cond = st ? directChild(st, "cond") : null;
