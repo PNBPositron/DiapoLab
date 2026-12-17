@@ -507,7 +507,7 @@ export function Canvas() {
           >
             <div
               id="canvas-export"
-              className="absolute left-0 top-0 overflow-hidden rounded-3xl ring-1 ring-slate-200/80 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.12)]"
+              className="absolute left-0 top-0 overflow-hidden rounded-lg ring-1 ring-slate-200/80 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.12)]"
               style={{
                 width: canvasW,
                 height: canvasH,
@@ -593,7 +593,7 @@ export function Canvas() {
             {canvasGrid && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-3xl"
+                className="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-lg"
                 style={{
                   width: canvasW,
                   height: canvasH,

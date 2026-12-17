@@ -679,7 +679,14 @@ function roundRectRadius(sp: Element, box: Partial<Xfrm>): number | undefined {
   const prst = geom?.getAttribute("prst");
   if (!geom || !prst) return customRoundedRectRadius(sp, box);
   if (
-    !["roundRect", "round1Rect", "round2SameRect", "round2DiagRect", "snipRoundRect"].includes(prst)
+    ![
+      "roundRect",
+      "round1Rect",
+      "round2SameRect",
+      "round2DiagRect",
+      "snipRoundRect",
+      "flowChartAlternateProcess",
+    ].includes(prst)
   ) {
     return undefined;
   }
