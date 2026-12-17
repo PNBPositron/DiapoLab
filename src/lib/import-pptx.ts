@@ -562,7 +562,7 @@ function customRoundedRectRadius(sp: Element, box: Partial<Xfrm>): number | unde
   const moves = commands.filter((command) => command.localName === "moveTo");
   const lines = commands.filter((command) => command.localName === "lnTo");
   const curves = commands.filter((command) => command.localName === "cubicBezTo");
-  if (moves.length !== 1 || lines.length < 4 || lines.length > 6 || curves.length < 4) {
+  if (moves.length !== 1 || lines.length < 4 || curves.length < 4) {
     return undefined;
   }
 
