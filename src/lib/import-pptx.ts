@@ -562,43 +562,90 @@ function customRoundedRectRadius(sp: Element, box: Partial<Xfrm>): number | unde
   const moves = commands.filter((command) => command.localName === "moveTo");
   const lines = commands.filter((command) => command.localName === "lnTo");
   const curves = commands.filter((command) => command.localName === "cubicBezTo");
-  if (moves.length !== 1 || lines.length !== 4 || curves.length < 4 || curves.length > 8) {
+  if (moves.length !== 1 || lines.length < 4 || lines.length > 6 || curves.length < 4) {
     return undefined;
   }
 
-  const movePoint = firstChildByLocal(moves[0], "pt");
-  const topEdgePoint = firstChildByLocal(lines[0], "pt");
-  const finalTopCornerCurve = commands
-    .slice(commands.indexOf(lines[0]) + 1, commands.indexOf(lines[1]))
-    .filter((command) => command.localName === "cubicBezTo")
-    .at(-1);
-  const topCornerPoint = finalTopCornerCurve
-    ? Array.from(finalTopCornerCurve.getElementsByTagName("*"))
-        .filter((point) => point.localName === "pt")
-        .at(-1)
-    : null;
-  if (!movePoint || !topEdgePoint || !topCornerPoint) return undefined;
+  const readPoint = (node: Element | undefined): { x: number; y: number } | null => {
+    const point = node ? firstChildByLocal(node, "pt") : null;
+    if (!point) return null;
+    const x = Number(point.getAttribute("x"));
+    const y = Number(point.getAttribute("y"));
+    return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+  };
+  const readLastPoint = (node: Element): { x: number; y: number } | null => {
+    const points = Array.from(node.getElementsByTagName("*")).filter(
+      (point) => point.localName === "pt",
+    );
+    const point = points.at(-1);
+    if (!point) return null;
+    const x = Number(point.getAttribute("x"));
+    const y = Number(point.getAttribute("y"));
+    return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+  };
+  const startPoint = readPoint(moves[0]);
+  if (!startPoint) return undefined;
 
-  const startX = Number(movePoint.getAttribute("x"));
-  const startY = Number(movePoint.getAttribute("y"));
-  const topEdgeX = Number(topEdgePoint.getAttribute("x"));
-  const cornerY = Number(topCornerPoint.getAttribute("y"));
-  const radiusX = Math.min(startX, pathWidth - topEdgeX);
-  if (
-    !Number.isFinite(radiusX) ||
-    !Number.isFinite(cornerY) ||
-    startY !== 0 ||
-    radiusX <= 0 ||
-    cornerY <= 0 ||
-    Math.abs(radiusX - cornerY) > Math.max(2, pathWidth * 0.01)
-  ) {
-    return undefined;
+  let currentPoint = startPoint;
+  for (let i = 1; i < commands.length; i++) {
+    const command = commands[i];
+    const endPoint =
+      command.localName === "lnTo"
+        ? readPoint(command)
+        : command.localName === "cubicBezTo"
+          ? readLastPoint(command)
+          : null;
+
+    if (!endPoint || !Number.isFinite(endPoint.x) || !Number.isFinite(endPoint.y)) continue;
+    if (command.localName === "lnTo") {
+      const nearTop = Math.abs(currentPoint.y) <= pathHeight * 0.001;
+      const nearBottom = Math.abs(currentPoint.y - pathHeight) <= pathHeight * 0.001;
+      const onSameHorizontalEdge = Math.abs(currentPoint.y - endPoint.y) <= pathHeight * 0.001;
+      const edgeLength = Math.abs(endPoint.x - currentPoint.x);
+      if ((nearTop || nearBottom) && onSameHorizontalEdge && edgeLength >= pathWidth * 0.15) {
+        const nextLineIndex = commands.findIndex(
+          (nextCommand, index) => index > i && nextCommand.localName === "lnTo",
+        );
+        const cornerCurves = commands
+          .slice(i + 1, nextLineIndex === -1 ? commands.length : nextLineIndex)
+          .filter((nextCommand) => nextCommand.localName === "cubicBezTo");
+        const cornerCommand = cornerCurves.at(-1);
+        const cornerPoints = cornerCommand
+          ? Array.from(cornerCommand.getElementsByTagName("*")).filter(
+              (point) => point.localName === "pt",
+            )
+          : [];
+        const cornerPoint = cornerPoints.at(-1);
+        const cornerY = cornerPoint ? Number(cornerPoint.getAttribute("y")) : NaN;
+        const radiusX = Math.min(
+          currentPoint.x,
+          endPoint.x,
+          pathWidth - currentPoint.x,
+          pathWidth - endPoint.x,
+        );
+        const radiusY = nearTop ? cornerY : pathHeight - cornerY;
+        if (
+          cornerCurves.length > 0 &&
+          Number.isFinite(radiusX) &&
+          Number.isFinite(radiusY) &&
+          radiusX > 0 &&
+          radiusY > 0 &&
+          Math.abs(radiusX - radiusY) <= Math.max(2, Math.max(radiusX, radiusY) * 0.08)
+        ) {
+          const width = box.width ?? 0;
+          const height = box.height ?? 0;
+          if (width > 0 && height > 0) {
+            return Math.round(
+              Math.min((radiusX / pathWidth) * width, (radiusY / pathHeight) * height),
+            );
+          }
+        }
+      }
+    }
+    currentPoint = endPoint;
   }
 
-  const width = box.width ?? 0;
-  const height = box.height ?? 0;
-  if (width <= 0 || height <= 0) return undefined;
-  return Math.round(Math.min((radiusX / pathWidth) * width, (cornerY / pathHeight) * height));
+  return undefined;
 }
 
 function parseShapeKind(
