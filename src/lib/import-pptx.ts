@@ -562,7 +562,7 @@ function customRoundedRectRadius(sp: Element, box: Partial<Xfrm>): number | unde
   const moves = commands.filter((command) => command.localName === "moveTo");
   const lines = commands.filter((command) => command.localName === "lnTo");
   const curves = commands.filter((command) => command.localName === "cubicBezTo");
-  if (moves.length !== 1 || lines.length < 4 || lines.length > 6 || curves.length < 4) {
+  if (moves.length !== 1 || lines.length < 4 || curves.length < 4) {
     return undefined;
   }
 
@@ -624,21 +624,22 @@ function customRoundedRectRadius(sp: Element, box: Partial<Xfrm>): number | unde
           pathWidth - endPoint.x,
         );
         const radiusY = nearTop ? cornerY : pathHeight - cornerY;
+        const width = box.width ?? 0;
+        const height = box.height ?? 0;
+        const renderedRadiusX = (radiusX / pathWidth) * width;
+        const renderedRadiusY = (radiusY / pathHeight) * height;
         if (
           cornerCurves.length > 0 &&
-          Number.isFinite(radiusX) &&
-          Number.isFinite(radiusY) &&
-          radiusX > 0 &&
-          radiusY > 0 &&
-          Math.abs(radiusX - radiusY) <= Math.max(2, Math.max(radiusX, radiusY) * 0.08)
+          width > 0 &&
+          height > 0 &&
+          Number.isFinite(renderedRadiusX) &&
+          Number.isFinite(renderedRadiusY) &&
+          renderedRadiusX > 0 &&
+          renderedRadiusY > 0 &&
+          Math.abs(renderedRadiusX - renderedRadiusY) <=
+            Math.max(2, Math.max(renderedRadiusX, renderedRadiusY) * 0.08)
         ) {
-          const width = box.width ?? 0;
-          const height = box.height ?? 0;
-          if (width > 0 && height > 0) {
-            return Math.round(
-              Math.min((radiusX / pathWidth) * width, (radiusY / pathHeight) * height),
-            );
-          }
+          return Math.round(Math.min(renderedRadiusX, renderedRadiusY));
         }
       }
     }
