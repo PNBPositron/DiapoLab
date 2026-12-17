@@ -342,9 +342,9 @@ export function ShapeRender({
       </svg>
     );
   }
-  if (shape === "rounded_rect" && cornerRadius !== undefined) {
+  if (shape === "rounded_rect") {
     const inset = strokeWidth / 2;
-    const radius = Math.min(cornerRadius, width / 2, height / 2);
+    const radius = Math.min(cornerRadius ?? Math.min(width, height) / 6, width / 2, height / 2);
     return (
       <svg {...common}>
         {defs}
