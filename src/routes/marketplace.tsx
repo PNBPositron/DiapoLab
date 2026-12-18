@@ -23,7 +23,6 @@ import { useEditor, type Page } from "@/store/editor";
 import { usePlugins, SAMPLE_PLUGIN_CODE, type EditorPlugin } from "@/lib/plugins";
 import { profileLabel } from "@/lib/profiles";
 import { formatUtcDate } from "@/lib/date";
-import { BUILTIN_TEMPLATES } from "@/lib/builtin-templates";
 import { buildBreadcrumbJsonLd, buildPageHead, absoluteUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/marketplace")({
@@ -70,13 +69,8 @@ function Marketplace() {
 
   useEffect(() => {
     listPublicTemplates()
-      .then((remote) => {
-        setTemplates([
-          ...BUILTIN_TEMPLATES,
-          ...remote.filter((r) => !BUILTIN_TEMPLATES.some((b) => b.id === r.id)),
-        ]);
-      })
-      .catch(() => setTemplates(BUILTIN_TEMPLATES));
+      .then((remote) => setTemplates(remote))
+      .catch(() => setTemplates([]));
   }, []);
 
   const applyTemplate = (t: PublicTemplate) => {

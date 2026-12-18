@@ -2,16 +2,18 @@ import JSZip from "jszip";
 import { toJpeg, toPng } from "html-to-image";
 import { useEditor, UI_STYLE_THEMES, TABLE_STYLE_RECIPES, type Page } from "@/store/editor";
 import { ensureFontsForPages } from "@/lib/fontLoader";
+import { inlineDesignMediaForExport } from "@/lib/design-media";
 
-export function exportJSON(name: string) {
+export async function exportJSON(name: string) {
   const { pages, canvasW, canvasH, designName } = useEditor.getState();
+  const portablePages = await inlineDesignMediaForExport(pages);
   const payload = {
     type: "positron.design",
     version: 1,
     name: designName,
     canvas_w: canvasW,
     canvas_h: canvasH,
-    pages,
+    pages: portablePages,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -414,6 +416,7 @@ function entranceTimingXml(effects: Array<{ spid: string; delay: number }>): str
  *  no real OOXML equivalent fall back to a plain rect so nothing is lost. */
 const PPTX_SHAPES: Record<string, string> = {
   rect: "rect",
+  rounded_rect: "roundRect",
   circle: "ellipse",
   capsule: "roundRect",
   ring: "donut",
@@ -530,7 +533,7 @@ export async function exportPPTX(name: string) {
             ...(element.stroke === "transparent" ? { transparency: 100 } : {}),
           },
           rotate: element.rotation,
-          ...(element.shape === "rect" && element.cornerRadius
+          ...((element.shape === "rect" || element.shape === "rounded_rect") && element.cornerRadius
             ? { rectRadius: element.cornerRadius / 96 }
             : {}),
           ...(element.shadow ? { shadow: pptxShadow(element.shadow) } : {}),

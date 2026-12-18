@@ -2440,12 +2440,12 @@ export function PropertiesPanel() {
                     }
                   />
                 </Field>
-                {el.shape === "rect" && (
+                {(el.shape === "rect" || el.shape === "rounded_rect") && (
                   <SliderWithInput
                     label="Corner Radius"
                     min={0}
                     max={Math.floor(Math.min(el.width, el.height) / 2)}
-                    value={el.cornerRadius ?? 0}
+                    value={el.cornerRadius ?? (el.shape === "rounded_rect" ? 14 : 0)}
                     unit="px"
                     onChange={(val) => update(el.id, { cornerRadius: val })}
                   />

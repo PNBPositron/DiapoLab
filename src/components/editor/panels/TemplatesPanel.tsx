@@ -17,6 +17,7 @@ import {
 import { useEditor, type Page } from "@/store/editor";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PanelHeader } from "./TextPanel";
+import { resolveDesignMedia } from "@/lib/design-media";
 import {
   listPublicTemplates,
   listTemplateLikeCounts,
@@ -29,28 +30,7 @@ import { SlideThumbnail } from "../SlideThumbnail";
 import { useAuth } from "@/hooks/use-auth";
 import { ensureFontsForPages } from "@/lib/fontLoader";
 import { importPPTXFile } from "@/lib/import-pptx";
-import { BUILTIN_TEMPLATES } from "@/lib/builtin-templates";
 import { toast } from "sonner";
-
-const BUILTIN_LIKES_KEY = "diapolab.builtin-likes";
-function readBuiltinLikes(): Set<string> {
-  try {
-    const raw = localStorage.getItem(BUILTIN_LIKES_KEY);
-    const arr = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(arr)
-      ? new Set(arr.filter((x): x is string => typeof x === "string"))
-      : new Set();
-  } catch {
-    return new Set();
-  }
-}
-function writeBuiltinLikes(ids: Set<string>) {
-  try {
-    localStorage.setItem(BUILTIN_LIKES_KEY, JSON.stringify([...ids]));
-  } catch {
-    /* ignore */
-  }
-}
 
 /* ------------------------------------------------------------------ */
 /* Style definitions                                                    */
@@ -135,7 +115,7 @@ function getStyle(template: PublicTemplate): TemplateStyle {
 
 export function TemplatesPanel() {
   const [error, setError] = useState<string | null>(null);
-  const [community, setCommunity] = useState<PublicTemplate[]>(BUILTIN_TEMPLATES);
+  const [community, setCommunity] = useState<PublicTemplate[]>([]);
   const [communityLoading, setCommunityLoading] = useState(false);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
@@ -151,15 +131,9 @@ export function TemplatesPanel() {
   useEffect(() => {
     setCommunityLoading(true);
     setError(null);
-    const localLiked = readBuiltinLikes();
-    BUILTIN_TEMPLATES.forEach((t) => ensureFontsForPages(t.pages as never));
     listPublicTemplates()
       .then(async (remote) => {
-        const merged = [
-          ...BUILTIN_TEMPLATES,
-          ...remote.filter((r) => !BUILTIN_TEMPLATES.some((b) => b.id === r.id)),
-        ];
-        setCommunity(merged);
+        setCommunity(remote);
         // Preload every font family referenced by the templates' slides so
         // thumbnails render with the correct fonts instead of fallbacks.
         remote.forEach((t) => ensureFontsForPages(t.pages as never));
@@ -168,17 +142,13 @@ export function TemplatesPanel() {
           listTemplateLikeCounts(ids).catch(() => ({}) as Record<string, number>),
           listMyLikedTemplateIds().catch(() => new Set<string>()),
         ]);
-        const builtinCounts: Record<string, number> = {};
-        for (const id of localLiked) builtinCounts[id] = 1;
-        setLikeCounts({ ...builtinCounts, ...counts });
-        setLikedIds(new Set([...mine, ...localLiked]));
+        setLikeCounts(counts);
+        setLikedIds(mine);
       })
       .catch(() => {
-        const builtinCounts: Record<string, number> = {};
-        for (const id of localLiked) builtinCounts[id] = 1;
-        setLikeCounts(builtinCounts);
-        setLikedIds(localLiked);
-        setCommunity(BUILTIN_TEMPLATES);
+        setLikeCounts({});
+        setLikedIds(new Set());
+        setCommunity([]);
       })
       .finally(() => setCommunityLoading(false));
   }, [user?.id]);
@@ -194,15 +164,20 @@ export function TemplatesPanel() {
     }
   };
 
-  const loadTemplate = (c: PublicTemplate) => {
-    useEditor.getState().loadPages(c.pages as Page[]);
-    useEditor.getState().setCanvasSize(c.canvas_w, c.canvas_h);
-    toast.success(`Loaded "${c.name}"`, {
-      action: {
-        label: "Undo",
-        onClick: () => useEditor.getState().undo(),
-      },
-    });
+  const loadTemplate = async (c: PublicTemplate) => {
+    try {
+      const pages = await resolveDesignMedia(c.pages, { type: "template", id: c.id });
+      useEditor.getState().loadPages(pages as Page[]);
+      useEditor.getState().setCanvasSize(c.canvas_w, c.canvas_h);
+      toast.success(`Loaded "${c.name}"`, {
+        action: {
+          label: "Undo",
+          onClick: () => useEditor.getState().undo(),
+        },
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not load this template's images");
+    }
   };
 
   const filteredCommunity = filterTemplates(community, {
@@ -213,24 +188,6 @@ export function TemplatesPanel() {
   });
 
   const toggleLike = async (id: string) => {
-    if (id.startsWith("builtin-")) {
-      const local = readBuiltinLikes();
-      const wasLiked = local.has(id);
-      if (wasLiked) local.delete(id);
-      else local.add(id);
-      writeBuiltinLikes(local);
-      setLikedIds((prev) => {
-        const next = new Set(prev);
-        if (wasLiked) next.delete(id);
-        else next.add(id);
-        return next;
-      });
-      setLikeCounts((prev) => ({
-        ...prev,
-        [id]: Math.max(0, (prev[id] ?? 0) + (wasLiked ? -1 : 1)),
-      }));
-      return;
-    }
     if (!user) {
       setError("Sign in to like community templates");
       return;
@@ -276,7 +233,7 @@ export function TemplatesPanel() {
       <PanelHeader
         kicker="Home"
         title="Start from a deck"
-        description="Create from scratch, import PowerPoint, or pick a template."
+        description="Export your Canva design as a PowerPoint (.pptx), then import it here."
         icon={LayoutGrid}
       />
 
@@ -305,7 +262,7 @@ export function TemplatesPanel() {
             )}
           </span>
           <span className="text-[11px] font-semibold tracking-tight text-slate-700">
-            {importingPptx ? "Importing…" : "Import PPTX"}
+            {importingPptx ? "Importing…" : "Canva PPTX"}
           </span>
           <input
             type="file"
@@ -400,7 +357,7 @@ export function TemplatesPanel() {
               Creator
             </span>
             <div className="flex flex-wrap gap-1">
-              {["all", "builtin", "community"].map((o) => (
+              {["all", "community"].map((o) => (
                 <button
                   key={o}
                   onClick={() => setCreatorFilter(o)}
@@ -505,7 +462,7 @@ export function TemplatesPanel() {
                   template={c}
                   likeCount={likeCounts[c.id] ?? 0}
                   liked={likedIds.has(c.id)}
-                  canLike={!!user || c.id.startsWith("builtin-")}
+                  canLike={!!user}
                   onLike={() => toggleLike(c.id)}
                   onLoad={() => loadTemplate(c)}
                 />
@@ -626,7 +583,7 @@ function TemplateCard({
   const slides = c.pages?.length ?? 0;
   const style = getStyle(c);
   const meta = STYLE_META[style];
-  const allowLike = canLike || c.id.startsWith("builtin-");
+  const allowLike = canLike;
   return (
     <div className="group relative overflow-hidden rounded-lg border border-slate-200 bg-white transition-colors hover:border-slate-300">
       <div

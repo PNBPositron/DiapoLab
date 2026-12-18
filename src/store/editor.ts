@@ -110,6 +110,10 @@ export type ElementBase = {
   name?: string;
   /** marks an overlay layer (allows click-through when locked or presenting) */
   isOverlay?: boolean;
+  /** image rendered above this element, clipped to its bounds */
+  overlayImage?: string;
+  overlayImageOpacity?: number;
+  overlayImageBlendMode?: string;
 };
 
 export type ElementAnimation =

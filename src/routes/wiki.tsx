@@ -64,7 +64,7 @@ export const Route = createFileRoute("/wiki")({
               name: "Where are my designs stored?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Locally in your browser, and in your account when you sign in. Publish or share to move them onto the server.",
+                text: "Locally in your browser, and in your account when you sign in. Publish or share to move them onto the server. Images are uploaded separately from the deck JSON, so media-heavy designs stay light.",
               },
             },
             {
@@ -113,7 +113,7 @@ const PANELS = [
   {
     icon: <LayoutGrid className="size-4" />,
     name: "Home",
-    desc: "Community templates and starter decks, loaded in one click.",
+    desc: "Community-published templates, searchable and likeable, loaded in one click.",
   },
   {
     icon: <Type className="size-4" />,
@@ -160,7 +160,7 @@ const PANELS = [
 const ELEMENTS: Array<[string, string]> = [
   [
     "Text",
-    "Inline-editable titles and paragraphs, with fonts, transforms, typewriter and count-up animations, masks.",
+    "Inline-editable titles and paragraphs, with fonts (sizes up to 700 px), transforms, typewriter and count-up animations, masks.",
   ],
   [
     "Shapes",
@@ -319,8 +319,9 @@ function Wiki() {
               Open the editor on a blank slide and a quick-start card is waiting in the middle of
               the canvas: add a title or a shape, open the <strong>Templates</strong> panel, or
               import an existing deck, all in one click. You can always pick a template later from
-              the <strong>Home</strong> panel, a format from <strong>Design</strong>, and your saved
-              designs from <strong>Projects</strong>.
+              the <strong>Home</strong> panel (the gallery shows templates published by the
+              community, searchable and likeable), a format from <strong>Design</strong>, and your
+              saved designs from <strong>Projects</strong>.
             </p>
             <p>
               Name your deck in the toolbar, and press <strong>Save</strong> to store it in your
@@ -339,7 +340,9 @@ function Wiki() {
               badge when it carries notes, so nothing gets lost while you rehearse.
             </p>
             <p>
-              Two more helpers live in the pages bar: the <strong>slide grid</strong> button opens
+              Slides reorder right in the pages bar: drag a thumbnail to its new spot, or hover it and
+              use the move-left / move-right buttons; the left and right arrow keys step between
+              slides. Two more helpers live there too: the <strong>slide grid</strong> button opens
               an overview of every slide, so you can jump anywhere or reorder the deck at a glance,
               and the <strong>eye</strong> toggle on any slide hides it from the presentation — the
               deck keeps it while editing, but the audience never sees it during Present.
@@ -465,12 +468,11 @@ function Wiki() {
             title="Plugins & widget packs"
           >
             <p>
-              Plugins extend the editor with ready-made widgets and mini-apps. Four ships built in —
+              Plugins extend the editor with ready-made widgets and mini-apps. Two ship built in —
               you never have to install them: <strong>Widget packs</strong> (glitch, terminal,
               digital, glass and modern text and shape groups that drop on the canvas as one grouped
-              block), <strong>Paint</strong> (a drawing studio: brush, shapes, arrows),{" "}
-              <strong>Video</strong> (upload, trim and insert clips) and <strong>AI Search</strong>{" "}
-              (web search with sourced results from Context.dev).
+              block) and <strong>AI Search</strong> (web search with sourced results from
+              Context.dev).
             </p>
             <p>
               You can also plug in your own: the plugin formats are small pieces of JavaScript —{" "}
@@ -753,7 +755,11 @@ function Wiki() {
             <p className="mt-2">
               <Plug className="mr-1 inline size-3.5 text-blue-500" />
               <strong>Cloud saving</strong> — sign in to save your designs online and reopen them
-              from the Projects panel on any device.
+              from the Projects panel on any device. When a design is saved online, its images are
+              uploaded to private storage and referenced from the deck instead of being embedded in
+              the JSON (each image up to 25 MB), so media-heavy designs stay light. Saved blocks,
+              published templates and private share links all serve those images through short-lived
+              signed links.
             </p>
           </Section>
 
@@ -768,7 +774,8 @@ function Wiki() {
             </Faq>
             <Faq q="Where are my designs stored?">
               Locally in your browser, and in your account when you sign in. Publish or share to
-              move them onto the server.
+              move them onto the server. Images are uploaded separately from the deck JSON, so
+              media-heavy designs stay light.
             </Faq>
             <Faq q="Can I import and export PowerPoint files?">
               Yes. The import button brings a .pptx into the editor, and the Export menu writes

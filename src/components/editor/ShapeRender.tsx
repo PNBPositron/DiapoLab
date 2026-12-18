@@ -342,6 +342,26 @@ export function ShapeRender({
       </svg>
     );
   }
+  if (shape === "rounded_rect") {
+    const inset = strokeWidth / 2;
+    const radius = Math.min(cornerRadius ?? Math.min(width, height) / 6, width / 2, height / 2);
+    return (
+      <svg {...common}>
+        {defs}
+        <rect
+          x={inset}
+          y={inset}
+          width={width - strokeWidth}
+          height={height - strokeWidth}
+          rx={radius}
+          ry={radius}
+          fill={fillRef}
+          stroke={stroke}
+          strokeWidth={strokeWidth}
+        />
+      </svg>
+    );
+  }
   if (shape === "circle") {
     return (
       <svg {...common}>
