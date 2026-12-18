@@ -1298,3 +1298,210 @@ aside.editor-ui {
   ):not([style*="background"]) {
   backdrop-filter: blur(8px);
 }
+
+/* Refined studio chrome: calm surfaces, clearer hierarchy, and consistent geometry. */
+div.editor-ui:not(.editor-dark):not(.editor-bar-tinted):not(.editor-liquid-glass) {
+  --studio-surface: #ffffff;
+  --studio-canvas: #f1f5f9;
+  --studio-soft: #f8fafc;
+  --studio-line: #dbe4f0;
+  --studio-ink: #0f172a;
+  color: var(--studio-ink);
+}
+
+.editor-ui > header.toolbar {
+  height: 3.5rem;
+  padding-inline: 1rem;
+}
+
+.editor-ui:not(.editor-dark):not(.editor-bar-tinted):not(.editor-liquid-glass) > header.toolbar {
+  background: var(--studio-surface);
+  border-color: var(--studio-line);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.025);
+}
+
+.editor-tool-rail {
+  border-radius: 0.875rem;
+  border-color: var(--studio-line, var(--border));
+  background: var(--studio-soft, var(--surface-2));
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.18);
+}
+
+.editor-ui:not(.editor-dark):not(.editor-bar-tinted):not(.editor-liquid-glass) .pages-bar {
+  border-top: 1px solid var(--studio-line);
+  background: color-mix(in srgb, var(--studio-surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.editor-tool-rail button {
+  min-height: 2.75rem;
+  border-radius: 0.625rem;
+  cursor: pointer;
+}
+
+.editor-tool-rail button:disabled {
+  cursor: not-allowed;
+}
+
+.editor-side-panel {
+  border-radius: 0.875rem;
+  border-color: var(--studio-line, var(--selector-border));
+  box-shadow:
+    0 18px 42px -14px rgba(15, 23, 42, 0.2),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.editor-inspector {
+  border-radius: 0.875rem;
+  border-color: var(--studio-line, var(--selector-border));
+  box-shadow:
+    0 18px 42px -14px rgba(15, 23, 42, 0.2),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.toolbar-flyout,
+.zoom-dock,
+.studio-dock {
+  border-radius: 0.75rem;
+  border-color: var(--studio-line, var(--border));
+  box-shadow:
+    0 16px 36px -14px rgba(15, 23, 42, 0.22),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.pages-bar {
+  padding-bottom: 1rem;
+}
+
+.pages-bar [role="button"] {
+  border-radius: 0.625rem;
+}
+
+@media (max-width: 639px) {
+  .editor-ui > header.toolbar {
+    height: auto;
+    min-height: 3.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .editor-ui > header.toolbar > div:first-child {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .editor-ui > header.toolbar > div:last-child {
+    width: 100%;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
+  .editor-ui > header.toolbar > div:last-child > div:first-child {
+    order: 1;
+  }
+
+  .editor-ui > header.toolbar > div:last-child > div:nth-child(4) {
+    order: 2;
+  }
+
+  .editor-ui > header.toolbar > div:last-child > div:nth-child(3) {
+    order: 3;
+  }
+
+  .editor-ui > header.toolbar > div:last-child > div:first-child button,
+  .editor-ui > header.toolbar > div:last-child > div:last-child button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .editor-ui > header.toolbar > div:last-child > div:nth-child(3) :is(button, a) {
+    min-height: 2.75rem;
+  }
+
+  .canvas-empty-overlay {
+    position: fixed;
+    inset: 9.5rem 0 9.5rem 4.75rem;
+    z-index: 30;
+  }
+
+  .canvas-empty-prompt {
+    width: min(24rem, 100%);
+    padding: 0.75rem;
+  }
+
+  .canvas-empty-prompt > div:first-child {
+    margin-bottom: 0.5rem;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .canvas-empty-overlay {
+    position: fixed;
+    inset: 4rem 0 6rem 4.75rem;
+    z-index: 30;
+  }
+
+  .canvas-empty-prompt {
+    width: min(24rem, 100%);
+    padding: 0.75rem;
+  }
+
+  .canvas-empty-prompt > div:first-child {
+    margin-bottom: 0.375rem;
+  }
+
+  .canvas-empty-prompt > div:nth-child(2) {
+    gap: 0.375rem;
+  }
+
+  .canvas-empty-prompt > div:nth-child(2) button {
+    padding: 0.375rem 0.625rem;
+  }
+
+  .canvas-empty-prompt > p {
+    display: none;
+  }
+}
+
+.editor-ui button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editor-tool-rail button,
+  .editor-inspector,
+  .editor-side-panel,
+  .toolbar-flyout,
+  .zoom-dock,
+  .studio-dock {
+    transition-duration: 160ms;
+  }
+}
+
+div.editor-ui.editor-dark:not(.editor-bar-tinted):not(.editor-liquid-glass) {
+  --studio-surface: #111c30;
+  --studio-canvas: #0b1220;
+  --studio-soft: #0f172a;
+  --studio-line: #2e3a51;
+  --studio-ink: #e2e8f0;
+  color: var(--studio-ink);
+}
+
+.editor-dark:not(.editor-bar-tinted):not(.editor-liquid-glass) > header.toolbar {
+  background: var(--studio-soft);
+  border-color: var(--studio-line);
+}
+
+.editor-dark:not(.editor-bar-tinted):not(.editor-liquid-glass)
+  > header.toolbar
+  > div:last-child
+  :is(button, a):not([class*="bg-blue"]):not([class*="bg-indigo"]):not([class*="bg-primary"]) {
+  background-color: var(--studio-surface);
+  border-color: var(--studio-line);
+  color: var(--studio-ink);
+}

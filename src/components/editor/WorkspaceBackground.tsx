@@ -10,7 +10,7 @@ type PresetMeta = {
 };
 
 const WORKSPACE_BG_PRESETS: PresetMeta[] = [
-  { id: "clean", label: "Pure White" },
+  { id: "clean", label: "Studio Light" },
   { id: "aurora", label: "Aurora Sky" },
   { id: "warm-paper", label: "Warm Sand" },
   { id: "sage-mist", label: "Sage Mist" },
@@ -18,7 +18,7 @@ const WORKSPACE_BG_PRESETS: PresetMeta[] = [
 
 function PresetPreview({ id }: { id: PresetMeta["id"] }) {
   if (id === "clean") {
-    return <div className="h-full w-full bg-white" />;
+    return <div className="h-full w-full bg-slate-100" />;
   }
   if (id === "aurora") {
     return (
@@ -55,7 +55,7 @@ function PresetPreview({ id }: { id: PresetMeta["id"] }) {
 
 /**
  * Fixed full-viewport backdrop rendered behind the editor chrome & canvas.
- * Defaults to pure white in light mode and deep slate in dark mode.
+ * Defaults to a soft studio neutral in light mode and deep slate in dark mode.
  */
 export function WorkspaceBackgroundLayer() {
   const workspaceBg = useSettings((s) => s.workspaceBg);
@@ -184,7 +184,7 @@ export function WorkspaceBackgroundLayer() {
           <div
             className="absolute inset-0"
             style={{
-              background: editorDark ? "#0b1220" : "#ffffff",
+              background: editorDark ? "#0b1220" : "#f1f5f9",
             }}
           />
         )}

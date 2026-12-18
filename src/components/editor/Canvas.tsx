@@ -609,9 +609,9 @@ export function Canvas() {
             {elements.length === 0 && !page.bgImage && (
               <div
                 onMouseDown={(e) => e.stopPropagation()}
-                className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4"
+                className="canvas-empty-overlay pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4"
               >
-                <div className="studio-dock pointer-events-auto w-[min(400px,100%)] rounded-2xl p-4 shadow-lg">
+                <div className="canvas-empty-prompt studio-dock pointer-events-auto w-[min(400px,100%)] rounded-2xl p-4 shadow-lg">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold tracking-tight text-slate-500">
                       Slide {currentIndex + 1} · Blank canvas
