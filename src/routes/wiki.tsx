@@ -113,7 +113,7 @@ const PANELS = [
   {
     icon: <LayoutGrid className="size-4" />,
     name: "Home",
-    desc: "Community templates and starter decks, loaded in one click.",
+    desc: "Community-published templates, searchable and likeable, loaded in one click.",
   },
   {
     icon: <Type className="size-4" />,
@@ -319,8 +319,9 @@ function Wiki() {
               Open the editor on a blank slide and a quick-start card is waiting in the middle of
               the canvas: add a title or a shape, open the <strong>Templates</strong> panel, or
               import an existing deck, all in one click. You can always pick a template later from
-              the <strong>Home</strong> panel, a format from <strong>Design</strong>, and your saved
-              designs from <strong>Projects</strong>.
+              the <strong>Home</strong> panel (the gallery shows templates published by the
+              community, searchable and likeable), a format from <strong>Design</strong>, and your
+              saved designs from <strong>Projects</strong>.
             </p>
             <p>
               Name your deck in the toolbar, and press <strong>Save</strong> to store it in your
