@@ -1663,11 +1663,42 @@ export function CanvasElement({
               aria-hidden="true"
               style={{
                 position: "absolute",
-                inset: 0,
+                left: cropLayout?.left ?? 0,
+                top: cropLayout?.top ?? 0,
+                width: cropLayout?.imgW ?? "100%",
+                height: cropLayout?.imgH ?? "100%",
                 pointerEvents: "none",
                 background: element.filters.tintColor,
                 opacity: (element.filters.tintOpacity ?? 0) / 100,
                 mixBlendMode: "multiply",
+                maskImage: `url("${element.src}")`,
+                maskSize: cropLayout
+                  ? "100% 100%"
+                  : element.fit === "contain"
+                    ? "contain"
+                    : element.fit === "cover" || !element.fit
+                      ? "cover"
+                      : "100% 100%",
+                maskPosition: cropLayout
+                  ? "center"
+                  : `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
+                maskRepeat: "no-repeat",
+                WebkitMaskImage: `url("${element.src}")`,
+                WebkitMaskSize: cropLayout
+                  ? "100% 100%"
+                  : element.fit === "contain"
+                    ? "contain"
+                    : element.fit === "cover" || !element.fit
+                      ? "cover"
+                      : "100% 100%",
+                WebkitMaskPosition: cropLayout
+                  ? "center"
+                  : `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
+                WebkitMaskRepeat: "no-repeat",
+                transform: `scale(${element.flipX ? -1 : 1}, ${element.flipY ? -1 : 1})`,
+                transformOrigin: cropLayout
+                  ? "50% 50%"
+                  : `${element.cropX ?? 50}% ${element.cropY ?? 50}%`,
               }}
             />
           )}

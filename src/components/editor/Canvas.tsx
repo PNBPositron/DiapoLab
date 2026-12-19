@@ -4,6 +4,7 @@ import {
   newShape,
   newText,
   useEditor,
+  type AnyElement,
   type ElementAnimation,
   type SlideTransition,
 } from "@/store/editor";
@@ -263,16 +264,6 @@ export function Canvas() {
         if (e.shiftKey) st.redo();
         else st.undo();
       }
-      if ((e.metaKey || e.ctrlKey) && (e.key === "c" || e.key === "C")) {
-        if (st.selectedId) {
-          e.preventDefault();
-          st.copySelected();
-        }
-      }
-      if ((e.metaKey || e.ctrlKey) && (e.key === "v" || e.key === "V")) {
-        e.preventDefault();
-        st.paste();
-      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
         e.preventDefault();
         st.selectAll();
@@ -352,9 +343,42 @@ export function Canvas() {
         st.nudgeSelected(dx, dy);
       }
     };
+    const onCopy = (e: ClipboardEvent) => {
+      if (useEditor.getState().presenting) return;
+      if (isTyping(document.activeElement as HTMLElement | null)) return;
+      const state = useEditor.getState();
+      const element = state.elements.find((item) => item.id === state.selectedId);
+      if (!element || !e.clipboardData) return;
+      e.clipboardData.setData("text/plain", `DIAPOLAB_ELEMENT_V1:${JSON.stringify(element)}`);
+      e.preventDefault();
+      useEditor.setState({ clipboard: JSON.parse(JSON.stringify(element)) as AnyElement });
+    };
     const onPaste = (e: ClipboardEvent) => {
       if (useEditor.getState().presenting) return;
       if (isTyping(document.activeElement as HTMLElement | null)) return;
+      const pastedText = e.clipboardData?.getData("text/plain") ?? "";
+      const marker = "DIAPOLAB_ELEMENT_V1:";
+      if (pastedText.startsWith(marker)) {
+        try {
+          const element = JSON.parse(pastedText.slice(marker.length)) as AnyElement;
+          if (
+            element &&
+            typeof element === "object" &&
+            typeof element.type === "string" &&
+            Number.isFinite(element.x) &&
+            Number.isFinite(element.y) &&
+            Number.isFinite(element.width) &&
+            Number.isFinite(element.height)
+          ) {
+            e.preventDefault();
+            useEditor.setState({ clipboard: element });
+            useEditor.getState().paste();
+            return;
+          }
+        } catch {
+          // Ignore malformed app clipboard content and continue with normal paste handling.
+        }
+      }
       const files = Array.from(e.clipboardData?.files ?? []).filter((f) =>
         f.type.startsWith("image/"),
       );
@@ -370,11 +394,13 @@ export function Canvas() {
       setPanning(false);
     };
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("copy", onCopy);
     window.addEventListener("paste", onPaste);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("copy", onCopy);
       window.removeEventListener("paste", onPaste);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);

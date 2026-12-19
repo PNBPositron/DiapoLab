@@ -71,6 +71,7 @@ import {
   Hash,
   Crop,
   SlidersHorizontal,
+  Download,
   Lock,
   LockOpen,
   AlignStartHorizontal,
@@ -546,6 +547,27 @@ export function PropertiesPanel() {
   const croppingId = useEditor((s) => s.croppingId);
 
   const el = elements.find((e) => e.id === selectedId);
+  const downloadSelectedImage = async () => {
+    if (el?.type !== "image") return;
+    try {
+      const response = await fetch(el.src);
+      if (!response.ok) throw new Error("The image could not be downloaded.");
+      const blob = await response.blob();
+      if (!blob.type.startsWith("image/")) {
+        throw new Error("The image format could not be downloaded.");
+      }
+      const extension = blob.type.split("/")[1]?.split(";")[0]?.replace("jpeg", "jpg") || "png";
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `diapolab-image.${extension}`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success("Image downloaded");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Image download failed");
+    }
+  };
 
   // Double-clicking an element on the canvas opens this inspector.
   useEffect(() => {
@@ -972,6 +994,18 @@ export function PropertiesPanel() {
         >
           {el.locked ? <Lock className="size-3.5" /> : <LockOpen className="size-3.5" />}
         </button>
+
+        {el.type === "image" && (
+          <button
+            type="button"
+            onClick={() => void downloadSelectedImage()}
+            className="grid size-8 place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            title="Download original image"
+            aria-label="Download original image"
+          >
+            <Download className="size-3.5" />
+          </button>
+        )}
 
         <button
           onClick={() => remove(el.id)}
