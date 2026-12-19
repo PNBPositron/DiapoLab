@@ -143,7 +143,7 @@ const PANELS = [
   {
     icon: <Palette className="size-4" />,
     name: "Design",
-    desc: "Colors, background presets, multi-stop gradients, brand kit, canvas size, magic resize and speaker notes.",
+    desc: "Colors, background presets, multi-stop gradients, brand kit (apply its colors and fonts together or each on its own), canvas size, magic resize and speaker notes.",
   },
   {
     icon: <Layers3 className="size-4" />,
@@ -164,12 +164,12 @@ const ELEMENTS: Array<[string, string]> = [
   ],
   [
     "Shapes",
-    "Seventy-six vector shapes in six searchable categories (Basics, Arrows & Flow, Callouts, Stars & Nature, Cyber and Decorative), with five insert styles, plus fills, gradients, strokes and visual effects.",
+    "Seventy-six vector shapes in six searchable categories (Basics, Arrows & Flow, Callouts, Stars & Nature, Cyber and Decorative), with five insert styles, plus fills, gradients, strokes, an adjustable corner radius on rounded rectangles, and visual effects.",
   ],
   ["Icons", "A searchable icon library, recolorable per element, with animated icons."],
   [
     "Images",
-    "Crop, shape masks, one-click remove background, plus filters including glitch, pixelate and posterize.",
+    "Crop, shape masks, one-click remove background, plus filters including glitch, pixelate and posterize. An image can also be set as an overlay on another element, clipped to its shape silhouette.",
   ],
   ["Photo grids", "Photo and illustration grids where any cell can be swapped for a video."],
   [
@@ -744,7 +744,8 @@ function Wiki() {
               <strong>Export & import</strong> — the Export menu saves the current slide as PNG or
               JPG, the whole deck as PDF, PPTX, Markdown or an animated GIF, or the editable JSON
               source file. The import button brings .pptx decks and .json designs back into the
-              editor.
+              editor. The PPTX round trip preserves rounded rectangle corners and embedded fonts,
+              and maps imported animations onto the closest editor equivalents.
             </p>
             <p className="mt-2">
               <strong>Creator profiles</strong> — sign in to set a username, display name and
