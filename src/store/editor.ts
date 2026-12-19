@@ -2277,7 +2277,15 @@ export const useEditor = create<State>((set, get) => {
       const { selectedId, elements } = get();
       if (!selectedId) return;
       const el = elements.find((e) => e.id === selectedId);
-      if (el) set({ clipboard: JSON.parse(JSON.stringify(el)) as AnyElement });
+      if (el) {
+        const copied = JSON.parse(JSON.stringify(el)) as AnyElement;
+        set({ clipboard: copied });
+        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+          void navigator.clipboard
+            .writeText(`DIAPOLAB_ELEMENT_V1:${JSON.stringify(copied)}`)
+            .catch(() => undefined);
+        }
+      }
     },
     paste: () => {
       const { clipboard } = get();
