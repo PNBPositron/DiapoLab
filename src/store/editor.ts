@@ -2279,7 +2279,18 @@ export const useEditor = create<State>((set, get) => {
       const el = elements.find((e) => e.id === selectedId);
       if (el) {
         const copied = JSON.parse(JSON.stringify(el)) as AnyElement;
+        const payload = JSON.stringify({
+          expiresAt: Date.now() + 15 * 60 * 1000,
+          element: copied,
+        });
         set({ clipboard: copied });
+        if (typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem("diapolab:element-clipboard:v1", payload);
+          } catch {
+            // The native clipboard still works when browser storage is unavailable or full.
+          }
+        }
         if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
           void navigator.clipboard
             .writeText(`DIAPOLAB_ELEMENT_V1:${JSON.stringify(copied)}`)
