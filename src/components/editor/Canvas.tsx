@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   newImage,
   newShape,
@@ -91,6 +91,7 @@ export function Canvas() {
     currentIndex,
     selectedId,
     selectedIds,
+    selectMany,
     clipboard,
     update,
     setTransition,
@@ -134,6 +135,12 @@ export function Canvas() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [sceneEditorOpen, setSceneEditorOpen] = useState(false);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; hasTarget: boolean } | null>(null);
+  const [lassoPoints, setLassoPoints] = useState<Array<{ x: number; y: number }> | null>(null);
+  const lassoRef = useRef<{
+    pointerId: number;
+    points: Array<{ x: number; y: number }>;
+    additive: boolean;
+  } | null>(null);
   const transitionSound = useSettings((s) => s.transitionSound);
   const setTransitionSound = useSettings((s) => s.setTransitionSound);
   const canvasGrid = useSettings((s) => s.canvasGrid);
@@ -440,6 +447,73 @@ export function Canvas() {
     };
   }, [ctxMenu]);
 
+  const beginLasso = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (
+      event.button !== 0 ||
+      (event.target as HTMLElement).closest("[data-canvas-element]") ||
+      useEditor.getState().presenting
+    ) {
+      return;
+    }
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const point = {
+      x: ((event.clientX - bounds.left) / bounds.width) * canvasW,
+      y: ((event.clientY - bounds.top) / bounds.height) * canvasH,
+    };
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    lassoRef.current = {
+      pointerId: event.pointerId,
+      points: [point],
+      additive: event.shiftKey || event.ctrlKey || event.metaKey,
+    };
+    setLassoPoints([point]);
+  };
+
+  const moveLasso = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const gesture = lassoRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const point = {
+      x: Math.max(0, Math.min(canvasW, ((event.clientX - bounds.left) / bounds.width) * canvasW)),
+      y: Math.max(0, Math.min(canvasH, ((event.clientY - bounds.top) / bounds.height) * canvasH)),
+    };
+    const previous = gesture.points[gesture.points.length - 1];
+    if (Math.hypot(point.x - previous.x, point.y - previous.y) < 3) return;
+    gesture.points.push(point);
+    setLassoPoints([...gesture.points]);
+  };
+
+  const finishLasso = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const gesture = lassoRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    lassoRef.current = null;
+    setLassoPoints(null);
+    if (gesture.points.length < 3) {
+      if (!gesture.additive) select(null);
+      return;
+    }
+    const contains = (x: number, y: number) => {
+      let inside = false;
+      for (let i = 0, j = gesture.points.length - 1; i < gesture.points.length; j = i++) {
+        const a = gesture.points[i];
+        const b = gesture.points[j];
+        if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    };
+    const hits = elements
+      .filter(
+        (element) =>
+          !element.hidden &&
+          contains(element.x + element.width / 2, element.y + element.height / 2),
+      )
+      .map((element) => element.id);
+    selectMany(gesture.additive ? [...selectedIds, ...hits] : hits);
+  };
+
   const activeEl = selectedId ? elements.find((e) => e.id === selectedId) : undefined;
   const selectedEls = elements.filter((e) => selectedIds.includes(e.id));
   const sharedGroupId = selectedEls[0]?.groupId;
@@ -454,9 +528,6 @@ export function Canvas() {
       ref={wrapRef}
       className="relative h-full w-full overflow-hidden"
       aria-label="Slide preview"
-      onMouseDown={(e) => {
-        if (!(e.target as HTMLElement).closest("[data-canvas-element]")) select(null);
-      }}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes("Files")) {
           e.preventDefault();
@@ -549,12 +620,16 @@ export function Canvas() {
               height: canvasH * scale,
               transition: "width 120ms ease-out, height 120ms ease-out",
             }}
-            onMouseDown={(e) => {
-              if (!(e.target as HTMLElement).closest("[data-canvas-element]")) select(null);
-            }}
           >
             <div
               id="canvas-export"
+              onPointerDown={beginLasso}
+              onPointerMove={moveLasso}
+              onPointerUp={finishLasso}
+              onPointerCancel={() => {
+                lassoRef.current = null;
+                setLassoPoints(null);
+              }}
               className="absolute left-0 top-0 overflow-hidden rounded-lg ring-1 ring-slate-200/80 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.12)]"
               style={{
                 width: canvasW,
@@ -638,6 +713,25 @@ export function Canvas() {
                 </div>
               )}
             </div>
+            {lassoPoints && (
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 top-0 z-[60] overflow-visible"
+                width={canvasW}
+                height={canvasH}
+                viewBox={`0 0 ${canvasW} ${canvasH}`}
+                style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}
+              >
+                <path
+                  d={`${lassoPoints.map((point, index) => `${index === 0 ? "M" : "L"}${point.x},${point.y}`).join(" ")}${lassoPoints.length > 2 ? " Z" : ""}`}
+                  fill="rgba(37, 99, 235, 0.12)"
+                  stroke="#2563eb"
+                  strokeWidth={2 / scale}
+                  strokeDasharray={`${6 / scale} ${4 / scale}`}
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
             {/* Editor-only alignment grid overlay — kept outside #canvas-export so exports stay clean */}
             {canvasGrid && (
               <div
