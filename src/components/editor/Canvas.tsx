@@ -566,6 +566,7 @@ export function Canvas() {
                     : bgColor,
                 transform: `scale(${scale})`,
                 transformOrigin: "top left",
+                isolation: "isolate",
               }}
             >
               {page.bgImage ? (
@@ -597,7 +598,7 @@ export function Canvas() {
                   }}
                 />
               )}
-              <div className="relative z-10 size-full">
+              <div className="relative size-full">
                 {elements
                   .filter((el) => !el.hidden)
                   .map((el) => (

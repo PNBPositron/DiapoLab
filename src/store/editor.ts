@@ -100,6 +100,8 @@ export type ElementBase = {
   groupId?: string;
   /** CSS mix-blend-mode — how the element composites onto the slide (undefined = normal) */
   blendMode?: string;
+  /** Shared visual effect applied to the complete object, regardless of type. */
+  effect?: ShapeEffect;
   /** locked elements can be selected & edited but never dragged or resized */
   locked?: boolean;
   /** hidden layers are skipped on canvas render and exports (managed in the Layers panel) */
@@ -447,6 +449,7 @@ export type QuizElement = ElementBase & {
   bgColor: string;
   fgColor: string;
   accentColor: string;
+  fontFamily?: string;
   /** "quiz" = right/wrong answer, "poll" = live audience vote with tallies */
   mode?: "quiz" | "poll";
   /** channel id used to sync live poll votes across open windows */
