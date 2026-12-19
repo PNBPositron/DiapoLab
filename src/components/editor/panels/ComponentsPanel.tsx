@@ -129,6 +129,11 @@ type ElementDraft = {
   data: Array<{ label: string; value: number }>;
   question: string;
   options: string[];
+  correctIndex: number;
+  uiStyle: UiStyle;
+  bgColor: string;
+  fgColor: string;
+  accentColor: string;
   rows?: string[][];
 };
 const DRAFT_FIELD =
@@ -1276,7 +1281,13 @@ export function ComponentsPanel() {
     },
   ];
 
-  const ELEMENT_DRAFT_DEFAULTS: Record<string, Omit<ElementDraft, "id" | "label">> = {
+  const ELEMENT_DRAFT_DEFAULTS: Record<
+    string,
+    Omit<
+      ElementDraft,
+      "id" | "label" | "correctIndex" | "uiStyle" | "bgColor" | "fgColor" | "accentColor"
+    >
+  > = {
     bar: {
       title: "Revenue by quarter",
       data: [
@@ -1413,6 +1424,7 @@ export function ComponentsPanel() {
   const openElDraft = (id: string, label: string) => {
     const defaults = ELEMENT_DRAFT_DEFAULTS[id];
     if (!defaults) return;
+    const quizStyle = quizStylePatch(style);
     setElDraft({
       id,
       label,
@@ -1420,6 +1432,11 @@ export function ComponentsPanel() {
       data: defaults.data.map((row) => ({ ...row })),
       question: defaults.question,
       options: defaults.options.slice(),
+      correctIndex: 0,
+      uiStyle: style,
+      bgColor: quizStyle.bgColor ?? "#ffffff",
+      fgColor: quizStyle.fgColor ?? "#111827",
+      accentColor: quizStyle.accentColor ?? "#2563eb",
       rows: defaults.rows?.map((r) => r.slice()),
     });
   };
@@ -1439,7 +1456,12 @@ export function ComponentsPanel() {
       patch = {
         question: elDraft.question,
         options,
-        correctId: options.length > 0 ? options[0].id : "",
+        correctId:
+          options.length > 0 ? options[Math.min(elDraft.correctIndex, options.length - 1)].id : "",
+        ...quizStylePatch(elDraft.uiStyle),
+        bgColor: elDraft.bgColor,
+        fgColor: elDraft.fgColor,
+        accentColor: elDraft.accentColor,
       };
     } else {
       patch = { title: elDraft.title, data: elDraft.data.filter((row) => row.label.trim() !== "") };
@@ -1966,6 +1988,33 @@ export function ComponentsPanel() {
               </div>
               {elDraft.id === "quiz" || elDraft.id === "poll" ? (
                 <>
+                  <label className="text-[10px] font-semibold text-slate-500">Visual style</label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(Object.keys(UI_STYLE_THEMES) as UiStyle[]).map((presetStyle) => (
+                      <button
+                        key={presetStyle}
+                        type="button"
+                        aria-pressed={elDraft.uiStyle === presetStyle}
+                        onClick={() => {
+                          const colors = quizStylePatch(presetStyle);
+                          setElDraft((draft) =>
+                            draft
+                              ? {
+                                  ...draft,
+                                  uiStyle: presetStyle,
+                                  bgColor: colors.bgColor ?? draft.bgColor,
+                                  fgColor: colors.fgColor ?? draft.fgColor,
+                                  accentColor: colors.accentColor ?? draft.accentColor,
+                                }
+                              : draft,
+                          );
+                        }}
+                        className={`rounded-md border px-1.5 py-1.5 text-[10px] font-medium transition ${elDraft.uiStyle === presetStyle ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-200 text-slate-600 hover:border-blue-300"}`}
+                      >
+                        {UI_STYLE_THEMES[presetStyle].label}
+                      </button>
+                    ))}
+                  </div>
                   <input
                     value={elDraft.question}
                     onChange={(e) =>
@@ -1976,6 +2025,18 @@ export function ComponentsPanel() {
                   />
                   {elDraft.options.map((opt, i) => (
                     <div key={i} className="flex items-center gap-1.5">
+                      {elDraft.id === "quiz" && (
+                        <input
+                          type="radio"
+                          name="preset-correct-answer"
+                          aria-label={`Mark option ${i + 1} as correct`}
+                          checked={elDraft.correctIndex === i}
+                          onChange={() =>
+                            setElDraft((draft) => (draft ? { ...draft, correctIndex: i } : draft))
+                          }
+                          className="accent-blue-600"
+                        />
+                      )}
                       <input
                         value={opt}
                         onChange={(e) =>
@@ -1994,9 +2055,20 @@ export function ComponentsPanel() {
                       <button
                         type="button"
                         onClick={() =>
-                          setElDraft((d) =>
-                            d ? { ...d, options: d.options.filter((_, j) => j !== i) } : d,
-                          )
+                          setElDraft((draft) => {
+                            if (!draft) return draft;
+                            const remaining = draft.options.filter((_, index) => index !== i);
+                            const correctIndex =
+                              draft.id === "quiz"
+                                ? Math.min(
+                                    draft.correctIndex > i
+                                      ? draft.correctIndex - 1
+                                      : draft.correctIndex,
+                                    Math.max(0, remaining.length - 1),
+                                  )
+                                : draft.correctIndex;
+                            return { ...draft, options: remaining, correctIndex };
+                          })
                         }
                         className="grid size-6 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-400 transition hover:bg-rose-50 hover:text-rose-500"
                       >
@@ -2013,6 +2085,33 @@ export function ComponentsPanel() {
                   >
                     <Plus className="size-3" /> Add option
                   </button>
+                  <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2">
+                    {(
+                      [
+                        ["bgColor", "Background"],
+                        ["fgColor", "Text"],
+                        ["accentColor", "Accent"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <label
+                        key={key}
+                        className="flex min-w-0 flex-col gap-1 text-[10px] font-medium text-slate-500"
+                      >
+                        <span>{label}</span>
+                        <input
+                          type="color"
+                          aria-label={`${label} color`}
+                          value={elDraft[key]}
+                          onChange={(event) =>
+                            setElDraft((draft) =>
+                              draft ? { ...draft, [key]: event.target.value } : draft,
+                            )
+                          }
+                          className="h-7 w-full cursor-pointer rounded border border-slate-200 bg-white p-0.5"
+                        />
+                      </label>
+                    ))}
+                  </div>
                 </>
               ) : elDraft.id === "table" ? (
                 <div className="flex flex-col gap-1.5">
