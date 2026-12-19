@@ -349,18 +349,40 @@ export function Canvas() {
       const state = useEditor.getState();
       const element = state.elements.find((item) => item.id === state.selectedId);
       if (!element || !e.clipboardData) return;
-      e.clipboardData.setData("text/plain", `DIAPOLAB_ELEMENT_V1:${JSON.stringify(element)}`);
+      const serialized = JSON.stringify(element);
+      e.clipboardData.setData("text/plain", `DIAPOLAB_ELEMENT_V1:${serialized}`);
+      try {
+        localStorage.setItem(
+          "diapolab:element-clipboard:v1",
+          JSON.stringify({ expiresAt: Date.now() + 15 * 60 * 1000, element }),
+        );
+      } catch {
+        // The system clipboard remains the primary transfer path.
+      }
       e.preventDefault();
-      useEditor.setState({ clipboard: JSON.parse(JSON.stringify(element)) as AnyElement });
+      useEditor.setState({ clipboard: JSON.parse(serialized) as AnyElement });
     };
     const onPaste = (e: ClipboardEvent) => {
       if (useEditor.getState().presenting) return;
       if (isTyping(document.activeElement as HTMLElement | null)) return;
       const pastedText = e.clipboardData?.getData("text/plain") ?? "";
       const marker = "DIAPOLAB_ELEMENT_V1:";
-      if (pastedText.startsWith(marker)) {
+      let elementPayload = pastedText.startsWith(marker) ? pastedText.slice(marker.length) : "";
+      if (!elementPayload) {
         try {
-          const element = JSON.parse(pastedText.slice(marker.length)) as AnyElement;
+          const stored = JSON.parse(
+            localStorage.getItem("diapolab:element-clipboard:v1") ?? "null",
+          );
+          if (stored?.expiresAt > Date.now() && stored.element) {
+            elementPayload = JSON.stringify(stored.element);
+          }
+        } catch {
+          // Continue with normal paste handling when the cross-tab fallback is unavailable.
+        }
+      }
+      if (elementPayload) {
+        try {
+          const element = JSON.parse(elementPayload) as AnyElement;
           if (
             element &&
             typeof element === "object" &&
