@@ -1153,6 +1153,30 @@ export function PropertiesPanel() {
               </div>
             </Section>
 
+            <Section title="Effects & Blend">
+              <Field label="Effect">
+                <Dropdown
+                  value={el.effect ?? "none"}
+                  options={SHAPE_EFFECTS.map((option) => ({
+                    ...option,
+                    value: option.value ?? "none",
+                  }))}
+                  onChange={(value) =>
+                    update(el.id, { effect: value as ShapeElement["effect"] } as never)
+                  }
+                />
+              </Field>
+              <Field label="Blend mode">
+                <Dropdown
+                  value={el.blendMode ?? "normal"}
+                  options={BLEND_MODES}
+                  onChange={(value) =>
+                    update(el.id, { blendMode: value === "normal" ? undefined : value } as never)
+                  }
+                />
+              </Field>
+            </Section>
+
             {/* UI ELEMENTS */}
             {el.type === "ui" && (
               <Section title="Appearance & Content">
@@ -1864,19 +1888,6 @@ export function PropertiesPanel() {
                         ))}
                       </div>
                     </Field>
-                    <Field label="Effect">
-                      <select
-                        value={q.effect ?? "none"}
-                        onChange={(e) => update(q.id, { effect: e.target.value } as never)}
-                        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
-                      >
-                        {SHAPE_EFFECTS.map((effect) => (
-                          <option key={effect.value} value={effect.value}>
-                            {effect.label}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
                     <Field label="Question">
                       <textarea
                         rows={2}
@@ -2273,15 +2284,6 @@ export function PropertiesPanel() {
                       </>
                     )}
                   </div>
-                  <Field label="Blend mode">
-                    <Dropdown
-                      value={el.blendMode ?? "normal"}
-                      options={BLEND_MODES}
-                      onChange={(v) =>
-                        update(el.id, { blendMode: v === "normal" ? undefined : v } as never)
-                      }
-                    />
-                  </Field>
                   <Field label="Image fill (inside letters)">
                     <div className="flex items-center gap-1.5">
                       <label className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50">
@@ -2351,16 +2353,6 @@ export function PropertiesPanel() {
             {/* SHAPES */}
             {el.type === "shape" && (
               <Section title="Shape Appearance">
-                <Field label="Effect">
-                  <Dropdown
-                    value={el.effect ?? "none"}
-                    options={SHAPE_EFFECTS.map((option) => ({
-                      ...option,
-                      value: option.value ?? "none",
-                    }))}
-                    onChange={(v) => update(el.id, { effect: v as ShapeElement["effect"] })}
-                  />
-                </Field>
                 <Field label="Fill">
                   <SegmentedControl
                     value={el.fillSource ?? "color"}
@@ -2492,15 +2484,6 @@ export function PropertiesPanel() {
                   unit="px"
                   onChange={(val) => update(el.id, { feather: val } as never)}
                 />
-                <Field label="Blend mode">
-                  <Dropdown
-                    value={el.blendMode ?? "normal"}
-                    options={BLEND_MODES}
-                    onChange={(v) =>
-                      update(el.id, { blendMode: v === "normal" ? undefined : v } as never)
-                    }
-                  />
-                </Field>
               </Section>
             )}
 
@@ -3050,16 +3033,6 @@ export function PropertiesPanel() {
                         />
                       )}
                     </div>
-                  </Field>
-
-                  <Field label="Blend mode">
-                    <Dropdown
-                      value={el.blendMode ?? "normal"}
-                      options={BLEND_MODES}
-                      onChange={(v) =>
-                        update(el.id, { blendMode: v === "normal" ? undefined : v } as never)
-                      }
-                    />
                   </Field>
                 </Section>
               </>

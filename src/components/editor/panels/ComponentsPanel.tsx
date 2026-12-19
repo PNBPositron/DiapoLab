@@ -134,6 +134,7 @@ type ElementDraft = {
   bgColor: string;
   fgColor: string;
   accentColor: string;
+  fontFamily: string;
   rows?: string[][];
 };
 const DRAFT_FIELD =
@@ -1285,7 +1286,14 @@ export function ComponentsPanel() {
     string,
     Omit<
       ElementDraft,
-      "id" | "label" | "correctIndex" | "uiStyle" | "bgColor" | "fgColor" | "accentColor"
+      | "id"
+      | "label"
+      | "correctIndex"
+      | "uiStyle"
+      | "bgColor"
+      | "fgColor"
+      | "accentColor"
+      | "fontFamily"
     >
   > = {
     bar: {
@@ -1437,6 +1445,7 @@ export function ComponentsPanel() {
       bgColor: quizStyle.bgColor ?? "#ffffff",
       fgColor: quizStyle.fgColor ?? "#111827",
       accentColor: quizStyle.accentColor ?? "#2563eb",
+      fontFamily: UI_STYLE_THEMES[style].font,
       rows: defaults.rows?.map((r) => r.slice()),
     });
   };
@@ -1462,6 +1471,7 @@ export function ComponentsPanel() {
         bgColor: elDraft.bgColor,
         fgColor: elDraft.fgColor,
         accentColor: elDraft.accentColor,
+        fontFamily: elDraft.fontFamily,
       };
     } else {
       patch = { title: elDraft.title, data: elDraft.data.filter((row) => row.label.trim() !== "") };
@@ -2005,6 +2015,7 @@ export function ComponentsPanel() {
                                   bgColor: colors.bgColor ?? draft.bgColor,
                                   fgColor: colors.fgColor ?? draft.fgColor,
                                   accentColor: colors.accentColor ?? draft.accentColor,
+                                  fontFamily: UI_STYLE_THEMES[presetStyle].font,
                                 }
                               : draft,
                           );
@@ -2085,6 +2096,30 @@ export function ComponentsPanel() {
                   >
                     <Plus className="size-3" /> Add option
                   </button>
+                  <label className="flex flex-col gap-1 text-[10px] font-medium text-slate-500">
+                    Font family
+                    <select
+                      aria-label="Quiz and poll font family"
+                      value={elDraft.fontFamily}
+                      onChange={(event) =>
+                        setElDraft((draft) =>
+                          draft ? { ...draft, fontFamily: event.target.value } : draft,
+                        )
+                      }
+                      className={DRAFT_FIELD}
+                    >
+                      {Array.from(
+                        new Set([
+                          ...FONTS.map((font) => font.family),
+                          ...Object.values(UI_STYLE_THEMES).map((theme) => theme.font),
+                        ]),
+                      ).map((family) => (
+                        <option key={family} value={family}>
+                          {family}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2">
                     {(
                       [

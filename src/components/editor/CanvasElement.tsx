@@ -1288,9 +1288,23 @@ export function CanvasElement({
         outline: selected ? "3px solid #2b6cff" : "none",
         outlineOffset: "2px",
         filter:
-          element.shadow && !["text", "shape", "button"].includes(element.type)
-            ? shadowFilter(element.shadow)
-            : undefined,
+          [
+            element.effect === "neon"
+              ? "drop-shadow(0 0 7px rgba(56,189,248,0.9)) drop-shadow(0 0 18px rgba(56,189,248,0.55))"
+              : element.effect === "soft_shadow"
+                ? "drop-shadow(0 14px 22px rgba(15,23,42,0.38))"
+                : "",
+            element.shadow && !["text", "shape", "button"].includes(element.type)
+              ? shadowFilter(element.shadow)
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" ") || undefined,
+        boxShadow:
+          element.effect === "inner_glow" ? "inset 0 0 34px rgba(56,189,248,0.48)" : undefined,
+        backdropFilter: element.effect === "liquid_glass" ? "blur(14px) saturate(160%)" : undefined,
+        WebkitBackdropFilter:
+          element.effect === "liquid_glass" ? "blur(14px) saturate(160%)" : undefined,
         // Text/shape masks clip the whole element box (images keep their own clip)
         clipPath:
           maskPath && element.type !== "image" ? `url("#el-mask-${element.id}")` : undefined,
@@ -2078,6 +2092,23 @@ export function CanvasElement({
           }}
         />
       )}
+      {element.effect === "liquid_glass" && !["shape", "chart", "quiz"].includes(element.type) && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            border: "1px solid rgba(255,255,255,0.42)",
+            borderRadius: element.type === "image" ? element.cornerRadius : 12,
+            background:
+              "linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.035) 58%, rgba(255,255,255,0.12))",
+            backdropFilter: "blur(10px) saturate(150%)",
+            WebkitBackdropFilter: "blur(10px) saturate(150%)",
+            boxShadow: "inset 1px 1px 1px rgba(255,255,255,0.42)",
+          }}
+        />
+      )}
 
       {element.hideInPresent && !preview && !presenting && (
         <div
@@ -2249,7 +2280,7 @@ function QuizRender({ element, interactive }: { element: QuizElement; interactiv
   // ---- Theme-driven styling: question + answer cards follow the UI style ----
   const accent = element.accentColor;
   const onAccent = theme?.onAccent ?? "#ffffff";
-  const font = theme?.font ?? "Inter, system-ui, sans-serif";
+  const font = element.fontFamily ?? theme?.font ?? "Inter, system-ui, sans-serif";
   const uppercaseText = theme?.uppercase ? ("uppercase" as const) : ("none" as const);
   const tracking = theme?.letterSpacing ?? "0em";
   const optRadius = Math.max(4, Math.round((theme?.radius ?? 14) * 0.75));
@@ -2321,7 +2352,7 @@ function QuizRender({ element, interactive }: { element: QuizElement; interactiv
         display: "flex",
         flexDirection: "column",
         gap: "4%",
-        border: (theme?.borderWidth ?? 3) + "px solid " + (theme?.border ?? element.accentColor),
+        border: (theme?.borderWidth ?? 3) + "px solid " + element.accentColor,
         borderRadius: theme?.radius ?? 18,
         boxShadow: theme?.shadow,
         fontFamily: font,
@@ -2336,7 +2367,7 @@ function QuizRender({ element, interactive }: { element: QuizElement; interactiv
           fontFamily: font,
           letterSpacing: tracking,
           textTransform: uppercaseText,
-          color: theme?.fg ?? element.fgColor,
+          color: element.fgColor,
           display: "flex",
           alignItems: "center",
           gap: "3%",
