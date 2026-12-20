@@ -187,7 +187,7 @@ const ELEMENTS: Array<[string, string]> = [
   ["Tables", "Styled grids with headers, zebra rows and per-style recipes."],
   [
     "Quizzes & polls",
-    "Right-or-wrong quizzes (re-skinned by the UI style pack), and live polls synced via Supabase Realtime, with a QR code so the audience votes from their phone.",
+    "Right-or-wrong quizzes with customizable presets (re-skinned by the UI style pack, with per-preset colors and answer styling), and live polls synced via Supabase Realtime, with a QR code so the audience votes from their phone.",
   ],
   [
     "Interactive widgets",
@@ -212,7 +212,7 @@ const ELEMENTS: Array<[string, string]> = [
 const SHORTCUTS: Array<[string, string]> = [
   ["Ctrl K", "Toggle the command palette"],
   ["Ctrl Z", "Undo (Ctrl Shift Z redoes)"],
-  ["Ctrl C / V", "Copy and paste the selection"],
+  ["Ctrl C / V", "Copy and paste the selection (works across browser tabs)"],
   ["Ctrl D", "Duplicate the selection"],
   ["Del", "Delete the selection"],
   ["Ctrl F", "Find and replace across the whole deck"],
@@ -416,7 +416,9 @@ function Wiki() {
               Everything that can live on a slide. Insert them from the panels or the command
               palette, then style each one in the inspector on the right. Align and distribute
               actions work on a single element or a multi-selection, and smart snapping keeps
-              everything on the grid (hold <Kbd>Alt</Kbd> to bypass it while dragging). To tidy a
+              everything on the grid (hold <Kbd>Alt</Kbd> to bypass it while dragging). You can also
+              draw a freehand <strong>lasso</strong> around a group of elements to select them all at
+              once. To tidy a
               crowded slide, use <strong>Auto-arrange</strong> in the Design panel:{" "}
               <strong>Smart auto</strong>, <strong>Balanced grid</strong>, <strong>Row flow</strong>{" "}
               or <strong>Column flow</strong> places your selection (or every unlocked element on
