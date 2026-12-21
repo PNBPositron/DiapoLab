@@ -47,7 +47,7 @@ The project aims to make it easy to create polished presentations without juggli
 
 ### Cloud and sharing
 
-- Sign-in flow with Supabase auth
+- Sign-in
 - Save designs to a user account
 - Load and manage projects
 - Private share links with secure tokens
@@ -70,7 +70,8 @@ The project aims to make it easy to create polished presentations without juggli
 - Supabase
 - Radix UI
 - Lucide icons
-
+- Astryx design system
+  
 ## Project Structure
 
 ```text
