@@ -169,7 +169,7 @@ const ELEMENTS: Array<[string, string]> = [
   ["Icons", "A searchable icon library, recolorable per element, with animated icons."],
   [
     "Images",
-    "Crop, shape masks, one-click remove background, plus filters including glitch, pixelate and posterize. An image can also be set as an overlay on another element, clipped to its shape silhouette.",
+    "Crop, shape masks, one-click remove background, plus filters including glitch, pixelate and posterize. Tint works through an alpha mask aligned with the crop, so transparent PNGs keep their silhouette, and a selected image can be downloaded straight from the inspector toolbar. An image can also be set as an overlay on another element, clipped to its shape silhouette.",
   ],
   ["Photo grids", "Photo and illustration grids where any cell can be swapped for a video."],
   [
@@ -187,7 +187,7 @@ const ELEMENTS: Array<[string, string]> = [
   ["Tables", "Styled grids with headers, zebra rows and per-style recipes."],
   [
     "Quizzes & polls",
-    "Right-or-wrong quizzes with customizable presets (re-skinned by the UI style pack, with per-preset colors and answer styling), and live polls synced via Supabase Realtime, with a QR code so the audience votes from their phone.",
+    "Right-or-wrong quizzes with customizable presets (re-skinned by the UI style pack, with per-preset colors, fonts and answer styling), and live polls synced via Supabase Realtime, with a QR code so the audience votes from their phone.",
   ],
   [
     "Interactive widgets",
@@ -414,7 +414,7 @@ function Wiki() {
           >
             <p>
               Everything that can live on a slide. Insert them from the panels or the command
-              palette, then style each one in the inspector on the right. Align and distribute
+              palette, then style each one in the inspector on the right, where the effects and blend-mode controls are exposed on every canvas object and applied consistently across element types. Align and distribute
               actions work on a single element or a multi-selection, and smart snapping keeps
               everything on the grid (hold <Kbd>Alt</Kbd> to bypass it while dragging). You can also
               draw a freehand <strong>lasso</strong> around a group of elements to select them all at
