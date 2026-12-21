@@ -42,7 +42,7 @@ const OVERLAY_BLEND_MODES = [
   { value: "darken", label: "Darken" },
 ] as const;
 
-type OverlayPlacement = "cover" | "contain" | "center" | "element";
+type OverlayPlacement = "cover" | "contain" | "element";
 type OverlayOrder = "top" | "above";
 
 const readFileAsDataUrl = (file: File): Promise<string> =>
@@ -175,23 +175,13 @@ export function LayersPanel() {
 
     const cleanName = rawName ? stripExt(rawName) : "";
     const layerName = cleanName ? `Overlay · ${cleanName}` : "Overlay image";
-    const size = Math.min(480, Math.round(Math.min(canvasW, canvasH) * 0.6));
-    const bounds =
-      placement === "center"
-        ? {
-            x: Math.round((canvasW - size) / 2),
-            y: Math.round((canvasH - size) / 2),
-            width: size,
-            height: size,
-            fit: "contain" as const,
-          }
-        : {
-            x: 0,
-            y: 0,
-            width: canvasW,
-            height: canvasH,
-            fit: placement === "contain" ? ("contain" as const) : ("cover" as const),
-          };
+    const bounds = {
+      x: 0,
+      y: 0,
+      width: canvasW,
+      height: canvasH,
+      fit: placement === "contain" ? ("contain" as const) : ("cover" as const),
+    };
 
     const el = newImage(src, {
       ...bounds,
@@ -329,7 +319,6 @@ export function LayersPanel() {
                 options={[
                   { value: "cover", label: "Full slide", title: "Cover entire slide" },
                   { value: "contain", label: "Fit slide", title: "Fit inside slide bounds" },
-                  { value: "center", label: "Centered", title: "Insert centered overlay" },
                   ...(activeEl
                     ? [
                         {
