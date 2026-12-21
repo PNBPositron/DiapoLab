@@ -42,7 +42,7 @@ const OVERLAY_BLEND_MODES = [
   { value: "darken", label: "Darken" },
 ] as const;
 
-type OverlayPlacement = "cover" | "contain" | "element";
+type OverlayPlacement = "cover" | "contain";
 type OverlayOrder = "top" | "above";
 
 const readFileAsDataUrl = (file: File): Promise<string> =>
@@ -159,20 +159,6 @@ export function LayersPanel() {
   const isBottommost = activeEl ? elements[0]?.id === activeEl.id : false;
 
   const insertOverlayFromSrc = (src: string, rawName?: string) => {
-    if (placement === "element") {
-      if (!activeEl) {
-        setError("Select an element before adding an element-only overlay.");
-        return;
-      }
-      update(activeEl.id, {
-        overlayImage: src,
-        overlayImageOpacity: Math.max(0.05, Math.min(1, opacityPct / 100)),
-        overlayImageBlendMode: blendMode === "normal" ? undefined : blendMode,
-      } as never);
-      setOverlayOpen(false);
-      return;
-    }
-
     const cleanName = rawName ? stripExt(rawName) : "";
     const layerName = cleanName ? `Overlay · ${cleanName}` : "Overlay image";
     const bounds = {
@@ -319,15 +305,6 @@ export function LayersPanel() {
                 options={[
                   { value: "cover", label: "Full slide", title: "Cover entire slide" },
                   { value: "contain", label: "Fit slide", title: "Fit inside slide bounds" },
-                  ...(activeEl
-                    ? [
-                        {
-                          value: "element",
-                          label: "Selected element",
-                          title: "Apply only to the selected element",
-                        },
-                      ]
-                    : []),
                 ]}
               />
             </div>
