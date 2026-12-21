@@ -68,6 +68,9 @@ export default (configEnv: ConfigEnv) => {
           "@tanstack/react-router",
         ],
       },
+      ssr: {
+        noExternal: ["@astryxdesign/theme-neutral"],
+      },
       build: {
         reportCompressedSize: false,
         chunkSizeWarningLimit: 2000,
