@@ -121,14 +121,14 @@ export function DesignPanel() {
         />
       </div>
 
-      {/* ── Active section — caption label, then content ── */}
+      {/* ── Active section — studio hairline label, muted caption, content ── */}
       <div>
-        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
+        <div className="panel-section-label">
           <ActiveIcon className="size-3.5 text-blue-600" />
           <span>{active.title}</span>
-          <span className="truncate font-normal text-slate-400">· {activeSubtitle}</span>
         </div>
-        <div className="animate-in fade-in-50 duration-150">{active.children}</div>
+        <p className="panel-intro">{activeSubtitle}</p>
+        <div className="panel-content animate-in fade-in-50 duration-150">{active.children}</div>
       </div>
     </div>
   );
