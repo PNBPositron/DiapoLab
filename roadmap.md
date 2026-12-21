@@ -1,6 +1,6 @@
 # DiapoLab — Roadmap & état du projet
 
-Éditeur de présentations neobrutaliste (React + Vite + Tailwind + Supabase), déployé sur Vercel.
+Éditeur de présentations neobrutaliste (React + Vite + Tailwind + Supabase), déployé sur Netlify.
 
 ## ✅ Fait (récent → ancien)
 
@@ -19,7 +19,7 @@
 
 - [ ] **Appliquer les migrations SQL dans Supabase** (SQL Editor) pour activer les liens privés sur la base hébergée : `supabase/migrations/20261022090000_private_share_links.sql`.
 - [ ] Vérifier le popup de publication de bout en bout (bloqué : besoin d'un compte connecté — pas encore d'utilisateur de test).
-- [ ] Vérifier le build Vercel après les derniers commits (présenter view, QR polls, notes) et tester un poll live depuis un téléphone.
+- [ ] Vérifier le déploiement Netlify (mode présentation, sondages QR, notes) et tester un sondage en direct depuis un téléphone.
 
 ## 💡 Idées suivantes
 

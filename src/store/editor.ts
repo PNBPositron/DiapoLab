@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { DEFAULT_PAGES } from "@/lib/default-deck";
+import { SITE_URL } from "@/lib/seo";
 import { DEFAULT_THREE_SCENE, resolveThreeScene, type ThreeSceneConfig } from "@/lib/three-scene";
 import { computeAutoArrange, type ArrangeOptions } from "@/lib/auto-arrange";
 
@@ -1525,7 +1526,7 @@ export const newQr = (overrides: Partial<QrElement> = {}): QrElement => ({
   width: 320,
   height: 320,
   rotation: 0,
-  value: "https://diapolab.vercel.app",
+  value: SITE_URL,
   fgColor: "#0a0f1f",
   bgColor: "#ffffff",
   ...overrides,
