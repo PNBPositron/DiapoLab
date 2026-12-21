@@ -1,4 +1,5 @@
 import type { PublicTemplate } from "@/lib/designs";
+import { SITE_URL } from "@/lib/seo";
 import type {
   AnyElement,
   ButtonElement,
@@ -908,7 +909,7 @@ const SWISS_EDITORIAL: Page[] = [
         fontSize: 30,
         color: "#a1a1aa",
       }),
-      qr("sws-5-qr", "https://diapolab.vercel.app", 1480, 340, 280, "#141414", "#faf9f6"),
+      qr("sws-5-qr", SITE_URL, 1480, 340, 280, "#141414", "#faf9f6"),
     ],
     "fade",
   ),
@@ -2118,7 +2119,7 @@ export const SLIDE_LAYOUT_PRESETS: SlideLayoutPreset[] = [
           }),
           qr(
             `lend-qr-${Date.now()}`,
-            "https://diapolab.vercel.app",
+            SITE_URL,
             1440,
             300,
             320,

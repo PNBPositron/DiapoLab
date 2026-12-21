@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "https://diapolab.vercel.app";
+const DEFAULT_SITE_URL = "https://diapolab.netlify.app";
 
 function resolveSiteUrl(): string {
   const candidate =

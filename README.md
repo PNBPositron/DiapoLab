@@ -158,6 +158,25 @@ Preview the built app locally:
 npm run preview
 ```
 
+### Deploy on Netlify
+
+The checked-in `netlify.toml` pins the Bun version for the lockfile, runs
+`bun run build`, and publishes `dist/client`.
+The Netlify TanStack Start adapter packages server-rendered pages, API routes,
+and server functions together. Do not add a static SPA catch-all rewrite.
+
+Keep the existing Supabase project to preserve accounts and saved designs. Use
+`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for both builds and functions; the
+build exposes only these public Supabase settings to the browser. Keep
+`SUPABASE_SERVICE_ROLE_KEY` functions-only for protected media signing. AI and
+search provider keys are also server-only and are needed only for their features.
+If using Supabase OAuth, allow the Netlify callback URL in the existing Supabase
+project and test sign-in on the deploy preview before publishing.
+
+Canonical links and default QR codes use the Netlify production URL, unless
+`VITE_APP_URL` or `APP_URL` overrides it. If the public domain changes, update
+`public/robots.txt` to match.
+
 ## Available Scripts
 
 ```bash
