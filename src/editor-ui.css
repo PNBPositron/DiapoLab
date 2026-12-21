@@ -1298,3 +1298,155 @@ aside.editor-ui {
   ):not([style*="background"]) {
   backdrop-filter: blur(8px);
 }
+
+
+/* ── Astryx chrome for portaled dialogs & popovers ────────────────────────
+   Radix portals dialogs/menus to <body>, outside .editor-ui — give them the
+   same typography, scrollbar treatment, and overflow hygiene as the chrome. */
+[role="dialog"] {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+[role="dialog"] :is(h2, h3, h4) {
+  letter-spacing: -0.015em;
+}
+[role="dialog"] :is([class*="flex"], [class*="grid"]) > * {
+  min-width: 0;
+}
+
+/* Thin, quiet scrollbars everywhere in the chrome (WebKit + Firefox). */
+.editor-side-panel,
+.editor-inspector,
+.toolbar-flyout,
+.pages-bar,
+.timeline-bar,
+body [role="dialog"],
+body [data-radix-popper-content-wrapper] > * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+body [role="dialog"] ::-webkit-scrollbar,
+body [data-radix-popper-content-wrapper] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+body [role="dialog"] ::-webkit-scrollbar-thumb,
+body [data-radix-popper-content-wrapper] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 99px;
+}
+body [role="dialog"] ::-webkit-scrollbar-thumb:hover,
+body [data-radix-popper-content-wrapper] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}
+body [role="dialog"] ::-webkit-scrollbar-track,
+body [data-radix-popper-content-wrapper] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Panel text must never push out of its pane: let it wrap, let rows shrink. */
+.editor-side-panel :is(p, span, label, h2, h3, h4, button, output),
+.editor-inspector :is(p, span, label, h2, h3, h4, button, output) {
+  overflow-wrap: anywhere;
+}
+.editor-side-panel :is([class*="flex"], [class*="grid"]) > *,
+.editor-inspector :is([class*="flex"], [class*="grid"]) > * {
+  min-width: 0;
+}
+
+/* ── Dark chrome: portaled dialogs, popovers & menus ──────────────────────
+   .editor-dark lives on the editor root, which portals never inherit, so the
+   dark marker is mirrored on <body> (editor-dark-root) and re-applied here. */
+.editor-dark-root [role="dialog"] {
+  background: #101a2e !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  color: #e2e8f0 !important;
+  box-shadow: 0 18px 42px -12px rgba(2, 6, 23, 0.65) !important;
+}
+.editor-dark-root
+  [role="dialog"]
+  :is(div, span, p, label, h1, h2, h3, h4, button, output):not([class*="text-blue"]):not(
+    [class*="text-indigo"]
+  ):not([class*="text-sky"]):not([class*="text-rose"]):not([class*="text-emerald"]):not(
+    [class*="text-amber"]
+  ):not([class*="text-white"]):not([style*="color"]) {
+  color: #cbd5e1;
+}
+.editor-dark-root [role="dialog"] [class*="bg-white"]:not([style*="background"]) {
+  background-color: #16213a !important;
+}
+.editor-dark-root [role="dialog"] [class*="bg-slate-50"]:not([style*="background"]) {
+  background-color: rgba(15, 23, 42, 0.6) !important;
+}
+.editor-dark-root
+  [role="dialog"]
+  :is([class*="bg-slate-100"], [class*="bg-slate-200"]):not([style*="background"]) {
+  background-color: rgba(148, 163, 184, 0.14) !important;
+}
+.editor-dark-root
+  [role="dialog"]
+  :is([class*="border-slate-1"], [class*="border-slate-2"], [class*="border-white"]) {
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+.editor-dark-root
+  [role="dialog"]
+  :is([class*="text-slate-3"], [class*="text-slate-4"], [class*="text-slate-5"]):not(
+    [style*="color"]
+  ) {
+  color: #94a3b8 !important;
+}
+.editor-dark-root
+  [role="dialog"]
+  :is([class*="text-slate-6"], [class*="text-slate-7"]):not([style*="color"]) {
+  color: #cbd5e1 !important;
+}
+.editor-dark-root
+  [role="dialog"]
+  :is([class*="text-slate-8"], [class*="text-slate-9"]):not([style*="color"]) {
+  color: #f1f5f9 !important;
+}
+.editor-dark-root
+  [role="dialog"]
+  :is(
+    [class*="text-blue-6"],
+    [class*="text-blue-7"],
+    [class*="text-blue-8"],
+    [class*="text-blue-9"]
+  ):not([style*="color"]) {
+  color: #93c5fd !important;
+}
+/* Inputs in dark dialogs: filled dark fields. */
+.editor-dark-root
+  [role="dialog"]
+  :is(input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):not(
+    [class*="bg-transparent"]
+  ):not([class*="border-0"]) {
+  background: #0d1629 !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+  color: #f1f5f9 !important;
+}
+.editor-dark-root [role="dialog"] :is(input, textarea)::placeholder {
+  color: #64748b !important;
+}
+.editor-dark-root [role="dialog"] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+}
+/* Select / dropdown-menu portals in dark chrome. */
+.editor-dark-root [data-radix-popper-content-wrapper] > * {
+  background: #16213a !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  color: #e2e8f0 !important;
+}
+.editor-dark-root
+  [data-radix-popper-content-wrapper]
+  :is(span, div, p, label):not([class*="text-white"]):not([style*="color"]) {
+  color: #cbd5e1;
+}
+.editor-dark-root [data-radix-popper-content-wrapper] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.editor-dark-root [data-radix-popper-content-wrapper] ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 99px;
+}
