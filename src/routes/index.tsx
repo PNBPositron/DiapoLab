@@ -67,6 +67,13 @@ function Editor() {
     for (const f of customFonts) void registerCustomFont(f.name, f.dataUrl);
   }, [customFonts]);
 
+  // Mirror the dark editor flag on <body> so portaled dialogs, popovers, and
+  // menus (rendered outside .editor-ui) pick up the dark Astryx chrome.
+  useEffect(() => {
+    document.body.classList.toggle("editor-dark-root", editorDark);
+    return () => document.body.classList.remove("editor-dark-root");
+  }, [editorDark]);
+
   // ⌘K / Ctrl+K toggles the command palette from anywhere in the editor.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
