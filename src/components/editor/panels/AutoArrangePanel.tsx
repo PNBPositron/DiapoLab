@@ -115,13 +115,13 @@ export function AutoArrangePanel() {
   };
 
   return (
-    <div className="space-y-4 px-1">
+    <div className="space-y-4">
       {/* Selection & overlap status */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
+      <div className="rounded-lg border border-selector-border bg-selector-muted p-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className={`grid size-7 shrink-0 place-items-center rounded-xl ${
+              className={`grid size-7 shrink-0 place-items-center rounded-md ${
                 canArrangeSelected ? "bg-blue-600 text-white" : "bg-slate-200/80 text-slate-500"
               }`}
             >
@@ -194,7 +194,7 @@ export function AutoArrangePanel() {
           }`}
         >
           <span
-            className={`grid size-7 shrink-0 place-items-center rounded-xl ${
+            className={`grid size-7 shrink-0 place-items-center rounded-md ${
               mode === "align-tidy" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"
             }`}
           >
