@@ -6,7 +6,7 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
-import netlify from "@netlify/vite-plugin-tanstack-start";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import { isBuiltin } from "node:module";
 import { loadEnv, type ConfigEnv, type Plugin } from "vite";
 
@@ -49,7 +49,7 @@ export default (configEnv: ConfigEnv) => {
     env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   const appUrl =
-    env.VITE_APP_URL || env.APP_URL || (env.NETLIFY === "true" ? env.URL : undefined) || "";
+    env.VITE_APP_URL || env.APP_URL || (env.CF_PAGES === "1" ? env.CF_PAGES_URL : undefined) || "";
 
   return defineConfig({
     vite: {
@@ -105,7 +105,7 @@ export default (configEnv: ConfigEnv) => {
           "motion/react",
         ],
       },
-      plugins: [nodeBuiltinCompatPlugin(), mcpPlugin(), netlify()],
+      plugins: [nodeBuiltinCompatPlugin(), mcpPlugin(), cloudflare({ viteEnvironment: { name: "ssr" } })],
       define: {
         "import.meta.env.VITE_APP_URL": JSON.stringify(appUrl),
         "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl ?? ""),
