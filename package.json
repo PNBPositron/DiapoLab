@@ -4,11 +4,11 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --host 0.0.0.0 --port 3000",
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 vite build",
+    "dev": "cf dev",
+    "build": "vite build",
     "build:dev": "vite build --mode development",
-    "preview": "vite preview",
-    "deploy": "npm run build && cf deploy --prebuilt",
+    "preview": "cf previews deploy",
+    "deploy": "cf deploy",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

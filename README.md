@@ -109,8 +109,7 @@ The project aims to make it easy to create polished presentations without juggli
 
 Before starting the app, make sure you have:
 
-- Node.js 18+
-- npm 9+
+- Bun
 
 ## Quick Start
 
@@ -124,7 +123,7 @@ cd DiapoLab
 ### 2. Install dependencies
 
 ```bash
-npm install
+bun install
 ```
 
 ### 3. Configure environment variables
@@ -146,7 +145,7 @@ root so they are available to `process.env` inside the Worker.
 ### 4. Start the development server
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 Then open the local URL shown in the terminal.
@@ -154,13 +153,13 @@ Then open the local URL shown in the terminal.
 ## Production Build
 
 ```bash
-npm run build
+bun run build
 ```
 
-Preview the built app locally:
+Deploy a preview to Cloudflare Workers:
 
 ```bash
-npm run preview
+bun run preview
 ```
 
 ### Deploy on Cloudflare Workers
@@ -168,27 +167,20 @@ npm run preview
 DiapoLab runs on Cloudflare Workers through `@cloudflare/vite-plugin` and
 `cloudflare.config.ts` (Cloudflare CLI, `cf`). The Vite plugin builds and serves
 both the client assets and the TanStack Start SSR worker (entry point
-`src/server.ts`), so `npm run dev` runs the app inside the local Workers runtime
+`src/server.ts`), so `bun run dev` runs the app inside the local Workers runtime
 (`workerd`).
 
 Manual deploy:
 
 ```bash
-npm install
-npm run build
-npx cf auth login
-npx cf deploy --prebuilt
+bun install
+bun run deploy
 ```
 
-Or run both build and deploy in one step:
-
-```bash
-npm run deploy
-```
-
-Git integration: in the Cloudflare dashboard, connect this repository to a
-Workers Build with build command `npm run build` and deploy command
-`npx cf deploy --prebuilt`.
+In Cloudflare Workers Builds, set the production Build command to
+`npx cf build` and the Deploy command to `npx cf deploy --prebuilt`. For
+previews, set the Preview command to `npx cf previews deploy` and leave the
+Build command empty; the preview command builds the project itself.
 
 Environment variables and secrets:
 
