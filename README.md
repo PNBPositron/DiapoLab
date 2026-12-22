@@ -68,10 +68,11 @@ The project aims to make it easy to create polished presentations without juggli
 - Tailwind CSS
 - Zustand
 - Supabase
+- Cloudflare Workers
 - Radix UI
 - Lucide icons
 - Astryx design system
-  
+
 ## Project Structure
 
 ```text
@@ -98,7 +99,7 @@ The project aims to make it easy to create polished presentations without juggli
 ├── package.json
 ├── tsconfig.json
 ├── vite.config.ts
-├── wrangler.jsonc
+├── cloudflare.config.ts
 ├── README.md
 ├── bun.lock
 └── .github/
@@ -138,6 +139,9 @@ VITE_SUPABASE_PUBLISHABLE_KEY="your-publishable-key"
 ```
 
 You may also need additional project-specific environment values depending on your local setup.
+When running locally with the Cloudflare Workers runtime, put server-only values
+(such as `GROQ_KEY` or `SUPABASE_SERVICE_ROLE_KEY`) in `.dev.vars` in the project
+root so they are available to `process.env` inside the Worker.
 
 ### 4. Start the development server
 
@@ -159,33 +163,68 @@ Preview the built app locally:
 npm run preview
 ```
 
-### Deploy on Netlify
+### Deploy on Cloudflare Workers
 
-The checked-in `netlify.toml` pins the Bun version for the lockfile, runs
-`bun run build`, and publishes `dist/client`.
-The Netlify TanStack Start adapter packages server-rendered pages, API routes,
-and server functions together. Do not add a static SPA catch-all rewrite.
+DiapoLab runs on Cloudflare Workers through `@cloudflare/vite-plugin` and
+`cloudflare.config.ts` (Cloudflare CLI, `cf`). The Vite plugin builds and serves
+both the client assets and the TanStack Start SSR worker (entry point
+`src/server.ts`), so `npm run dev` runs the app inside the local Workers runtime
+(`workerd`).
 
-Keep the existing Supabase project to preserve accounts and saved designs. Use
-`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for both builds and functions; the
-build exposes only these public Supabase settings to the browser. Keep
-`SUPABASE_SERVICE_ROLE_KEY` functions-only for protected media signing. AI and
-search provider keys are also server-only and are needed only for their features.
-If using Supabase OAuth, allow the Netlify callback URL in the existing Supabase
-project and test sign-in on the deploy preview before publishing.
+Manual deploy:
 
-Canonical links and default QR codes use the Netlify production URL, unless
-`VITE_APP_URL` or `APP_URL` overrides it. If the public domain changes, update
-`public/robots.txt` to match.
+```bash
+npm install
+npm run build
+npx cf auth login
+npx cf deploy --prebuilt
+```
+
+Or run both build and deploy in one step:
+
+```bash
+npm run deploy
+```
+
+Git integration: in the Cloudflare dashboard, connect this repository to a
+Workers Build with build command `npm run build` and deploy command
+`npx cf deploy --prebuilt`.
+
+Environment variables and secrets:
+
+- Build-time public variables (Vite build variables): `VITE_SUPABASE_URL`,
+  `VITE_SUPABASE_PUBLISHABLE_KEY`, and optionally `VITE_APP_URL` (public site
+  URL used by canonical links and default QR codes). Only these public Supabase
+  settings are exposed to the browser.
+- Runtime variables and secrets: `SUPABASE_SERVICE_ROLE_KEY` (protected media
+  signing), `GROQ_KEY` / `GROQ_KEY_2`, `GEMINI_API_KEY`, `API_KEY_2`, `api`,
+  `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`. Set them in the Cloudflare
+  dashboard under Workers > Settings > Variables and Secrets, with
+  `npx cf workers secrets update <NAME>`, or upload them at deploy time with
+  `npx cf deploy --prebuilt --secrets-file .env`. Workers Builds build variables
+  are not visible to the deployed Worker at runtime, so configure runtime values
+  separately.
+- Local development reads Worker runtime variables from a `.dev.vars` file in the
+  project root (ignored by Git); copy the runtime values from `.env.example`.
+- `nodejs_compat` is enabled in `cloudflare.config.ts`, which populates
+  `process.env` with runtime variables and secrets on the compatibility date in
+  use.
+
+If using Supabase OAuth, allow the Workers URL (`https://<worker>.<subdomain>.workers.dev`
+or your custom domain) as a callback URL in the existing Supabase project and
+test sign-in on the preview deployment before publishing. Keep the existing
+Supabase project to preserve accounts and saved designs. If the public domain
+changes, set `VITE_APP_URL` and update `public/robots.txt` to match.
 
 ## Available Scripts
 
 ```bash
-npm run dev      # start the development app
-npm run build    # create a production build
-npm run preview  # preview the built app locally
-npm run lint     # run ESLint
-npm run format   # format source files with Prettier
+npm run dev        # start the development app (Workers runtime)
+npm run build      # create a production build
+npm run preview    # preview the built Worker locally
+npm run deploy     # build and deploy to Cloudflare Workers
+npm run lint       # run ESLint
+npm run format     # format source files with Prettier
 ```
 
 ## Development Notes
