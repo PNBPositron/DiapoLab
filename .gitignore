@@ -14,12 +14,11 @@ dist-ssr
 .vinxi
 .tanstack/**
 .nitro
-.netlify/*
-!.netlify/results.md
 *.local
 
-# Wrangler / Cloudflare
+# Cloudflare
 .wrangler/
+.cloudflare/
 .dev.vars
 
 # Editor directories and files
