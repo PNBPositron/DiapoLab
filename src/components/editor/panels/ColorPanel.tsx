@@ -69,8 +69,8 @@ export function ColorPanel() {
       <PanelHeader title="Background" />
 
       {/* ------- Image de fond ------- */}
-      <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] mx-4">
-        <div className="text-[10px] font-semibold tracking-wide text-slate-500">
+      <div className="space-y-2.5 rounded-lg border border-selector-border bg-selector-surface p-3">
+        <div className="text-[10.5px] font-semibold text-selector-subtle">
           Background image
         </div>
 
@@ -92,7 +92,7 @@ export function ColorPanel() {
         ) : (
           <button
             onClick={() => fileRef.current?.click()}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-2 py-2.5 text-[11px] text-slate-500 transition hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-600"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-2 py-2.5 text-[11px] text-slate-500 transition hover:border-selector-accent hover:bg-blue-50/50 hover:text-blue-600"
           >
             <ImagePlus className="size-3.5" /> {uploading ? "Preparing image…" : "Upload image"}
           </button>
@@ -113,7 +113,7 @@ export function ColorPanel() {
             {uploadError}
           </p>
         )}
-        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 transition focus-within:border-blue-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-500/10">
+        <div className="flex items-center gap-2 rounded-lg border border-selector-border bg-selector-muted px-2.5 transition focus-within:border-selector-accent focus-within:bg-selector-surface">
           <Link2 className="size-3.5 shrink-0 text-slate-400" />
           <input
             type="url"
@@ -140,8 +140,8 @@ export function ColorPanel() {
       </div>
 
       {/* ------- Couleur de fond (palette) ------- */}
-      <div className="space-y-2.5 px-4">
-        <div className="text-[10px] font-semibold tracking-wide text-slate-500">
+      <div className="space-y-2.5">
+        <div className="text-[10.5px] font-semibold text-selector-subtle">
           Background color
         </div>
         <div className="flex gap-2">
@@ -149,8 +149,8 @@ export function ColorPanel() {
             onClick={() => setOpenPicker(openPicker === "bg" ? null : "bg")}
             className={`grid size-11 shrink-0 place-items-center rounded-xl border transition ${
               openPicker === "bg"
-                ? "border-blue-500 ring-4 ring-blue-500/10"
-                : "border-slate-200 hover:border-blue-300"
+                ? "border-selector-accent ring-2 ring-selector-accent/25"
+                : "border-slate-200 hover:border-selector-accent/60"
             }`}
             style={{ background: bgColor.startsWith("#") ? bgColor : "#0a0f1f" }}
             title="Open color picker"
@@ -160,11 +160,11 @@ export function ColorPanel() {
             value={bgColor}
             onChange={(e) => setBg(e.target.value)}
             spellCheck={false}
-            className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-selector-border bg-selector-muted px-3 font-mono text-xs text-selector-ink outline-none transition focus:border-selector-accent focus:bg-selector-surface"
           />
         </div>
         {openPicker === "bg" && (
-          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+          <div className="rounded-lg border border-selector-border bg-selector-surface p-3 shadow-lg">
             <ColorPicker
               value={bgColor.startsWith("#") ? bgColor : "#0a0f1f"}
               onChange={(hex) => setBg(hex)}
@@ -174,8 +174,8 @@ export function ColorPanel() {
       </div>
 
       {/* ------- Backdrop presets ------- */}
-      <div className="space-y-2 px-4">
-        <div className="text-[10px] font-semibold tracking-wide text-slate-500">
+      <div className="space-y-2">
+        <div className="text-[10.5px] font-semibold text-selector-subtle">
           Backdrop presets
         </div>
         <div className="grid grid-cols-5 gap-1.5">
@@ -193,8 +193,8 @@ export function ColorPanel() {
                 }}
                 className={`h-8 rounded-lg border transition ${
                   active
-                    ? "border-blue-600 ring-2 ring-blue-500/30"
-                    : "border-slate-200 hover:border-slate-400"
+                    ? "border-selector-accent ring-2 ring-selector-accent/25"
+                    : "border-selector-border hover:border-selector-accent/60"
                 }`}
                 style={{ background: p.value }}
               />
@@ -204,12 +204,12 @@ export function ColorPanel() {
       </div>
 
       {/* ------- Dégradé custom ------- */}
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] mx-4">
-        <div className="text-[10px] font-semibold tracking-wide text-slate-500">
+      <div className="space-y-3 rounded-lg border border-selector-border bg-selector-surface p-3">
+        <div className="text-[10.5px] font-semibold text-selector-subtle">
           Custom gradient
         </div>
         <button
-          className="h-16 w-full rounded-xl border border-slate-200 transition-all duration-300 hover:border-blue-300 hover:shadow-[0_8px_20px_rgba(37,99,235,0.15)]"
+          className="h-16 w-full rounded-lg border border-selector-border transition-colors hover:border-selector-accent"
           style={{ background: customGradient }}
           onClick={() => {
             setBgImage(undefined);
@@ -226,7 +226,7 @@ export function ColorPanel() {
                 className={`grid size-7 shrink-0 place-items-center rounded-lg border transition ${
                   openPicker === k
                     ? "border-blue-500 ring-2 ring-blue-500/20"
-                    : "border-slate-200 hover:border-blue-300"
+                    : "border-slate-200 hover:border-selector-accent/60"
                 }`}
               >
                 <span
@@ -261,7 +261,7 @@ export function ColorPanel() {
             </div>
           ))}
           {openPicker !== null && openPicker !== "bg" && stops[openPicker] && (
-            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+            <div className="rounded-lg border border-selector-border bg-selector-surface p-3 shadow-lg">
               <ColorPicker
                 value={stops[openPicker].color}
                 onChange={(hex) =>
@@ -273,7 +273,7 @@ export function ColorPanel() {
           <button
             onClick={() => setStops([...stops, { color: "#94a3b8", pos: 100 }])}
             disabled={stops.length >= 6}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 py-1.5 text-[10px] font-medium text-slate-500 transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 disabled:pointer-events-none disabled:opacity-40"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 py-1.5 text-[10px] font-medium text-slate-500 transition hover:border-selector-accent hover:bg-blue-50 hover:text-blue-600 disabled:pointer-events-none disabled:opacity-40"
           >
             <Plus className="size-3" /> Add color stop
           </button>
