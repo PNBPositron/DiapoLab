@@ -6,7 +6,7 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
-import netlify from "@netlify/vite-plugin-tanstack-start";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import { isBuiltin } from "node:module";
 import { loadEnv, type ConfigEnv, type Plugin } from "vite";
 
@@ -40,16 +40,27 @@ function nodeBuiltinCompatPlugin(): Plugin {
 
 export default (configEnv: ConfigEnv) => {
   const env = loadEnv(configEnv.mode, process.cwd(), "");
-  const supabaseUrl = env.VITE_SUPABASE_URL || env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseUrl =
+    env.VITE_SUPABASE_URL ||
+    env.SUPABASE_URL ||
+    env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabasePublishableKey =
     env.VITE_SUPABASE_PUBLISHABLE_KEY ||
     env.SUPABASE_PUBLISHABLE_KEY ||
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
     env.SUPABASE_ANON_KEY ||
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   const appUrl =
-    env.VITE_APP_URL || env.APP_URL || (env.NETLIFY === "true" ? env.URL : undefined) || "";
+    env.VITE_APP_URL || env.APP_URL || process.env.VITE_APP_URL || process.env.APP_URL || "";
 
   return defineConfig({
     vite: {
@@ -105,7 +116,13 @@ export default (configEnv: ConfigEnv) => {
           "motion/react",
         ],
       },
-      plugins: [nodeBuiltinCompatPlugin(), mcpPlugin(), netlify()],
+      // Emits the MCP server routes (POST /mcp + /.well-known/oauth-protected-resource)
+      // from src/lib/mcp/index.ts at build time.
+      plugins: [
+        nodeBuiltinCompatPlugin(),
+        mcpPlugin(),
+        cloudflare({ viteEnvironment: { name: "ssr" } }),
+      ],
       define: {
         "import.meta.env.VITE_APP_URL": JSON.stringify(appUrl),
         "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl ?? ""),
