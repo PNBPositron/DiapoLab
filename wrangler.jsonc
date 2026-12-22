@@ -1,0 +1,12 @@
+// Cloudflare Workers configuration for DiapoLab (TanStack Start)
+// Docs: https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "diapolab",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "assets": {
+    "not_found_handling": "404-page"
+  }
+}

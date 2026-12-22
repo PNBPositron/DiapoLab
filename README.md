@@ -159,24 +159,45 @@ Preview the built app locally:
 npm run preview
 ```
 
-### Deploy on Netlify
+### Deploy on Cloudflare Workers
 
-The checked-in `netlify.toml` pins the Bun version for the lockfile, runs
-`bun run build`, and publishes `dist/client`.
-The Netlify TanStack Start adapter packages server-rendered pages, API routes,
-and server functions together. Do not add a static SPA catch-all rewrite.
+The repository is configured for Cloudflare Workers via `@cloudflare/vite-plugin`
+and `wrangler.jsonc`. Cloudflare now recommends Workers (with static assets)
+instead of Pages for full-stack SSR apps like TanStack Start.
 
-Keep the existing Supabase project to preserve accounts and saved designs. Use
-`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for both builds and functions; the
-build exposes only these public Supabase settings to the browser. Keep
-`SUPABASE_SERVICE_ROLE_KEY` functions-only for protected media signing. AI and
-search provider keys are also server-only and are needed only for their features.
-If using Supabase OAuth, allow the Netlify callback URL in the existing Supabase
-project and test sign-in on the deploy preview before publishing.
+Manual deploy:
 
-Canonical links and default QR codes use the Netlify production URL, unless
-`VITE_APP_URL` or `APP_URL` overrides it. If the public domain changes, update
-`public/robots.txt` to match.
+```bash
+npm install
+npm run build
+npx wrangler login
+npx wrangler deploy
+```
+
+Git integration: in the Cloudflare dashboard, connect this repository to a
+Workers build (Build command `npm run build`, Deploy command `npx wrangler deploy`).
+
+Environment variables and secrets:
+
+- Build-time public vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
+  and optionally `VITE_APP_URL` (the public site URL used by canonical links and
+  default QR codes).
+- Runtime server secrets: `GROQ_KEY` / `GROQ_KEY_2` and any Supabase
+  functions-only keys. Set them with `npx wrangler secret put GROQ_KEY` or in the
+  dashboard (Workers > Settings > Variables and Secrets). Local development uses
+  a `.dev.vars` file.
+- `nodejs_compat` is enabled in `wrangler.jsonc`, which the server functions need.
+
+If using Supabase OAuth, allow the new Workers callback URL in the Supabase
+project and test sign-in after the first deploy. If the public domain changes,
+update `public/robots.txt` to match.
+
+Validate a build without publishing:
+
+```bash
+npm run build
+npx wrangler deploy --dry-run
+```
 
 ## Available Scripts
 
