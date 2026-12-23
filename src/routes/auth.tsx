@@ -4,9 +4,6 @@ import { ArrowLeft, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/hooks/use-auth";
 import { buildPageHead } from "@/lib/seo";
-import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
-import { TextInput } from "@astryxdesign/core/TextInput";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -89,22 +86,18 @@ function AuthPage() {
         </Link>
       </div>
 
-      <Card
-        maxWidth={440}
-        padding={6}
-        className="w-full rounded-2xl border border-[var(--color-border)] bg-white shadow-sm"
-      >
-        <Link to="/" className="mb-8 inline-flex items-center gap-2.5">
+      <div className="w-full max-w-[440px] rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <Link to="/" className="mb-7 inline-flex items-center gap-2.5">
           <img src="/favicon.ico" alt="" className="size-8 rounded-lg object-contain" />
-          <span className="font-display text-base font-semibold tracking-tight text-[var(--color-text-primary)]">
+          <span className="font-display text-base font-semibold tracking-tight text-slate-900">
             DiapoLab
           </span>
         </Link>
         <div className="mb-6">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--color-text-primary)]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900">
             {mode === "signin" ? "Welcome back" : "Create your account"}
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
             {mode === "signin"
               ? "Sign in to sync your designs across devices."
               : "Sign up to save and share your presentations."}
@@ -113,95 +106,95 @@ function AuthPage() {
 
         <form onSubmit={submit} className="space-y-4">
           {mode === "signup" && (
-            <TextInput
-              label="Display name"
-              value={name}
-              onChange={setName}
-              placeholder="Ada Lovelace"
-              controlClassName="border border-[var(--color-border-emphasized)] bg-white"
-            />
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-medium text-slate-800">Display name</span>
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Ada Lovelace"
+                autoComplete="name"
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+              />
+            </label>
           )}
-          <TextInput
-            type="email"
-            label="Email"
-            isRequired
-            value={email}
-            onChange={setEmail}
-            placeholder="you@example.com"
-            autoComplete="email"
-            controlClassName="border border-[var(--color-border-emphasized)] bg-white"
-          />
-          <div className="relative">
-            <TextInput
-              type={showPassword ? "text" : "password"}
-              label="Password"
-              isRequired
-              value={password}
-              onChange={setPassword}
-              placeholder="••••••••"
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              controlClassName="border border-[var(--color-border-emphasized)] bg-white pr-10"
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-slate-800">Email</span>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
             />
-            <Button
-              type="button"
-              label={showPassword ? "Hide password" : "Show password"}
-              variant="ghost"
-              size="sm"
-              isIconOnly
-              icon={showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              onClick={() => setShowPassword((s) => !s)}
-              className="absolute right-1 bottom-1"
-            />
-          </div>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-slate-800">Password</span>
+            <span className="relative block">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={6}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="At least 6 characters"
+                autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 pr-11 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 grid w-10 place-items-center text-slate-500 transition hover:text-slate-900"
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </span>
+          </label>
 
           {error && (
-            <div className="rounded-lg border border-[var(--color-border-red)] bg-[var(--color-background-red)] px-3.5 py-2.5 text-xs font-medium text-[var(--color-text-red)]">
+            <div
+              role="alert"
+              className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
+            >
               {error}
             </div>
           )}
 
-          <Button
+          <button
             type="submit"
-            label={mode === "signin" ? "Sign in" : "Create account"}
-            variant="primary"
-            width="100%"
-            isDisabled={loading}
-            isLoading={loading}
-            endContent={!loading && <ArrowRight className="size-4" />}
-            style={{ backgroundColor: "var(--color-text-blue)", color: "#fff" }}
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {mode === "signin" ? "Sign in" : "Create account"}
-          </Button>
+            {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+            {!loading && <ArrowRight className="size-4" />}
+          </button>
         </form>
 
-        <div className="mt-5 border-t border-[var(--color-border)] pt-4 text-center">
-          <Button
+        <div className="mt-6 border-t border-slate-200 pt-5 text-center">
+          <button
             type="button"
-            label={mode === "signin" ? "Create an account" : "Sign in"}
-            variant="ghost"
             onClick={() => {
               setMode(mode === "signin" ? "signup" : "signin");
               setError(null);
             }}
+            className="text-sm text-slate-600 transition hover:text-slate-900"
           >
             {mode === "signin" ? (
               <>
                 No account yet?{" "}
-                <span className="font-semibold text-[var(--color-text-blue)] hover:underline">
-                  Sign up
-                </span>
+                <span className="font-semibold text-blue-700 hover:underline">Sign up</span>
               </>
             ) : (
               <>
                 Already have an account?{" "}
-                <span className="font-semibold text-[var(--color-text-blue)] hover:underline">
-                  Sign in
-                </span>
+                <span className="font-semibold text-blue-700 hover:underline">Sign in</span>
               </>
             )}
-          </Button>
+          </button>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }
