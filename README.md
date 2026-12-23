@@ -6,7 +6,7 @@
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
-A browser-based slide editor for building, refining, and presenting decks.
+A free and open-source, browser-based slide editor for building, refining, and presenting decks.
 
 </div>
 
