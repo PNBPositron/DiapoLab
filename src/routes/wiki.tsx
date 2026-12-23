@@ -28,6 +28,7 @@ import {
   Plug,
 } from "lucide-react";
 import { buildBreadcrumbJsonLd, buildPageHead, absoluteUrl, SITE_NAME } from "@/lib/seo";
+import { Card } from "@astryxdesign/core/Card";
 
 export const Route = createFileRoute("/wiki")({
   component: Wiki,
@@ -233,37 +234,37 @@ const SHORTCUTS: Array<[string, string]> = [
 
 function Wiki() {
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-[var(--color-background-body)] text-[var(--color-text-primary)]">
       {/* Top navigation */}
-      <nav className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
+      <nav className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-background-body)]/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-900"
+              className="flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--color-text-primary)]"
             >
               <img src="/favicon.ico" alt="DiapoLab" className="size-6 rounded-lg object-contain" />
               <span>DiapoLab</span>
             </Link>
-            <span className="text-slate-300">/</span>
-            <span className="text-xs font-medium text-slate-500">Wiki</span>
+            <span className="text-[var(--color-text-secondary)]">/</span>
+            <span className="text-xs font-medium text-[var(--color-text-secondary)]">Wiki</span>
           </div>
           <div className="flex items-center gap-2">
             <Link
               to="/marketplace"
-              className="hidden rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline-flex"
+              className="hidden rounded-full px-3.5 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-background-surface)] hover:text-[var(--color-text-primary)] sm:inline-flex"
             >
               Marketplace
             </Link>
             <Link
               to="/mcp-guide"
-              className="hidden rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline-flex"
+              className="hidden rounded-full px-3.5 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-background-surface)] hover:text-[var(--color-text-primary)] sm:inline-flex"
             >
               MCP guide
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-600"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-background-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-border-emphasized)] hover:text-[var(--color-text-blue)]"
             >
               <ArrowLeft className="size-3.5" /> Back to editor
             </Link>
@@ -272,20 +273,20 @@ function Wiki() {
       </nav>
 
       {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-[var(--color-border)] bg-[var(--color-background-body)]">
         <div className="mx-auto max-w-6xl px-6 py-10 sm:py-12">
           <div className="flex items-center gap-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-blue-600">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-[var(--color-border-blue)] bg-[var(--color-background-blue)] text-[var(--color-text-blue)]">
               <BookOpen className="size-5" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-blue-600">Documentation</p>
-              <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+              <p className="text-xs font-semibold text-[var(--color-text-blue)]">Documentation</p>
+              <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">
                 DiapoLab Wiki
               </h1>
             </div>
           </div>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--color-text-secondary)]">
             Everything you need to build decks fast: formats, panels, elements, motion, audio,
             shortcuts, effects, dark mode, and how to share your work with the community.
           </p>
@@ -295,14 +296,16 @@ function Wiki() {
       <div className="mx-auto flex max-w-6xl gap-10 px-6 py-10">
         {/* TOC */}
         <aside className="sticky top-20 hidden h-fit w-52 shrink-0 flex-col gap-0.5 lg:flex">
-          <p className="mb-2 px-3 text-xs font-semibold text-slate-500">On this page</p>
+          <p className="mb-2 px-3 text-xs font-semibold text-[var(--color-text-secondary)]">
+            On this page
+          </p>
           {SECTIONS.map((s) => (
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-blue-600"
+              className="flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-background-surface)] hover:text-[var(--color-text-blue)]"
             >
-              <span className="text-slate-400">{s.icon}</span>
+              <span className="text-[var(--color-text-secondary)]">{s.icon}</span>
               {s.label}
             </a>
           ))}
@@ -393,14 +396,18 @@ function Wiki() {
               {PANELS.map((p) => (
                 <div
                   key={p.name}
-                  className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-slate-300"
+                  className="flex items-start gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background-surface)] px-4 py-3.5 transition-colors hover:border-[var(--color-border-emphasized)]"
                 >
-                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700">
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-background-body)] text-[var(--color-text-primary)]">
                     {p.icon}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-slate-900">{p.name}</div>
-                    <div className="mt-0.5 text-xs leading-relaxed text-slate-500">{p.desc}</div>
+                    <div className="text-xs font-semibold text-[var(--color-text-primary)]">
+                      {p.name}
+                    </div>
+                    <div className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                      {p.desc}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -429,10 +436,12 @@ function Wiki() {
               {ELEMENTS.map(([name, desc]) => (
                 <div
                   key={name}
-                  className="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-slate-300"
+                  className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-background-surface)] px-4 py-3.5 transition-colors hover:border-[var(--color-border-emphasized)]"
                 >
-                  <div className="text-xs font-semibold text-slate-900">{name}</div>
-                  <div className="mt-1 text-xs leading-relaxed text-slate-500">{desc}</div>
+                  <div className="text-xs font-semibold text-[var(--color-text-primary)]">{name}</div>
+                  <div className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                    {desc}
+                  </div>
                 </div>
               ))}
             </div>
@@ -654,10 +663,10 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
             kicker="Speed"
             title="Shortcuts"
           >
-            <div className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="divide-y divide-[var(--color-border)] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-background-surface)]">
               {SHORTCUTS.map(([keys, label]) => (
                 <div key={keys} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                  <span className="text-xs font-medium text-slate-700">{label}</span>
+                  <span className="text-xs font-medium text-[var(--color-text-primary)]">{label}</span>
                   <Kbd>{keys}</Kbd>
                 </div>
               ))}
@@ -803,17 +812,20 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
             title="Publishing & sharing"
           >
             <p>
-              <FileUp className="mr-1 inline size-3.5 text-blue-500" />
+              <FileUp className="mr-1 inline size-3.5 text-[var(--color-text-blue)]" />
               <strong>Publish a template</strong> — from the toolbar menu, share your deck with the
               community. It appears in the Home panel and on the{" "}
-              <Link to="/marketplace" className="font-medium text-blue-600 underline">
+              <Link
+                to="/marketplace"
+                className="font-medium text-[var(--color-text-blue)] underline"
+              >
                 marketplace
               </Link>
               , and you can rename or unpublish it at any time from{" "}
               <strong>Settings → My published templates</strong>.
             </p>
             <p className="mt-2">
-              <Presentation className="mr-1 inline size-3.5 text-blue-500" />
+              <Presentation className="mr-1 inline size-3.5 text-[var(--color-text-blue)]" />
               <strong>Share a deck</strong> — the share button copies a private share link. Anyone
               with the link opens a clean view-only page with a Present button and a page counter,
               without ever seeing your editor. Manage your links from{" "}
@@ -834,7 +846,7 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
               pages.
             </p>
             <p className="mt-2">
-              <Plug className="mr-1 inline size-3.5 text-blue-500" />
+              <Plug className="mr-1 inline size-3.5 text-[var(--color-text-blue)]" />
               <strong>Cloud saving</strong> — sign in to save your designs online and reopen them
               from the Projects panel on any device. When a design is saved online, its images are
               uploaded to private storage and referenced from the deck instead of being embedded in
@@ -866,7 +878,7 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
               Open an issue directly on{" "}
               <a
                 href="https://github.com/PNBPositron/DiapoLab/issues"
-                className="font-medium text-blue-600 underline"
+                className="font-medium text-[var(--color-text-blue)] underline"
               >
                 GitHub
               </a>
@@ -874,7 +886,7 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
             </Faq>
           </Section>
 
-          <footer className="border-t border-slate-200 pt-6">
+          <footer className="border-t border-[var(--color-border)] pt-6">
             <div className="flex flex-wrap gap-2">
               {[
                 { to: "/" as const, label: "Editor" },
@@ -886,7 +898,7 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
                 <Link
                   key={link.to}
                   to={link.to}
-                  className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-600 transition hover:border-blue-300 hover:text-blue-600"
+                  className="rounded-full border border-[var(--color-border)] bg-[var(--color-background-surface)] px-4 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] transition hover:border-[var(--color-border-emphasized)] hover:text-[var(--color-text-blue)]"
                 >
                   {link.label}
                 </Link>
@@ -915,24 +927,28 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-6">
-      <div className="flex items-center gap-2">
-        <span className="grid size-8 place-items-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
-          {icon}
-        </span>
-        <p className="text-xs font-semibold text-blue-600">{kicker}</p>
-      </div>
-      <h2 className="mt-2 font-display text-lg font-semibold tracking-tight text-slate-900">
-        {title}
-      </h2>
-      <div className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600">{children}</div>
+    <section id={id} className="scroll-mt-20">
+      <Card padding={6}>
+        <div className="flex items-center gap-2">
+          <span className="grid size-8 place-items-center rounded-xl border border-[var(--color-border-blue)] bg-[var(--color-background-blue)] text-[var(--color-text-blue)]">
+            {icon}
+          </span>
+          <p className="text-xs font-semibold text-[var(--color-text-blue)]">{kicker}</p>
+        </div>
+        <h2 className="mt-2 font-display text-lg font-semibold tracking-tight text-[var(--color-text-primary)]">
+          {title}
+        </h2>
+        <div className="mt-3 space-y-2.5 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+          {children}
+        </div>
+      </Card>
     </section>
   );
 }
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-700">
+    <kbd className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background-body)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--color-text-primary)]">
       {children}
     </kbd>
   );
@@ -940,8 +956,8 @@ function Kbd({ children }: { children: React.ReactNode }) {
 
 function Callout({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50/50 px-4 py-3 text-xs leading-relaxed text-blue-900">
-      <span className="mt-0.5 shrink-0 text-blue-600">{icon}</span>
+    <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-[var(--color-border-blue)] bg-[var(--color-background-blue)] px-4 py-3 text-xs leading-relaxed text-[var(--color-text-blue)]">
+      <span className="mt-0.5 shrink-0 text-[var(--color-text-blue)]">{icon}</span>
       <span>{children}</span>
     </div>
   );
@@ -949,12 +965,12 @@ function Callout({ icon, children }: { icon: React.ReactNode; children: React.Re
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
   return (
-    <details className="group rounded-2xl border border-slate-200 bg-white px-4 py-3 [&_summary::-webkit-details-marker]:hidden">
-      <summary className="flex cursor-pointer items-center justify-between gap-3 text-xs font-semibold text-slate-800">
+    <details className="group rounded-2xl border border-[var(--color-border)] bg-[var(--color-background-surface)] px-4 py-3 [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer items-center justify-between gap-3 text-xs font-semibold text-[var(--color-text-primary)]">
         {q}
-        <ChevronRight className="size-3.5 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
+        <ChevronRight className="size-3.5 shrink-0 text-[var(--color-text-secondary)] transition-transform group-open:rotate-90" />
       </summary>
-      <p className="mt-2 text-xs leading-relaxed text-slate-600">{children}</p>
+      <p className="mt-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">{children}</p>
     </details>
   );
 }

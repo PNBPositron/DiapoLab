@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  Loader2,
   Eye,
   EyeOff,
   ArrowRight,
@@ -13,6 +12,9 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthStore } from "@/hooks/use-auth";
 import { buildPageHead } from "@/lib/seo";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { TextInput } from "@astryxdesign/core/TextInput";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -52,6 +54,10 @@ function AuthPage() {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -75,39 +81,42 @@ function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-white p-4 sm:p-6">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--color-background-body)] p-4 text-[var(--color-text-primary)] sm:p-6">
       <div className="mb-4 flex w-full max-w-4xl items-center justify-between">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-600"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-background-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text-primary)] transition hover:border-[var(--color-border-emphasized)] hover:text-[var(--color-text-blue)]"
         >
           <ArrowLeft className="size-3.5" /> Back to editor
         </Link>
         <Link
           to="/wiki"
-          className="text-xs font-medium text-slate-500 transition hover:text-slate-900 hover:underline hover:underline-offset-4"
+          className="text-xs font-medium text-[var(--color-text-secondary)] transition hover:text-[var(--color-text-primary)] hover:underline hover:underline-offset-4"
         >
           Documentation
         </Link>
       </div>
 
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_16px_44px_-18px_rgba(15,23,42,0.12)] lg:grid-cols-2">
+      <Card maxWidth={896} padding={0} className="grid w-full overflow-hidden lg:grid-cols-2">
         {/* Left panel — brand & highlights */}
-        <div className="hidden flex-col justify-between border-r border-slate-200 bg-slate-50/70 p-10 text-slate-900 lg:flex">
+        <div className="hidden flex-col justify-between border-r border-[var(--color-border)] bg-[var(--color-background-surface)] p-10 text-[var(--color-text-primary)] lg:flex">
           <Link to="/" className="flex items-center gap-2.5">
             <img src="/favicon.ico" alt="DiapoLab" className="size-9 rounded-xl object-contain" />
-            <span className="font-display text-base font-semibold tracking-tight text-slate-900">
+            <span className="font-display text-base font-semibold tracking-tight text-[var(--color-text-primary)]">
               DiapoLab
             </span>
           </Link>
 
           <div className="space-y-8">
             <div>
-              <p className="text-xs font-semibold text-blue-600">Presentation studio</p>
-              <h2 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-slate-900">
-                Design slides that <span className="text-blue-600">feel alive.</span>
+              <p className="text-xs font-semibold text-[var(--color-text-blue)]">
+                Presentation studio
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-[var(--color-text-primary)]">
+                Design slides that{" "}
+                <span className="text-[var(--color-text-blue)]">feel alive.</span>
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
                 Build decks with shapes, morph transitions, live polls, and clean exports.
               </p>
             </div>
@@ -123,9 +132,9 @@ function AuthPage() {
               ].map(({ icon: Icon, text }) => (
                 <li
                   key={text}
-                  className="flex items-center gap-3 text-xs font-medium text-slate-700"
+                  className="flex items-center gap-3 text-xs font-medium text-[var(--color-text-primary)]"
                 >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-blue-600">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-background-body)] text-[var(--color-text-blue)]">
                     <Icon className="size-4" />
                   </span>
                   {text}
@@ -134,22 +143,24 @@ function AuthPage() {
             </ul>
           </div>
 
-          <p className="text-xs text-slate-500">DiapoLab · Design &amp; presentation editor</p>
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            DiapoLab · Design &amp; presentation editor
+          </p>
         </div>
 
         {/* Right panel — form */}
-        <div className="flex flex-col justify-center bg-white p-6 sm:p-10">
+        <div className="flex flex-col justify-center bg-[var(--color-background-surface)] p-6 sm:p-10">
           <Link to="/" className="mb-6 flex items-center gap-2.5 lg:hidden">
             <img src="/favicon.ico" alt="DiapoLab" className="size-8 rounded-lg object-contain" />
-            <span className="font-display text-base font-semibold tracking-tight text-slate-900">
+            <span className="font-display text-base font-semibold tracking-tight text-[var(--color-text-primary)]">
               DiapoLab
             </span>
           </Link>
 
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--color-text-primary)]">
             {mode === "signin" ? "Welcome back" : "Create your account"}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm text-[var(--color-text-secondary)]">
             {mode === "signin"
               ? "Sign in to sync your designs across devices."
               : "Sign up to save and share your presentations."}
@@ -157,98 +168,93 @@ function AuthPage() {
 
           <form onSubmit={submit} className="mt-7 space-y-4">
             {mode === "signup" && (
-              <Field label="Display name">
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Ada Lovelace"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
-                />
-              </Field>
-            )}
-            <Field label="Email">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
+              <TextInput
+                label="Display name"
+                value={name}
+                onChange={setName}
+                placeholder="Ada Lovelace"
               />
-            </Field>
-            <Field label="Password">
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition hover:text-slate-700"
-                >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </div>
-            </Field>
+            )}
+            <TextInput
+              type="email"
+              label="Email"
+              isRequired
+              value={email}
+              onChange={setEmail}
+              placeholder="you@example.com"
+              autoComplete="email"
+            />
+            <div className="relative">
+              <TextInput
+                type={showPassword ? "text" : "password"}
+                label="Password"
+                isRequired
+                value={password}
+                onChange={setPassword}
+                placeholder="••••••••"
+                autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                controlClassName="pr-10"
+              />
+              <Button
+                type="button"
+                label={showPassword ? "Hide password" : "Show password"}
+                variant="ghost"
+                size="sm"
+                isIconOnly
+                icon={showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                onClick={() => setShowPassword((s) => !s)}
+                className="absolute right-0 bottom-0"
+              />
+            </div>
 
             {error && (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-600">
+              <div className="rounded-lg border border-[var(--color-border-red)] bg-[var(--color-background-red)] px-3.5 py-2.5 text-xs font-medium text-[var(--color-text-red)]">
                 {error}
               </div>
             )}
 
-            <button
+            <Button
               type="submit"
-              disabled={loading}
-              className="group flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:pointer-events-none disabled:opacity-60"
+              label={mode === "signin" ? "Sign in" : "Create account"}
+              variant="primary"
+              width="100%"
+              isDisabled={loading}
+              isLoading={loading}
+              endContent={!loading && <ArrowRight className="size-4" />}
             >
-              {loading && <Loader2 className="size-4 animate-spin" />}
               {mode === "signin" ? "Sign in" : "Create account"}
-              {!loading && (
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              )}
-            </button>
+            </Button>
           </form>
 
           <div className="mt-6 text-center">
-            <button
+            <Button
+              type="button"
+              label={mode === "signin" ? "Create an account" : "Sign in"}
+              variant="ghost"
               onClick={() => {
                 setMode(mode === "signin" ? "signup" : "signin");
                 setError(null);
               }}
-              className="text-xs text-slate-500 transition hover:text-slate-900"
             >
               {mode === "signin" ? (
                 <>
                   No account yet?{" "}
-                  <span className="font-semibold text-blue-600 hover:underline">Sign up</span>
+                  <span className="font-semibold text-[var(--color-text-blue)] hover:underline">
+                    Sign up
+                  </span>
                 </>
               ) : (
                 <>
                   Already have an account?{" "}
-                  <span className="font-semibold text-blue-600 hover:underline">Sign in</span>
+                  <span className="font-semibold text-[var(--color-text-blue)] hover:underline">
+                    Sign in
+                  </span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
-      </div>
+      </Card>
     </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold text-slate-700">{label}</span>
-      {children}
-    </label>
   );
 }
