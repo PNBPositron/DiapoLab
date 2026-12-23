@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "diapolab",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-12-23",
+  "observability": { "enabled": true }
+}
