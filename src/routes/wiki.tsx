@@ -28,7 +28,6 @@ import {
   Plug,
 } from "lucide-react";
 import { buildBreadcrumbJsonLd, buildPageHead, absoluteUrl, SITE_NAME } from "@/lib/seo";
-import { Card } from "@astryxdesign/core/Card";
 
 export const Route = createFileRoute("/wiki")({
   component: Wiki,
@@ -234,9 +233,9 @@ const SHORTCUTS: Array<[string, string]> = [
 
 function Wiki() {
   return (
-    <div className="min-h-screen bg-[var(--color-background-body)] text-[var(--color-text-primary)]">
+    <div className="min-h-screen bg-white text-slate-900">
       {/* Top navigation */}
-      <nav className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-background-body)]/90 backdrop-blur-md">
+      <nav className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-3">
             <Link
@@ -273,20 +272,20 @@ function Wiki() {
       </nav>
 
       {/* Header */}
-      <header className="border-b border-[var(--color-border)] bg-[var(--color-background-body)]">
-        <div className="mx-auto max-w-6xl px-6 py-10 sm:py-12">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-6xl px-6 py-8 sm:py-10">
           <div className="flex items-center gap-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-[var(--color-border-blue)] bg-[var(--color-background-blue)] text-[var(--color-text-blue)]">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700">
               <BookOpen className="size-5" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-[var(--color-text-blue)]">Documentation</p>
-              <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">
+              <p className="text-xs font-semibold text-blue-700">Documentation</p>
+              <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                 DiapoLab Wiki
               </h1>
             </div>
           </div>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
             Everything you need to build decks fast: formats, panels, elements, motion, audio,
             shortcuts, effects, dark mode, and how to share your work with the community.
           </p>
@@ -296,16 +295,14 @@ function Wiki() {
       <div className="mx-auto flex max-w-6xl gap-10 px-6 py-10">
         {/* TOC */}
         <aside className="sticky top-20 hidden h-fit w-52 shrink-0 flex-col gap-0.5 lg:flex">
-          <p className="mb-2 px-3 text-xs font-semibold text-[var(--color-text-secondary)]">
-            On this page
-          </p>
+          <p className="mb-2 px-3 text-xs font-semibold text-slate-500">On this page</p>
           {SECTIONS.map((s) => (
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-[var(--color-text-secondary)] transition hover:bg-[var(--color-background-surface)] hover:text-[var(--color-text-blue)]"
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-blue-700"
             >
-              <span className="text-[var(--color-text-secondary)]">{s.icon}</span>
+              <span className="text-slate-400">{s.icon}</span>
               {s.label}
             </a>
           ))}
@@ -344,8 +341,8 @@ function Wiki() {
               badge when it carries notes, so nothing gets lost while you rehearse.
             </p>
             <p>
-              Slides reorder right in the pages bar: drag a thumbnail to its new spot, or hover it and
-              use the move-left / move-right buttons; the left and right arrow keys step between
+              Slides reorder right in the pages bar: drag a thumbnail to its new spot, or hover it
+              and use the move-left / move-right buttons; the left and right arrow keys step between
               slides. Two more helpers live there too: the <strong>slide grid</strong> button opens
               an overview of every slide, so you can jump anywhere or reorder the deck at a glance,
               and the <strong>eye</strong> toggle on any slide hides it from the presentation — the
@@ -398,7 +395,7 @@ function Wiki() {
                   key={p.name}
                   className="flex items-start gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background-surface)] px-4 py-3.5 transition-colors hover:border-[var(--color-border-emphasized)]"
                 >
-                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-background-body)] text-[var(--color-text-primary)]">
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-700">
                     {p.icon}
                   </span>
                   <div className="min-w-0">
@@ -422,15 +419,16 @@ function Wiki() {
           >
             <p>
               Everything that can live on a slide. Insert them from the panels or the command
-              palette, then style each one in the inspector on the right, where the effects and blend-mode controls are exposed on every canvas object and applied consistently across element types. Align and distribute
-              actions work on a single element or a multi-selection, and smart snapping keeps
-              everything on the grid (hold <Kbd>Alt</Kbd> to bypass it while dragging). You can also
-              draw a freehand <strong>lasso</strong> around a group of elements to select them all at
-              once. To tidy a
-              crowded slide, use <strong>Auto-arrange</strong> in the Design panel:{" "}
-              <strong>Smart auto</strong>, <strong>Balanced grid</strong>, <strong>Row flow</strong>{" "}
-              or <strong>Column flow</strong> places your selection (or every unlocked element on
-              the slide) without overlaps, with an auto-fit for oversized items.
+              palette, then style each one in the inspector on the right, where the effects and
+              blend-mode controls are exposed on every canvas object and applied consistently across
+              element types. Align and distribute actions work on a single element or a
+              multi-selection, and smart snapping keeps everything on the grid (hold <Kbd>Alt</Kbd>{" "}
+              to bypass it while dragging). You can also draw a freehand <strong>lasso</strong>{" "}
+              around a group of elements to select them all at once. To tidy a crowded slide, use{" "}
+              <strong>Auto-arrange</strong> in the Design panel: <strong>Smart auto</strong>,{" "}
+              <strong>Balanced grid</strong>, <strong>Row flow</strong> or{" "}
+              <strong>Column flow</strong> places your selection (or every unlocked element on the
+              slide) without overlaps, with an auto-fit for oversized items.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {ELEMENTS.map(([name, desc]) => (
@@ -438,7 +436,9 @@ function Wiki() {
                   key={name}
                   className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-background-surface)] px-4 py-3.5 transition-colors hover:border-[var(--color-border-emphasized)]"
                 >
-                  <div className="text-xs font-semibold text-[var(--color-text-primary)]">{name}</div>
+                  <div className="text-xs font-semibold text-[var(--color-text-primary)]">
+                    {name}
+                  </div>
                   <div className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">
                     {desc}
                   </div>
@@ -666,7 +666,9 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
             <div className="divide-y divide-[var(--color-border)] overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-background-surface)]">
               {SHORTCUTS.map(([keys, label]) => (
                 <div key={keys} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                  <span className="text-xs font-medium text-[var(--color-text-primary)]">{label}</span>
+                  <span className="text-xs font-medium text-[var(--color-text-primary)]">
+                    {label}
+                  </span>
                   <Kbd>{keys}</Kbd>
                 </div>
               ))}
@@ -928,27 +930,25 @@ function Section({
 }) {
   return (
     <section id={id} className="scroll-mt-20">
-      <Card padding={6}>
+      <div className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
         <div className="flex items-center gap-2">
-          <span className="grid size-8 place-items-center rounded-xl border border-[var(--color-border-blue)] bg-[var(--color-background-blue)] text-[var(--color-text-blue)]">
+          <span className="grid size-7 place-items-center rounded-md bg-blue-50 text-blue-700">
             {icon}
           </span>
-          <p className="text-xs font-semibold text-[var(--color-text-blue)]">{kicker}</p>
+          <p className="text-xs font-semibold text-blue-700">{kicker}</p>
         </div>
-        <h2 className="mt-2 font-display text-lg font-semibold tracking-tight text-[var(--color-text-primary)]">
+        <h2 className="mt-2 font-display text-lg font-semibold tracking-tight text-slate-900">
           {title}
         </h2>
-        <div className="mt-3 space-y-2.5 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-          {children}
-        </div>
-      </Card>
+        <div className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-600">{children}</div>
+      </div>
     </section>
   );
 }
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background-body)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--color-text-primary)]">
+    <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-700">
       {children}
     </kbd>
   );
@@ -956,8 +956,8 @@ function Kbd({ children }: { children: React.ReactNode }) {
 
 function Callout({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-[var(--color-border-blue)] bg-[var(--color-background-blue)] px-4 py-3 text-xs leading-relaxed text-[var(--color-text-blue)]">
-      <span className="mt-0.5 shrink-0 text-[var(--color-text-blue)]">{icon}</span>
+    <div className="mt-3 flex items-start gap-2.5 rounded-md border border-blue-100 bg-blue-50/60 px-3.5 py-3 text-xs leading-relaxed text-blue-950">
+      <span className="mt-0.5 shrink-0 text-blue-700">{icon}</span>
       <span>{children}</span>
     </div>
   );
@@ -965,12 +965,12 @@ function Callout({ icon, children }: { icon: React.ReactNode; children: React.Re
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
   return (
-    <details className="group rounded-2xl border border-[var(--color-border)] bg-[var(--color-background-surface)] px-4 py-3 [&_summary::-webkit-details-marker]:hidden">
-      <summary className="flex cursor-pointer items-center justify-between gap-3 text-xs font-semibold text-[var(--color-text-primary)]">
+    <details className="group rounded-md border border-slate-200 bg-white px-4 py-3 [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer items-center justify-between gap-3 text-xs font-semibold text-slate-800">
         {q}
-        <ChevronRight className="size-3.5 shrink-0 text-[var(--color-text-secondary)] transition-transform group-open:rotate-90" />
+        <ChevronRight className="size-3.5 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
       </summary>
-      <p className="mt-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">{children}</p>
+      <p className="mt-2 text-xs leading-relaxed text-slate-600">{children}</p>
     </details>
   );
 }
