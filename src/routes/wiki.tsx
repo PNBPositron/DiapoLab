@@ -102,6 +102,7 @@ const SECTIONS = [
   { id: "plugins", label: "Plugins & packs", icon: <Puzzle className="size-3.5" /> },
   { id: "palette", label: "Command palette", icon: <Command className="size-3.5" /> },
   { id: "ai", label: "AI slideshow JSON", icon: <Braces className="size-3.5" /> },
+  { id: "python-scripts", label: "Python scripts", icon: <Braces className="size-3.5" /> },
   { id: "shortcuts", label: "Shortcuts", icon: <Keyboard className="size-3.5" /> },
   { id: "effects", label: "Effects & motion", icon: <WandSparkles className="size-3.5" /> },
   { id: "accessibility", label: "Dark mode & a11y", icon: <Moon className="size-3.5" /> },
@@ -567,6 +568,83 @@ function Wiki() {
               Prompt pattern: “Create a 5-page investor pitch about [topic]. Return only JSON
               matching the DiapoLab slideshow contract. Use unique ids, a 1920×1080 canvas, and keep
               every element inside the page bounds.”
+            </Callout>
+          </Section>
+
+          <Section
+            id="python-scripts"
+            icon={<Braces className="size-4" />}
+            kicker="For developers"
+            title="Edit slideshows with Python"
+          >
+            <p>
+              Open <strong>Settings → Python script</strong>, paste a script, and choose{" "}
+              <strong>Run script</strong>. It receives the current slideshow as JSON at{" "}
+              <code>sys.argv[1]</code>; write the edited slideshow to <code>sys.argv[2]</code> to
+              apply it to the editor.
+            </p>
+            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
+              <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5">
+                <span className="font-mono text-xs font-semibold text-blue-300">
+                  add-tab-navigation.py
+                </span>
+                <span className="text-xs text-slate-400">Example</span>
+              </div>
+              <pre className="overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-slate-200">
+                <code>{`import json, sys
+
+src, dst = sys.argv[1], sys.argv[2]
+slides = json.load(open(src, encoding="utf-8"))
+
+TABS = ["Intro", "Profile", "About", "Work"]
+W, GAP, PAD, H, Y = 160, 8, 8, 56, 24
+BAR_W = PAD * 2 + len(TABS) * W + (len(TABS) - 1) * GAP
+X0 = (1920 - BAR_W) / 2
+
+def shape(id_, x, y, w, h, fill, r):
+    return {"x": x, "y": y, "id": id_, "fill": fill, "type": "shape",
+            "shape": "rounded_rect", "width": w, "height": h,
+            "stroke": "transparent", "rotation": 0, "hasCoords": True,
+            "strokeWidth": 0, "cornerRadius": r}
+
+def label(id_, text, x, color):
+    return {"x": x, "y": Y + (H - 28) / 2, "id": id_, "text": text,
+            "type": "text", "align": "center", "color": color,
+            "width": W, "height": 28, "fontSize": 22, "rotation": 0,
+            "fontFamily": "Bogart Alt", "fontWeight": 500,
+            "letterSpacing": -0.01}
+
+# Make room under the bar on the crowded slides
+def make_room(slide_index, els):
+    if slide_index == 2:  # "About": squeeze 40..1040 into 104..1040
+        s = (1040 - 104) / 1000
+        for e in els:
+            e["y"] = round(104 + (e["y"] - 40) * s, 2)
+            if e["type"] == "shape":
+                e["height"] = round(e["height"] * s, 2)
+    if slide_index == 3:  # "Work": push the big title down
+        for e in els:
+            if e["id"] == "c0056": e["y"] = 104
+            if e["id"] == "c0057": e["y"] = 212
+
+for i, slide in enumerate(slides):
+    make_room(i, slide["elements"])
+    tab_x = lambda k: X0 + PAD + k * (W + GAP)
+    bar = [
+        shape("tabbar", X0, Y, BAR_W, H, "#1f1e1d", 28),
+        shape("tabactive", tab_x(i), Y + 8, W, H - 16, "#4f9dff", 24),
+    ]
+    for k, name in enumerate(TABS):
+        bar.append(label(f"tab{k}", name, tab_x(k),
+                         "#000000" if k == i else "#807e7a"))
+    slide["elements"].extend(bar)   # drawn last = on top
+
+json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2)`}</code>
+              </pre>
+            </div>
+            <Callout icon={<Zap className="size-3.5" />}>
+              This example adds a four-tab navigation bar to each slide, highlights the active
+              slide, and adjusts content on the About and Work slides to make room.
             </Callout>
           </Section>
 
