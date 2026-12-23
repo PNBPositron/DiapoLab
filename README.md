@@ -71,7 +71,7 @@ The project aims to make it easy to create polished presentations without juggli
 - Cloudflare Workers
 - Radix UI
 - Lucide icons
-- Astryx design system
+- Astryx Design System
 
 ## Project Structure
 
