@@ -43,9 +43,23 @@ import {
 import { playTransitionSound } from "@/lib/transition-sound";
 import { formatUtcDate } from "@/lib/date";
 import { BAR_COLOR_PRESETS } from "@/lib/bar-appearance";
+import { runPythonScript } from "@/lib/python-script";
 
 const title = "text-xs font-semibold text-slate-800";
 const help = "mt-0.5 text-[11px] leading-relaxed text-slate-500";
+const PYTHON_EXAMPLE = `import json, sys
+
+src, dst = sys.argv[1], sys.argv[2]
+slides = json.load(open(src, encoding="utf-8"))
+
+# Make every text element slightly larger.
+for slide in slides:
+    for element in slide["elements"]:
+        if element["type"] == "text":
+            element["fontSize"] = element.get("fontSize", 22) + 2
+
+json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+`;
 
 /** Section card with icon + title + help text + optional trailing node. */
 function Section({
@@ -164,6 +178,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { pages, loadPages } = useEditor();
   const [motionOpen, setMotionOpen] = useState(false);
   const [developerOpen, setDeveloperOpen] = useState(false);
+  const [pythonScript, setPythonScript] = useState("");
+  const [pythonStatus, setPythonStatus] = useState<string | null>(null);
+  const [pythonRunning, setPythonRunning] = useState(false);
+  const pythonAbort = useRef<AbortController | null>(null);
   // Embedded images are swapped for short placeholders so the JSON stays readable.
   const imageMap = useRef<Map<string, string>>(new Map());
   const toDraft = () => {
@@ -223,6 +241,29 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       setJsonStatus("Slideshow updated");
     } catch (e) {
       setJsonStatus(e instanceof Error ? e.message : "Invalid slideshow JSON");
+    }
+  };
+  useEffect(
+    () => () => {
+      pythonAbort.current?.abort();
+    },
+    [],
+  );
+  const runPython = async () => {
+    if (pythonRunning || !pythonScript.trim()) return;
+    const controller = new AbortController();
+    pythonAbort.current = controller;
+    setPythonRunning(true);
+    setPythonStatus("Starting Python runtime…");
+    try {
+      const result = await runPythonScript(pythonScript, pages, setPythonStatus, controller.signal);
+      loadPages(result);
+      setPythonStatus(`Updated slideshow with ${result.length} slides.`);
+    } catch (e) {
+      setPythonStatus(e instanceof Error ? e.message : "Python script failed.");
+    } finally {
+      if (pythonAbort.current === controller) pythonAbort.current = null;
+      setPythonRunning(false);
     }
   };
   const rename = async (template: PublicTemplate) => {
@@ -360,6 +401,66 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </div>
             </section>
           )}
+
+          <Section
+            icon={<Code2 className="size-4" />}
+            label="Python script"
+            desc="Run a Python script on the active slideshow."
+            collapsible
+            defaultOpen={false}
+          >
+            <p className="mb-3 text-xs leading-relaxed text-slate-500">
+              Runs locally in a separate browser worker. Your script receives the slideshow JSON at{" "}
+              <code className="font-mono text-slate-700">sys.argv[1]</code> and must write the
+              edited JSON to <code className="font-mono text-slate-700">sys.argv[2]</code>.
+            </p>
+            <textarea
+              value={pythonScript}
+              onChange={(event) => {
+                setPythonScript(event.target.value);
+                setPythonStatus(null);
+              }}
+              spellCheck={false}
+              aria-label="Python script"
+              placeholder="# Paste your Python slideshow script here."
+              className="h-64 w-full resize-y rounded-md border border-slate-700 bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-blue-500"
+            />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <span
+                role="status"
+                className={`min-w-0 flex-1 font-mono text-[11px] ${
+                  pythonStatus?.startsWith("Updated")
+                    ? "text-blue-600"
+                    : pythonStatus && !pythonRunning
+                      ? "text-rose-600"
+                      : "text-slate-500"
+                }`}
+              >
+                {pythonStatus ?? `${pages.length} slides ready`}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPythonScript(PYTHON_EXAMPLE);
+                    setPythonStatus(null);
+                  }}
+                  className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50"
+                >
+                  Example
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void runPython()}
+                  disabled={pythonRunning || !pythonScript.trim()}
+                  className="flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {pythonRunning && <Loader2 className="size-3.5 animate-spin" />}
+                  {pythonRunning ? "Running…" : "Run script"}
+                </button>
+              </div>
+            </div>
+          </Section>
 
           {/* Visible panels */}
           <Section
