@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, X, Check, Sparkles, User, Filter, Boxes } from "lucide-react";
+import { Search, X, Check, Sparkles, User, Filter, Boxes, ExternalLink } from "lucide-react";
 import { newImage, useEditor } from "@/store/editor";
 import { useSettings } from "@/store/settings";
 import { PanelHeader, SegmentedControl } from "../ui/selectors";
@@ -106,6 +106,39 @@ function displayName(file: string): string {
 
 type Collection = "Highlights" | "Transhumans" | "Icons";
 
+const MORE_LIBRARIES = [
+  {
+    name: "unDraw",
+    description: "Modern flat illustrations",
+    url: "https://undraw.co/",
+  },
+  {
+    name: "Storyset",
+    description: "Editable illustrated scenes",
+    url: "https://storyset.com/",
+  },
+  {
+    name: "Open Doodles",
+    description: "Hand-drawn doodles",
+    url: "https://www.opendoodles.com/",
+  },
+  {
+    name: "DrawKit",
+    description: "Illustration kits",
+    url: "https://www.drawkit.com/",
+  },
+  {
+    name: "Humaaans",
+    description: "Mix-and-match people",
+    url: "https://www.humaaans.com/",
+  },
+  {
+    name: "Icons8 Ouch",
+    description: "Illustrations and 3D",
+    url: "https://icons8.com/illustrations",
+  },
+];
+
 export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } = {}) {
   const { add } = useEditor();
   const editorTheme = useSettings((state) => state.editorTheme);
@@ -197,6 +230,37 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
             <X className="size-3.5" />
           </button>
         )}
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between px-0.5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            More libraries
+          </p>
+          <span className="text-[9px] text-slate-400">Opens a new tab</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {MORE_LIBRARIES.map((library) => (
+            <a
+              key={library.name}
+              href={library.url}
+              target="_blank"
+              rel="noreferrer"
+              title={`Explore ${library.name}`}
+              className="group flex min-w-0 items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 transition-all hover:border-indigo-300 hover:bg-white hover:shadow-sm dark:border-slate-800 dark:bg-slate-850/60 dark:hover:border-indigo-500/50"
+            >
+              <span className="min-w-0">
+                <span className="block truncate text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                  {library.name}
+                </span>
+                <span className="block truncate text-[9px] text-slate-400">
+                  {library.description}
+                </span>
+              </span>
+              <ExternalLink className="ml-1 size-3 shrink-0 text-slate-400 transition group-hover:text-indigo-500" />
+            </a>
+          ))}
+        </div>
       </div>
 
       {/* Grid */}

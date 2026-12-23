@@ -19,7 +19,7 @@ export function LibraryPanel() {
       <PanelHeader
         kicker="Library"
         title="Photos & illustrations"
-        description="Free Unsplash photos, hand-drawn highlights, characters and 3D icons."
+        description="Photos, local illustration collections and links to more libraries."
         icon={Camera}
       />
 
