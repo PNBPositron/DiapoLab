@@ -26,7 +26,7 @@ The project aims to make it easy to create polished presentations without juggli
 
 ### Editor
 
-- Multi-slide deck editing
+- Multi-slide editing
 - Canvas-based positioning and manipulation
 - Text styling and layout controls
 - Shapes, illustrations, and reusable blocks
