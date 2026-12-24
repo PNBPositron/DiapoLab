@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowLeftRight, Crop, Lock, RotateCcw, Unlock, Wand2 } from "lucide-react";
+import { Crop, Lock, RotateCcw, Unlock, Wand2 } from "lucide-react";
 import {
   CANVAS_FORMATS,
-  formatAspectRatio,
   useEditor,
   type CanvasFormat,
   type CanvasFormatCategory,
@@ -39,51 +38,6 @@ function fitInBox(w: number, h: number, maxW: number, maxH: number) {
     w: Math.max(14, Math.round(rw)),
     h: Math.max(14, Math.round(rh)),
   };
-}
-
-function FormatStagePreview({ w, h }: { w: number; h: number }) {
-  const { w: fw, h: fh } = fitInBox(w, h, 26, 26);
-  const ox = (32 - fw) / 2;
-  const oy = (32 - fh) / 2;
-  return (
-    <svg
-      width={32}
-      height={32}
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect
-        x={ox}
-        y={oy}
-        width={fw}
-        height={fh}
-        rx={2.5}
-        fill="var(--selector-active)"
-        stroke="var(--selector-accent)"
-        strokeWidth={1.3}
-      />
-      <rect
-        x={ox + 3}
-        y={oy + 3}
-        width={Math.max(4, fw * 0.48)}
-        height={2.2}
-        rx={1}
-        fill="var(--selector-accent)"
-        opacity={0.75}
-      />
-      <rect
-        x={ox + 3}
-        y={oy + fh - 5}
-        width={Math.max(4, fw * 0.35)}
-        height={1.8}
-        rx={0.9}
-        fill="var(--selector-accent)"
-        opacity={0.35}
-      />
-    </svg>
-  );
 }
 
 function FormatPresetIllustration({ preset }: { preset: CanvasFormat }) {
@@ -521,45 +475,10 @@ export function SizePanel() {
     }
   };
 
-  const handleSwapOrientation = () => {
-    if (canvasW === canvasH) return;
-    applyDimensions(canvasH, canvasW);
-  };
-
   const slideLabel = pageCount === 1 ? "1 slide" : `${pageCount} slides`;
 
   return (
     <div className="space-y-3">
-      {/* Current canvas summary + quick orientation swap */}
-      <div className="flex items-center gap-2.5 rounded-lg border border-selector-border bg-selector-muted px-2.5 py-2">
-        <span className="grid size-8 shrink-0 place-items-center rounded-md border border-selector-border bg-selector-surface">
-          <FormatStagePreview w={canvasW} h={canvasH} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[11.5px] font-semibold text-selector-ink">
-            {activePreset ? activePreset.name : `Custom ${formatAspectRatio(canvasW, canvasH)}`}
-          </div>
-          <div className="truncate font-mono text-[10.5px] tabular-nums text-selector-subtle">
-            {canvasW} × {canvasH} px
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={handleSwapOrientation}
-          disabled={canvasW === canvasH}
-          title={
-            canvasW === canvasH
-              ? "Square canvas has equal width and height"
-              : `Swap to ${canvasH}×${canvasW}`
-          }
-          aria-label="Swap width and height"
-          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-selector-border bg-selector-surface px-2 text-[10.5px] font-medium text-selector-ink transition-colors hover:border-selector-accent hover:text-selector-accent disabled:pointer-events-none disabled:opacity-40"
-        >
-          <ArrowLeftRight className="size-3" aria-hidden="true" />
-          <span>Flip</span>
-        </button>
-      </div>
-
       {/* Resize mode */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[10.5px]">
