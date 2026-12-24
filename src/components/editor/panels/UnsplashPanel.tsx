@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, Loader2, Camera } from "lucide-react";
 import { newImage, useEditor } from "@/store/editor";
+import { searchPhotos, type UnsplashPhoto } from "@/lib/unsplash";
 import { PanelHeader } from "../ui/selectors";
-
-type UnsplashPhoto = {
-  id: string;
-  alt_description: string | null;
-  urls: { small: string; regular: string };
-  user: { name: string; links: { html: string } };
-};
 
 export function UnsplashPanel({ embedded = false }: { embedded?: boolean } = {}) {
   const { add, setBgImage } = useEditor();
@@ -19,32 +13,11 @@ export function UnsplashPanel({ embedded = false }: { embedded?: boolean } = {})
   const searched = useRef(false);
 
   const search = async (q = query) => {
-    const key = import.meta.env.VITE_UNSPLASH_ACCESS_KEY;
-    if (!key) {
-      setError("Unsplash access key is not configured.");
-      return;
-    }
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(
-        `https://api.unsplash.com/search/photos?query=${encodeURIComponent(q || "abstract presentation")}&per_page=12`,
-        {
-          headers: { Authorization: `Client-ID ${key}` },
-        },
-      );
-      if (!response.ok) {
-        const detail = await response.text().catch(() => "");
-        if (response.status === 401)
-          throw new Error(
-            "Unsplash rejected the access key. Check the VITE_UNSPLASH_ACCESS_KEY value and restart the preview.",
-          );
-        throw new Error(
-          `Unsplash request failed (${response.status})${detail ? `: ${detail.slice(0, 120)}` : ""}`,
-        );
-      }
-      const data = (await response.json()) as { results: UnsplashPhoto[] };
-      setPhotos(data.results);
+      const result = await searchPhotos({ data: q.trim() || "abstract presentation" });
+      setPhotos(result.results);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to load Unsplash images.");
     } finally {
