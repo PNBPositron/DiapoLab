@@ -634,11 +634,7 @@ export function Canvas() {
               style={{
                 width: canvasW,
                 height: canvasH,
-                backgroundColor: page.bgImage
-                  ? bgColor
-                  : bgColor.includes("gradient(")
-                    ? undefined
-                    : bgColor,
+                backgroundColor: "#ffffff",
                 transform: `scale(${scale})`,
                 transformOrigin: "top left",
                 isolation: "isolate",
@@ -654,7 +650,11 @@ export function Canvas() {
                   decoding="async"
                   fetchPriority="high"
                   className="pointer-events-none absolute inset-0 z-0 size-full"
-                  style={{ objectFit: page.bgFit ?? "cover", objectPosition: "center" }}
+                  style={{
+                    objectFit: page.bgFit ?? "cover",
+                    objectPosition: "center",
+                    backgroundColor: bgColor,
+                  }}
                 />
               ) : bgColor.includes("gradient(") ? (
                 <div
@@ -667,6 +667,7 @@ export function Canvas() {
                   aria-hidden="true"
                   className="editor-slide-dots pointer-events-none absolute inset-0 z-0"
                   style={{
+                    backgroundColor: bgColor,
                     backgroundImage:
                       "radial-gradient(rgba(148, 163, 184, 0.28) 1.5px, transparent 1.5px)",
                     backgroundSize: "28px 28px",
