@@ -123,11 +123,15 @@ export function DesignPanel() {
 
       {/* ── Active section — studio hairline label, muted caption, content ── */}
       <div>
-        <div className="panel-section-label">
-          <ActiveIcon className="size-3.5 text-blue-600" />
-          <span>{active.title}</span>
-        </div>
-        <p className="panel-intro">{activeSubtitle}</p>
+        {active.id !== "canvas" && (
+          <>
+            <div className="panel-section-label">
+              <ActiveIcon className="size-3.5 text-blue-600" />
+              <span>{active.title}</span>
+            </div>
+            <p className="panel-intro">{activeSubtitle}</p>
+          </>
+        )}
         <div className="panel-content animate-in fade-in-50 duration-150">{active.children}</div>
       </div>
     </div>
