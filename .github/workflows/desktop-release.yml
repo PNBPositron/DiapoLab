@@ -36,6 +36,7 @@ jobs:
       - name: Build desktop app
         run: npm run desktop:build -- --publish never
         env:
+          NODE_TARGET: "1"
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
       - name: Upload installers as workflow artifact

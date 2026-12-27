@@ -10,7 +10,20 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import { isBuiltin } from "node:module";
 import { loadEnv, type ConfigEnv, type Plugin } from "vite";
 
-function nodeBuiltinCompatPlugin(): Plugin {
+function isCloudflareBuild(): boolean {
+  if (process.env.NODE_TARGET === "1") return false;
+  if (
+    process.env.CLOUDFLARE === "1" ||
+    process.env.WORKERS_CI === "1" ||
+    process.env.CF_PAGES === "1"
+  ) {
+    return true;
+  }
+  // AI Studio's Linux sandbox CPU does not support the workerd binary (SIGILL).
+  return !(process.env.APPLET_ID || process.env.CONTROL_PLANE_PORT);
+}
+
+function nodeBuiltinCompatPlugin(useCloudflare: boolean): Plugin {
   const clientBuiltinVirtualId = "\0browser-external:https";
   return {
     name: "node-builtin-compat",
@@ -21,7 +34,10 @@ function nodeBuiltinCompatPlugin(): Plugin {
       const isServerEnv =
         consumer === "server" || envName === "ssr" || envName === "server" || !this.environment;
 
-      if (isServerEnv && (isBuiltin(source) || source.startsWith("cloudflare:"))) {
+      if (
+        isServerEnv &&
+        (isBuiltin(source) || (!useCloudflare && source.startsWith("cloudflare:")))
+      ) {
         const id =
           source.startsWith("node:") || source.startsWith("cloudflare:")
             ? source
@@ -44,6 +60,7 @@ function nodeBuiltinCompatPlugin(): Plugin {
 
 export default (configEnv: ConfigEnv) => {
   const env = loadEnv(configEnv.mode, process.cwd(), "");
+  const useCloudflare = isCloudflareBuild();
   const supabaseUrl =
     env.VITE_SUPABASE_URL ||
     env.SUPABASE_URL ||
@@ -123,11 +140,9 @@ export default (configEnv: ConfigEnv) => {
       // Emits the MCP server routes (POST /mcp + /.well-known/oauth-protected-resource)
       // from src/lib/mcp/index.ts at build time.
       plugins: [
-        nodeBuiltinCompatPlugin(),
+        nodeBuiltinCompatPlugin(useCloudflare),
         mcpPlugin(),
-        ...(process.env.CLOUDFLARE === "1" || process.env.CF_PAGES === "1"
-          ? [cloudflare({ viteEnvironment: { name: "ssr" } })]
-          : []),
+        ...(useCloudflare ? [cloudflare({ viteEnvironment: { name: "ssr" } })] : []),
       ],
       define: {
         "import.meta.env.VITE_APP_URL": JSON.stringify(appUrl),
