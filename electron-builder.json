@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.diapolab.desktop",
+  "productName": "DiapoLab",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "electron/**/*",
+    "dist/**/*",
+    "public/pwa-512x512.png",
+    "package.json"
+  ],
+  "mac": {
+    "category": "public.app-category.productivity",
+    "icon": "public/pwa-512x512.png",
+    "target": ["dmg", "zip"]
+  },
+  "win": {
+    "icon": "public/pwa-512x512.png",
+    "target": ["nsis", "portable"]
+  },
+  "linux": {
+    "category": "Office",
+    "icon": "public/pwa-512x512.png",
+    "target": ["AppImage", "deb"]
+  }
+}

@@ -30,12 +30,14 @@ import {
   Search,
   Wallpaper,
   Command,
+  Monitor,
 } from "lucide-react";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { saveDesign, publishAsTemplate, createPrivateShare } from "@/lib/designs";
 import { PublishMetaDialog, type PublishMeta } from "./PublishMetaDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { ProfileDialog } from "./ProfileDialog";
+import { DesktopAppDialog } from "./DesktopAppDialog";
 import { WorkspaceBackgroundPicker } from "./WorkspaceBackground";
 import { requestPresentationFullscreen } from "./PresentationMode";
 import { importPPTXFile } from "@/lib/import-pptx";
@@ -158,6 +160,7 @@ export function Toolbar() {
   const [publishDialogOpen, setPublishDialogOpen] = useState(false);
   const [settingsDialogOpen, setSettingsDialogOpen] = useState(false);
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
+  const [desktopDialogOpen, setDesktopDialogOpen] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(null);
 
@@ -700,6 +703,7 @@ export function Toolbar() {
           <LargeModernHamburger
             onNewDesign={newDesign}
             onPublish={handlePublish}
+            onOpenDesktopApp={() => setDesktopDialogOpen(true)}
             onClear={() => {
               clear();
               toast("Slide cleared", {
@@ -725,6 +729,9 @@ export function Toolbar() {
       {/* Profile dialog — standalone, outside Settings */}
       {profileDialogOpen &&
         createPortal(<ProfileDialog onClose={() => setProfileDialogOpen(false)} />, document.body)}
+
+      {/* Desktop app install & Electron packaging dialog */}
+      <DesktopAppDialog open={desktopDialogOpen} onOpenChange={setDesktopDialogOpen} />
 
       {/* Publish dialog */}
       <PublishMetaDialog
@@ -786,6 +793,7 @@ export function Toolbar() {
 function LargeModernHamburger({
   onNewDesign,
   onPublish,
+  onOpenDesktopApp,
   onClear,
   hasDeckContent,
   hasSlideContent,
@@ -794,6 +802,7 @@ function LargeModernHamburger({
 }: {
   onNewDesign: () => void;
   onPublish: () => void;
+  onOpenDesktopApp: () => void;
   onClear: () => void;
   hasDeckContent: boolean;
   hasSlideContent: boolean;
@@ -928,6 +937,14 @@ function LargeModernHamburger({
             title="Privacy policy"
             subtitle="How your data is handled"
             onClick={() => handleAction(() => navigate({ to: "/privacypolicy" }))}
+          />
+          <MenuCardItem
+            icon={Monitor}
+            iconColor="text-blue-600"
+            iconBg="bg-blue-50 group-hover:bg-blue-100"
+            title="Desktop app"
+            subtitle="Install window or build with Electron"
+            onClick={() => handleAction(onOpenDesktopApp)}
           />
 
           <div className="my-1.5 h-px bg-slate-100" />

@@ -16,6 +16,7 @@ import { useAuthInit } from "@/hooks/use-auth";
 import { useSettings } from "@/store/settings";
 import { usePlugins } from "@/lib/plugins";
 import { loadCustomUiTheme } from "@/store/editor";
+import { OfflineIndicator } from "@/components/editor/OfflineIndicator";
 import {
   SITE_URL,
   SITE_NAME,
@@ -97,7 +98,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: SITE_NAME },
       { name: "application-name", content: SITE_NAME },
       { name: "robots", content: "index, follow" },
-      { name: "theme-color", content: "#f5f4f1" },
+      { name: "theme-color", content: "#2563eb" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "DiapoLab" },
       { property: "og:locale", content: "en_US" },
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:type", content: "website" },
@@ -118,6 +123,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "alternate icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -189,12 +196,16 @@ function RootComponent() {
     loadCustomUiTheme();
     void useSettings.persist.rehydrate();
     void usePlugins.persist.rehydrate();
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <Theme theme={neutralTheme} mode="system">
         <Outlet />
+        <OfflineIndicator />
       </Theme>
     </QueryClientProvider>
   );

@@ -21,8 +21,12 @@ function nodeBuiltinCompatPlugin(): Plugin {
       const isServerEnv =
         consumer === "server" || envName === "ssr" || envName === "server" || !this.environment;
 
-      if (isServerEnv && isBuiltin(source)) {
-        return { id: source.startsWith("node:") ? source : `node:${source}`, external: true };
+      if (isServerEnv && (isBuiltin(source) || source.startsWith("cloudflare:"))) {
+        const id =
+          source.startsWith("node:") || source.startsWith("cloudflare:")
+            ? source
+            : `node:${source}`;
+        return { id, external: true };
       }
       if (!isServerEnv && (source === "https" || source === "node:https")) {
         return clientBuiltinVirtualId;
@@ -121,7 +125,9 @@ export default (configEnv: ConfigEnv) => {
       plugins: [
         nodeBuiltinCompatPlugin(),
         mcpPlugin(),
-        cloudflare({ viteEnvironment: { name: "ssr" } }),
+        ...(process.env.CLOUDFLARE === "1" || process.env.CF_PAGES === "1"
+          ? [cloudflare({ viteEnvironment: { name: "ssr" } })]
+          : []),
       ],
       define: {
         "import.meta.env.VITE_APP_URL": JSON.stringify(appUrl),
