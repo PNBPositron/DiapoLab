@@ -8,6 +8,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { isBuiltin } from "node:module";
+import { resolve } from "node:path";
 import { loadEnv, type ConfigEnv, type Plugin } from "vite";
 
 function isCloudflareBuild(): boolean {
@@ -21,6 +22,34 @@ function isCloudflareBuild(): boolean {
   }
   // AI Studio's Linux sandbox CPU does not support the workerd binary (SIGILL).
   return !(process.env.APPLET_ID || process.env.CONTROL_PLANE_PORT);
+}
+
+// @lovable.dev/mcp-js compares Vite's forward-slash config.root against
+// path.resolve() output, which fails on Windows runners (D:/... vs D:\...).
+function crossPlatformMcpPlugin(): Plugin | Plugin[] {
+  const raw = mcpPlugin();
+  const patch = (p: Plugin): Plugin => {
+    const orig = p.configResolved;
+    if (!orig) return p;
+    if (typeof orig === "function") {
+      return {
+        ...p,
+        configResolved(config) {
+          return orig.call(this, { ...config, root: resolve(config.root) });
+        },
+      };
+    }
+    return {
+      ...p,
+      configResolved: {
+        ...orig,
+        handler(config) {
+          return orig.handler.call(this, { ...config, root: resolve(config.root) });
+        },
+      },
+    };
+  };
+  return Array.isArray(raw) ? raw.map(patch) : patch(raw as Plugin);
 }
 
 function nodeBuiltinCompatPlugin(useCloudflare: boolean): Plugin {
@@ -144,7 +173,7 @@ export default (configEnv: ConfigEnv) => {
       // from src/lib/mcp/index.ts at build time.
       plugins: [
         nodeBuiltinCompatPlugin(useCloudflare),
-        mcpPlugin(),
+        crossPlatformMcpPlugin(),
         ...(useCloudflare ? [cloudflare({ viteEnvironment: { name: "ssr" } })] : []),
       ],
       define: {
