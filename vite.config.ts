@@ -85,6 +85,9 @@ export default (configEnv: ConfigEnv) => {
 
   return defineConfig({
     vite: {
+      // MCP route validation uses node:path.resolve on Windows. Use the native
+      // process root here so Vite and the MCP plugin share the same separators.
+      root: process.cwd(),
       server: {
         host: "0.0.0.0",
         port: 3000,
