@@ -1,4 +1,5 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
+import { serverEnvValue } from "./env";
 import listDesigns from "./tools/list-designs";
 import getDesign from "./tools/get-design";
 import createDesign from "./tools/create-design";
@@ -6,10 +7,9 @@ import deleteDesign from "./tools/delete-design";
 import listPublicTemplates from "./tools/list-public-templates";
 import getPublicTemplate from "./tools/get-public-template";
 
-const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env ?? {};
 const projectRef =
-  env.VITE_SUPABASE_PROJECT_ID ||
-  (env.SUPABASE_URL ?? env.VITE_SUPABASE_URL ?? "").match(
+  serverEnvValue("VITE_SUPABASE_PROJECT_ID") ||
+  (serverEnvValue("SUPABASE_URL", "VITE_SUPABASE_URL") ?? "").match(
     /^https:\/\/([^.]+)\.supabase\.co/i,
   )?.[1] ||
   "project-ref-unset";
