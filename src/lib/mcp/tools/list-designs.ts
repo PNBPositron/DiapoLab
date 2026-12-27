@@ -1,18 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { defineTool, type ToolContext } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-
-// Server bundle: values are injected by Vite's `define` (see vite.config.ts),
-// so read import.meta.env first, process.env only as a dev fallback.
-const serverEnv = (import.meta as unknown as { env: Record<string, string | undefined> }).env ?? {};
-
-export function serverEnvValue(...keys: string[]): string | undefined {
-  for (const key of keys) {
-    const value = serverEnv[key];
-    if (value) return value;
-  }
-  return undefined;
-}
+import { serverEnvValue } from "../env";
 
 export function requireSupabaseEnv() {
   const url = serverEnvValue("SUPABASE_URL", "VITE_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL");
