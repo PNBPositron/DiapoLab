@@ -31,15 +31,15 @@ export function PanelHeader({
     <div className="border-b border-selector-border pb-2.5">
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0">
-          {kicker && <p className="text-[11px] font-medium text-blue-600">{kicker}</p>}
+          {kicker && <p className="text-[11px] font-medium text-selector-subtle">{kicker}</p>}
           <h3
-            className={`${kicker ? "mt-0.5" : ""} flex items-center gap-1.5 text-[13px] font-semibold tracking-tight text-slate-900`}
+            className={`${kicker ? "mt-0.5" : ""} flex items-center gap-1.5 text-[13px] font-semibold tracking-tight text-selector-ink`}
           >
-            {Icon && <Icon className="size-3.5 shrink-0 text-slate-500" aria-hidden="true" />}
+            {Icon && <Icon className="size-3.5 shrink-0 text-selector-subtle" aria-hidden="true" />}
             <span className="truncate">{title}</span>
           </h3>
           {description && (
-            <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{description}</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-selector-subtle">{description}</p>
           )}
         </div>
         {children && <div className="flex shrink-0 items-center gap-1.5">{children}</div>}

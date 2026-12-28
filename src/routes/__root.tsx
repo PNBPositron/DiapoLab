@@ -190,6 +190,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const editorDark = useSettings((s) => s.editorDark);
   useAuthInit();
 
   useEffect(() => {
@@ -203,7 +204,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Theme theme={neutralTheme} mode="system">
+      <Theme theme={neutralTheme} mode={editorDark ? "dark" : "light"}>
         <Outlet />
         <OfflineIndicator />
       </Theme>

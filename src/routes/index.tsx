@@ -94,7 +94,7 @@ function Editor() {
   return (
     <div
       style={barChrome.style}
-      className={`editor-ui relative flex h-screen flex-col overflow-hidden text-slate-900 ${
+      className={`editor-ui relative flex h-screen flex-col overflow-hidden text-[var(--color-text-primary)] ${
         editorDark ? "editor-dark" : ""
       } ${barChrome.className}`}
     >

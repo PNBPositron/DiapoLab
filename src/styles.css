@@ -47,22 +47,22 @@
 
 :root {
   --selector-surface: #ffffff;
-  --selector-muted: #f4f5f7;
-  --selector-ink: #0f172a;
-  --selector-subtle: #64748b;
-  --selector-border: #e2e8f0;
-  --selector-accent: #2563eb;
-  --selector-active: #eff6ff;
-  --selector-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --selector-panel-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  --selector-muted: #f4f4f4;
+  --selector-ink: #000000;
+  --selector-subtle: #474747;
+  --selector-border: rgba(0, 0, 0, 0.08);
+  --selector-accent: #1b1b1b;
+  --selector-active: rgba(0, 0, 0, 0.055);
+  --selector-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --selector-panel-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
   --radius: 0.625rem;
-  --ink: #ffffff;
+  --ink: #f1f1f1;
   --paper: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --grid: rgba(148, 163, 184, 0.18);
-  --teal: #0f172a;
-  --teal-deep: #64748b;
+  --surface-2: #f1f1f1;
+  --grid: rgba(0, 0, 0, 0.08);
+  --teal: #1b1b1b;
+  --teal-deep: #474747;
   --blue: #2563eb;
   --blue-deep: #1d4ed8;
   --background: var(--paper);
@@ -71,17 +71,51 @@
   --card-foreground: var(--teal);
   --popover: var(--surface);
   --popover-foreground: var(--teal);
-  --primary: var(--blue);
+  --primary: var(--teal);
   --primary-foreground: #ffffff;
   --secondary: var(--surface-2);
   --secondary-foreground: var(--teal);
-  --muted: #f8fafc;
+  --muted: #f1f1f1;
   --muted-foreground: var(--teal-deep);
-  --accent: #eff6ff;
-  --accent-foreground: var(--blue-deep);
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: var(--blue);
+  --accent: rgba(0, 0, 0, 0.055);
+  --accent-foreground: var(--teal);
+  --border: rgba(0, 0, 0, 0.08);
+  --input: #d4d4d4;
+  --ring: var(--teal);
+}
+
+/* Bind editor semantic tokens directly to Astryx Neutral inside its @scope root
+   so light-dark() values resolve live whenever Theme mode flips. */
+[data-astryx-theme="neutral"] {
+  --selector-surface: var(--color-background-surface);
+  --selector-muted: var(--color-background-muted);
+  --selector-ink: var(--color-text-primary);
+  --selector-subtle: var(--color-text-secondary);
+  --selector-border: var(--color-border);
+  --selector-accent: var(--color-accent);
+  --selector-active: var(--color-accent-muted);
+  --selector-shadow: var(--shadow-low);
+  --selector-panel-shadow: var(--shadow-high);
+  --radius: var(--radius-element);
+  --background: var(--color-background-body);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-background-card);
+  --card-foreground: var(--color-text-primary);
+  --popover: var(--color-background-popover);
+  --popover-foreground: var(--color-text-primary);
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-background-card);
+  --secondary: var(--color-background-muted);
+  --secondary-foreground: var(--color-text-primary);
+  --muted: var(--color-background-muted);
+  --muted-foreground: var(--color-text-secondary);
+  --accent: var(--color-accent-muted);
+  --accent-foreground: var(--color-text-accent);
+  --border: var(--color-border);
+  --input: var(--color-border-emphasized);
+  --ring: var(--color-accent);
+  --font-display: var(--font-family-heading, "Plus Jakarta Sans", system-ui, sans-serif);
+  --font-mono: var(--font-family-code, "JetBrains Mono", ui-monospace, monospace);
 }
 
 [data-editor-theme="auto-light"] {

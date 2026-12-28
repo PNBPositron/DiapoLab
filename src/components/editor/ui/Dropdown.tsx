@@ -153,12 +153,12 @@ export function Dropdown<T extends string = string>({
           setOpen((v) => !v);
         }}
         onKeyDown={onKeyDown}
-        className={`flex w-full items-center justify-between gap-1.5 border border-slate-200 bg-white text-left font-medium text-slate-800 transition-colors hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50 ${triggerSizing} ${open ? "border-blue-500 ring-2 ring-blue-500/15" : ""} ${className}`}
+        className={`flex w-full items-center justify-between gap-1.5 border border-[var(--color-border)] bg-[var(--color-background-surface)] text-left font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-border-emphasized)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-muted)] disabled:cursor-not-allowed disabled:opacity-50 ${triggerSizing} ${open ? "border-[var(--color-accent)] ring-2 ring-[var(--color-accent-muted)]" : ""} ${className}`}
       >
         <span className="flex min-w-0 items-center gap-1.5">
           {selected?.swatch && (
             <span
-              className="size-2.5 shrink-0 rounded-sm border border-slate-200"
+              className="size-2.5 shrink-0 rounded-sm border border-[var(--color-border)]"
               style={{ background: selected.swatch }}
             />
           )}
@@ -168,18 +168,18 @@ export function Dropdown<T extends string = string>({
           </span>
         </span>
         <ChevronDown
-          className={`size-3.5 shrink-0 text-slate-400 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+          className={`size-3.5 shrink-0 text-[var(--color-text-secondary)] transition-transform duration-150 ${open ? "rotate-180" : ""}`}
           strokeWidth={2}
         />
       </button>
 
       {open && (
         <div
-          className={`absolute left-0 right-0 z-50 min-w-[160px] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg animate-in fade-in zoom-in-95 duration-100 ${menuPosition} ${menuClassName}`}
+          className={`absolute left-0 right-0 z-50 min-w-[160px] overflow-hidden rounded-[var(--radius-element)] border border-[var(--color-border)] bg-[var(--color-background-popover)] shadow-[var(--shadow-high)] animate-in fade-in zoom-in-95 duration-100 ${menuPosition} ${menuClassName}`}
         >
           {searchable && (
-            <div className="flex items-center gap-1.5 border-b border-slate-100 bg-slate-50/70 px-2 py-1.5">
-              <Search className="size-3 shrink-0 text-slate-400" />
+            <div className="flex items-center gap-1.5 border-b border-[var(--color-border)] bg-[var(--color-background-muted)] px-2 py-1.5">
+              <Search className="size-3 shrink-0 text-[var(--color-text-secondary)]" />
               <input
                 ref={searchRef}
                 type="text"
@@ -190,7 +190,7 @@ export function Dropdown<T extends string = string>({
                 }}
                 onKeyDown={onKeyDown}
                 placeholder={searchPlaceholder}
-                className="w-full min-w-0 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)] focus:outline-none"
               />
             </div>
           )}
@@ -206,18 +206,18 @@ export function Dropdown<T extends string = string>({
                   aria-selected={isSelected}
                   onMouseEnter={() => setActiveIndex(i)}
                   onClick={() => select(o.value)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-[var(--radius-inner)] px-2 py-1.5 text-left text-xs transition-colors ${
                     isSelected
-                      ? "bg-blue-50 font-medium text-blue-700"
+                      ? "bg-[var(--color-accent-muted)] font-medium text-[var(--color-text-accent)]"
                       : active
-                        ? "bg-slate-100 text-slate-900"
-                        : "text-slate-700"
+                        ? "bg-[var(--color-overlay-hover)] text-[var(--color-text-primary)]"
+                        : "text-[var(--color-text-secondary)]"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     {o.swatch && (
                       <span
-                        className="size-2.5 shrink-0 rounded-sm border border-slate-200"
+                        className="size-2.5 shrink-0 rounded-sm border border-[var(--color-border)]"
                         style={{ background: o.swatch }}
                       />
                     )}
@@ -225,13 +225,18 @@ export function Dropdown<T extends string = string>({
                     <span className="truncate">{o.label ?? o.value}</span>
                   </span>
                   {isSelected && (
-                    <Check className="size-3 shrink-0 text-blue-600" strokeWidth={2.5} />
+                    <Check
+                      className="size-3 shrink-0 text-[var(--color-text-accent)]"
+                      strokeWidth={2.5}
+                    />
                   )}
                 </button>
               );
             })}
             {filtered.length === 0 && (
-              <div className="px-2 py-3 text-center text-[11px] text-slate-400">No matches</div>
+              <div className="px-2 py-3 text-center text-[11px] text-[var(--color-text-secondary)]">
+                No matches
+              </div>
             )}
           </div>
         </div>

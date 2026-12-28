@@ -233,7 +233,7 @@ export function TemplatesPanel() {
       <PanelHeader
         kicker="Home"
         title="Start from a deck"
-        description="Export your Canva design as a PowerPoint (.pptx), then import it here."
+        description="Import a PowerPoint (.pptx) deck as editable slides."
         icon={LayoutGrid}
       />
 
@@ -262,7 +262,7 @@ export function TemplatesPanel() {
             )}
           </span>
           <span className="text-[11px] font-semibold tracking-tight text-slate-700">
-            {importingPptx ? "Importing…" : "Canva PPTX"}
+            {importingPptx ? "Importing…" : "PPTX"}
           </span>
           <input
             type="file"

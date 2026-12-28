@@ -3,12 +3,12 @@
      controlled geometry (6px-12px radii), zero pill/blur bloat. */
 
   .editor-side-panel {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: var(--font-family-body, "Plus Jakarta Sans", system-ui, sans-serif);
   }
 
   .editor-tool-rail {
-    background: #ffffff;
-    border-color: #e2e8f0;
+    background: var(--color-background-surface);
+    border-color: var(--color-border);
   }
 
   .editor-ui {
@@ -29,13 +29,11 @@
 
   .editor-side-panel {
     padding: 0.875rem;
-    background: #ffffff;
-    border-color: #e2e8f0;
+    background: var(--color-background-surface);
+    border-color: var(--color-border);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    box-shadow:
-      0 12px 32px -8px rgba(15, 23, 42, 0.12),
-      0 0 0 1px rgba(15, 23, 42, 0.04);
+    box-shadow: var(--shadow-high);
   }
 
   /* Thin studio scrollbar */
@@ -55,8 +53,8 @@
 
   .editor-side-panel .brutal-border,
   .editor-side-panel .brutal-border-2 {
-    border: 1px solid #e2e8f0;
-    border-radius: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-inner);
     box-shadow: none;
     transition:
       border-color 140ms ease,
@@ -65,7 +63,7 @@
 
   .editor-side-panel .brutal-border:hover,
   .editor-side-panel .brutal-border-2:hover {
-    border-color: #cbd5e1;
+    border-color: var(--color-border-emphasized);
   }
 
   .editor-side-panel .brutal-press:hover {
@@ -77,18 +75,18 @@
   }
 
   .editor-side-panel .bg-ink {
-    background: #f8fafc;
-    color: #0f172a;
+    background: var(--color-background-muted);
+    color: var(--color-text-primary);
   }
 
   .editor-side-panel .bg-surface {
-    background: #ffffff;
-    color: #0f172a;
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
   }
 
   .editor-side-panel .bg-surface-2 {
-    background: #f8fafc;
-    color: #0f172a;
+    background: var(--color-background-muted);
+    color: var(--color-text-primary);
   }
 
   .editor-side-panel .text-teal,
@@ -96,18 +94,18 @@
   .editor-side-panel .text-teal\/70,
   .editor-side-panel .text-teal\/60,
   .editor-side-panel .text-teal\/50 {
-    color: #475569;
+    color: var(--color-text-secondary);
   }
 
   .editor-side-panel .text-teal {
-    color: #0f172a;
+    color: var(--color-text-primary);
   }
 
   .editor-side-panel .border-teal\/20,
   .editor-side-panel .border-teal\/25,
   .editor-side-panel .border-teal\/30,
   .editor-side-panel .border-teal\/40 {
-    border-color: #e2e8f0;
+    border-color: var(--color-border);
   }
 
   /* Inputs: clean crisp field with 1px border (skip transparent/borderless composite inputs & range/checkbox/radio/file) */
@@ -119,10 +117,10 @@
       textarea:not([class*="bg-transparent"]):not([class*="border-0"]),
       select:not([class*="bg-transparent"]):not([class*="border-0"])
     ) {
-    border-color: #e2e8f0;
-    border-radius: 0.5rem;
-    background-color: #f8fafc;
-    color: #0f172a;
+    border-color: var(--color-border);
+    border-radius: var(--radius-inner);
+    background-color: var(--color-background-muted);
+    color: var(--color-text-primary);
     transition:
       border-color 140ms ease,
       box-shadow 140ms ease,
@@ -137,12 +135,12 @@
       textarea:not([class*="bg-transparent"]):not([class*="border-0"]),
       select:not([class*="bg-transparent"]):not([class*="border-0"])
     ):hover {
-    border-color: #cbd5e1;
+    border-color: var(--color-border-emphasized);
   }
 
   .editor-side-panel input:not([type="color"])::placeholder,
   .editor-side-panel textarea::placeholder {
-    color: #94a3b8;
+    color: var(--color-text-disabled);
   }
 
   .editor-side-panel
@@ -153,14 +151,14 @@
       textarea:not([class*="bg-transparent"]):not([class*="border-0"]),
       select:not([class*="bg-transparent"]):not([class*="border-0"])
     ):focus {
-    border-color: #2563eb;
-    background-color: #ffffff;
+    border-color: var(--color-accent);
+    background-color: var(--color-background-card);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    box-shadow: 0 0 0 2px var(--color-accent-muted);
   }
 
   .editor-side-panel button {
-    border-radius: 0.5rem;
+    border-radius: var(--radius-inner);
     transition:
       transform 120ms ease,
       border-color 140ms ease,
@@ -169,11 +167,11 @@
   }
 
   .editor-side-panel .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-family: var(--font-family-code, "JetBrains Mono", ui-monospace, monospace);
   }
 
   .editor-side-panel .font-display {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: var(--font-family-heading, "Plus Jakarta Sans", system-ui, sans-serif);
   }
 
   .editor-side-panel .panel-content {
@@ -181,13 +179,13 @@
     flex-direction: column;
     gap: 0.75rem;
     min-width: 0;
-    color: #0f172a;
+    color: var(--color-text-primary);
   }
 
   .editor-side-panel .panel-content > :is(section, [class*="rounded"], [class*="border"]),
   .editor-side-panel > :is(section, [class*="rounded"], [class*="border"]) {
-    border-color: #e2e8f0;
-    border-radius: 0.5rem;
+    border-color: var(--color-border);
+    border-radius: var(--radius-inner);
   }
 
   .editor-side-panel h2,
@@ -196,11 +194,11 @@
   }
 
   .editor-side-panel label {
-    color: #475569;
+    color: var(--color-text-secondary);
   }
 
   .editor-side-panel button:not(:disabled):focus-visible {
-    outline: 2px solid rgba(37, 99, 235, 0.55);
+    outline: 2px solid var(--color-border-emphasized);
     outline-offset: 2px;
   }
 
@@ -211,7 +209,7 @@
   }
 
   .editor-side-panel .panel-intro {
-    color: #64748b;
+    color: var(--color-text-secondary);
     font-size: 0.75rem;
     line-height: 1.5;
     padding: 0 0.125rem;
@@ -234,8 +232,8 @@
   .editor-side-panel .panel-choice-grid > button,
   .editor-side-panel .panel-action-grid > button,
   .editor-side-panel .panel-action-grid > label {
-    border-color: #e2e8f0;
-    background: #ffffff;
+    border-color: var(--color-border);
+    background: var(--color-background-card);
     box-shadow: none;
     transition:
       border-color 140ms ease,
@@ -245,8 +243,8 @@
   .editor-side-panel .panel-choice-grid > button:hover,
   .editor-side-panel .panel-action-grid > button:hover,
   .editor-side-panel .panel-action-grid > label:hover {
-    border-color: #cbd5e1;
-    background: #f8fafc;
+    border-color: var(--color-border-emphasized);
+    background: var(--color-overlay-hover);
   }
 
   .editor-side-panel .panel-choice-grid > button:active,
@@ -257,8 +255,8 @@
 
   .editor-side-panel .panel-choice-grid > button[aria-pressed="true"],
   .editor-side-panel .panel-action-grid > button[aria-pressed="true"] {
-    border-color: #2563eb;
-    background: #eff6ff;
+    border-color: var(--color-accent);
+    background: var(--color-accent-muted);
   }
 
   .editor-side-panel .panel-section-label {
@@ -266,7 +264,7 @@
     align-items: center;
     gap: 0.5rem;
     margin: 0.25rem 0 0.125rem;
-    color: #64748b;
+    color: var(--color-text-secondary);
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -276,14 +274,14 @@
     content: "";
     height: 1px;
     flex: 1;
-    background: #e2e8f0;
+    background: var(--color-border);
   }
 
   /* Keep editor chrome readable without overriding Tailwind utilities (font-mono, bg-transparent, etc.). */
   .editor-ui {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: var(--font-family-body, "Plus Jakarta Sans", system-ui, sans-serif);
     background-color: transparent;
-    color: #0f172a;
+    color: var(--color-text-primary);
   }
   div.editor-ui {
     height: 100vh;
@@ -295,7 +293,7 @@
   .editor-ui > aside,
   .editor-ui > footer,
   .editor-ui :is(button, input, textarea, select):not([class*="font-mono"]) {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: var(--font-family-body, "Plus Jakarta Sans", system-ui, sans-serif);
   }
 
   /* The selector kit owns its color and interaction states. */
@@ -305,10 +303,8 @@
     background: var(--selector-surface);
     color: var(--selector-ink);
     border-color: var(--selector-border);
-    border-radius: 0.75rem;
-    box-shadow:
-      0 12px 32px -8px rgba(15, 23, 42, 0.14),
-      0 0 0 1px rgba(15, 23, 42, 0.04);
+    border-radius: var(--radius-container);
+    box-shadow: var(--selector-panel-shadow);
     overflow-x: hidden;
     scrollbar-gutter: stable;
   }
@@ -317,10 +313,10 @@
     padding-right: 0;
   }
   .editor-side-panel .selector-grid > .selector-option {
-    border-radius: 0.5rem;
+    border-radius: var(--radius-inner);
   }
   .editor-side-panel .selector-chips > .selector-chip {
-    border-radius: 0.375rem;
+    border-radius: var(--radius-inner);
   }
   .editor-side-panel .selector-grid > .selector-option-art {
     transform: none;
@@ -333,8 +329,8 @@
     color: var(--selector-ink);
     background: var(--selector-surface);
     border-color: var(--selector-border);
-    border-radius: 0.75rem;
-    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12);
+    border-radius: var(--radius-container);
+    box-shadow: var(--selector-panel-shadow);
   }
   .editor-inspector
     :is(
@@ -361,8 +357,8 @@
           [class*="border-0"]
         )
     ) {
-    border-radius: 0.5rem;
-    background-color: #ffffff;
+    border-radius: var(--radius-inner);
+    background-color: var(--color-background-card);
     border-color: var(--selector-border);
     color: var(--selector-ink);
   }
@@ -377,18 +373,16 @@
   /* Unified studio floating dock (shared by Zoom Dock, Selection Toolbar, and Present Mode HUD) */
   .zoom-dock,
   .studio-dock {
-    border-radius: 0.625rem;
-    border: 1px solid #e2e8f0;
-    background: #ffffff;
-    color: #334155;
-    box-shadow:
-      0 8px 24px -6px rgba(15, 23, 42, 0.12),
-      0 1px 2px rgba(15, 23, 42, 0.05);
+    border-radius: var(--radius-element);
+    border: 1px solid var(--color-border);
+    background: var(--color-background-surface);
+    color: var(--color-text-secondary);
+    box-shadow: var(--shadow-med);
   }
   .zoom-dock button,
   .studio-dock button {
-    border-radius: 0.375rem;
-    color: #475569;
+    border-radius: var(--radius-inner);
+    color: var(--color-text-secondary);
     transition:
       background-color 140ms ease,
       color 140ms ease,
@@ -396,31 +390,31 @@
   }
   .zoom-dock button:hover:not(:disabled),
   .studio-dock button:hover:not(:disabled) {
-    background: #f1f5f9;
-    color: #0f172a;
+    background: var(--color-overlay-hover);
+    color: var(--color-text-primary);
   }
   .zoom-dock button:active:not(:disabled),
   .studio-dock button:active:not(:disabled) {
     transform: scale(0.96);
   }
   .zoom-dock output {
-    border-radius: 0.375rem;
-    background: #f4f5f7;
-    color: #0f172a;
+    border-radius: var(--radius-inner);
+    background: var(--color-background-muted);
+    color: var(--color-text-primary);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     padding: 0.25rem 0.5rem;
   }
   .zoom-dock > span {
-    border-left: 1px solid #e2e8f0;
+    border-left: 1px solid var(--color-border);
     margin-left: 0.15rem;
     padding-left: 0.6rem;
   }
 
   /* Studio structural header & bars */
   .editor-ui > header {
-    background: #ffffff;
-    border-color: #e2e8f0;
+    background: var(--color-background-surface);
+    border-color: var(--color-border);
   }
   .editor-ui .pages-bar {
     background: transparent;
@@ -428,8 +422,8 @@
     gap: 0.75rem;
   }
   .editor-ui .timeline-bar {
-    background: #ffffff;
-    border-color: #e2e8f0;
+    background: var(--color-background-surface);
+    border-color: var(--color-border);
   }
   .editor-ui main {
     background-color: transparent;
@@ -445,7 +439,7 @@
     box-shadow: none;
   }
   .editor-ui button:focus-visible {
-    outline: 2px solid rgba(37, 99, 235, 0.5);
+    outline: 2px solid var(--color-border-emphasized);
     outline-offset: 2px;
   }
   .editor-ui input:focus-visible,
@@ -480,7 +474,7 @@
   .editor-ui .border-teal\/20,
   .editor-ui .border-teal\/25,
   .editor-ui .border-teal\/30 {
-    border-color: #e2e8f0;
+    border-color: var(--color-border);
   }
   .editor-ui .bg-blue {
     background: var(--blue);
@@ -496,8 +490,8 @@
 
   /* Tool rail: architectural studio rail */
   .editor-tool-rail {
-    background: #ffffff;
-    border-color: #e2e8f0;
+    background: var(--color-background-surface);
+    border-color: var(--color-border);
   }
   .editor-tool-rail button {
     transition:
@@ -507,11 +501,10 @@
 
   /* Toolbar flyouts & menus */
   .toolbar-flyout {
-    border-color: #e2e8f0;
-    border-radius: 0.75rem;
-    box-shadow:
-      0 12px 32px -8px rgba(15, 23, 42, 0.14),
-      0 0 0 1px rgba(15, 23, 42, 0.04);
+    background: var(--color-background-popover);
+    border-color: var(--color-border);
+    border-radius: var(--radius-container);
+    box-shadow: var(--shadow-high);
   }
 
   /* Normalize chrome labels to sentence case without touching slide content. */
@@ -577,35 +570,35 @@
   background: rgba(37, 99, 235, 0.14);
 }
 
-/* ── Dark editor chrome (Settings > Dark editor) ───────────────────────── */
+/* ── Dark editor chrome (Astryx Neutral dark tokens) ───────────────────── */
 .editor-dark {
   color-scheme: dark;
-  --selector-surface: #16213a;
-  --selector-muted: #0d1629;
-  --selector-ink: #f1f5f9;
-  --selector-subtle: #94a3b8;
-  --selector-border: rgba(148, 163, 184, 0.22);
-  --selector-accent: #60a5fa;
-  --selector-active: rgba(37, 99, 235, 0.22);
-  --selector-shadow: 0 2px 10px rgba(2, 6, 23, 0.4);
-  --selector-panel-shadow: 0 18px 42px -12px rgba(2, 6, 23, 0.65), 0 4px 12px rgba(2, 6, 23, 0.4);
+  --selector-surface: var(--color-background-surface);
+  --selector-muted: var(--color-background-muted);
+  --selector-ink: var(--color-text-primary);
+  --selector-subtle: var(--color-text-secondary);
+  --selector-border: var(--color-border);
+  --selector-accent: var(--color-accent);
+  --selector-active: var(--color-accent-muted);
+  --selector-shadow: var(--shadow-low);
+  --selector-panel-shadow: var(--shadow-high);
 }
 .editor-dark.editor-ui {
   background: transparent !important;
-  color: #e2e8f0;
+  color: var(--color-text-primary);
 }
 .editor-dark.editor-ui > header {
-  background: #0d1526 !important;
-  border-color: rgba(148, 163, 184, 0.18) !important;
+  background: var(--color-background-surface) !important;
+  border-color: var(--color-border) !important;
 }
 .editor-dark .pages-bar {
   background: transparent !important;
   border-color: transparent !important;
 }
 .editor-dark .editor-tool-rail {
-  background: #101a2e !important;
-  border-color: rgba(148, 163, 184, 0.2) !important;
-  box-shadow: 0 10px 28px -8px rgba(2, 6, 23, 0.55) !important;
+  background: var(--color-background-surface) !important;
+  border-color: var(--color-border) !important;
+  box-shadow: var(--shadow-med) !important;
 }
 .editor-dark.editor-ui main {
   background-color: transparent !important;
@@ -618,40 +611,40 @@
 .editor-dark .a11y-panel,
 .editor-dark .floating-hud,
 .editor-dark .selection-toolbar {
-  background: #101a2e !important;
-  border-color: rgba(148, 163, 184, 0.22) !important;
-  color: #e2e8f0;
-  box-shadow: 0 12px 32px -8px rgba(2, 6, 23, 0.6) !important;
+  background: var(--color-background-surface) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-high) !important;
 }
 .editor-dark .editor-side-panel .panel-content {
-  color: #e2e8f0;
+  color: var(--color-text-primary);
 }
 .editor-dark .editor-side-panel .panel-intro,
 .editor-dark .editor-side-panel .panel-section-label {
-  color: #94a3b8 !important;
+  color: var(--color-text-secondary) !important;
 }
 .editor-dark .editor-side-panel .panel-section-label::after {
-  background: rgba(148, 163, 184, 0.22) !important;
+  background: var(--color-border) !important;
 }
 .editor-dark .editor-side-panel .panel-choice-grid > button,
 .editor-dark .editor-side-panel .panel-action-grid > button,
 .editor-dark .editor-side-panel .panel-action-grid > label {
-  background: #16213a;
-  border-color: rgba(148, 163, 184, 0.22);
-  color: #e2e8f0;
+  background: var(--color-background-card);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
 }
 .editor-dark .editor-side-panel .panel-choice-grid > button:hover,
 .editor-dark .editor-side-panel .panel-action-grid > button:hover,
 .editor-dark .editor-side-panel .panel-action-grid > label:hover {
-  background: rgba(148, 163, 184, 0.14);
-  border-color: rgba(148, 163, 184, 0.34);
+  background: var(--color-overlay-hover);
+  border-color: var(--color-border-emphasized);
 }
 .editor-dark .editor-side-panel .panel-choice-grid > button[aria-pressed="true"],
 .editor-dark .editor-side-panel .panel-action-grid > button[aria-pressed="true"] {
-  background: rgba(37, 99, 235, 0.22);
-  border-color: #60a5fa;
+  background: var(--color-accent-muted);
+  border-color: var(--color-accent);
 }
-/* Chrome text: light slate, preserving accent classes, white CTAs, and inline color previews. */
+/* Chrome text: Astryx Neutral secondary/primary ink, preserving accent classes, white CTAs, and inline color previews. */
 .editor-dark
   :is(.editor-side-panel, .editor-inspector)
   :is(div, button, input, textarea, select, label, p, span, h2, h3, h4, output):not(
@@ -661,16 +654,16 @@
   ):not([class*="text-amber"]):not([class*="text-white"]):not([class*="text-white"] *):not(
     [style*="color"]
   ) {
-  color: #cbd5e1;
+  color: var(--color-text-primary);
 }
 .editor-dark
   .a11y-panel
   :is(button, p, span):not([class*="text-blue"]):not([class*="text-rose"]):not(
     [class*="text-emerald"]
   ):not([class*="text-amber"]) {
-  color: #cbd5e1;
+  color: var(--color-text-primary);
 }
-/* Panel buttons: dark surface, excluding selector kit buttons, solid colored CTAs, gradients, transparent buttons, and color swatches. */
+/* Panel buttons: dark neutral surface, excluding selector kit buttons, solid colored CTAs, gradients, transparent buttons, and color swatches. */
 .editor-dark
   :is(.editor-side-panel, .editor-inspector)
   button:not([class*="selector-"]):not([class*="bg-transparent"]):not([class*="bg-blue-6"]):not(
@@ -678,8 +671,8 @@
   ):not([class*="bg-sky-6"]):not([class*="bg-indigo-6"]):not([class*="bg-rose-6"]):not(
     [class*="bg-emerald-6"]
   ):not([class*="bg-slate-9"]):not([class*="bg-gradient"]):not([style*="background"]) {
-  background-color: rgba(148, 163, 184, 0.08);
-  border-color: rgba(148, 163, 184, 0.22);
+  background-color: var(--color-background-muted);
+  border-color: var(--color-border);
 }
 .editor-dark
   :is(.editor-side-panel, .editor-inspector)
@@ -690,7 +683,7 @@
   ):not([class*="bg-emerald-6"]):not([class*="bg-slate-9"]):not([class*="bg-gradient"]):not(
     [style*="background"]
   ) {
-  background-color: rgba(148, 163, 184, 0.16);
+  background-color: var(--color-overlay-hover);
 }
 /* Inputs: dark filled fields inside side panels & inspector, leaving transparent/borderless nested inputs clear. */
 .editor-dark
@@ -702,9 +695,9 @@
     textarea:not([class*="bg-transparent"]):not([class*="border-0"]):not([class*="bg-slate-9"]),
     select:not([class*="bg-transparent"]):not([class*="border-0"])
   ) {
-  background: #0d1629 !important;
-  border-color: rgba(148, 163, 184, 0.24) !important;
-  color: #f1f5f9 !important;
+  background: var(--color-background-card) !important;
+  border-color: var(--color-border-emphasized) !important;
+  color: var(--color-text-primary) !important;
 }
 .editor-dark
   :is(.editor-side-panel, .editor-inspector)
@@ -723,26 +716,26 @@
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
-  color: #f1f5f9 !important;
+  color: var(--color-text-primary) !important;
 }
 .editor-dark :is(.editor-side-panel, .editor-inspector) :is(input, textarea)::placeholder {
-  color: #64748b !important;
+  color: var(--color-text-disabled) !important;
 }
-/* Toolbar buttons: flat dark controls, preserving primary blue CTAs. */
+/* Toolbar buttons: flat dark neutral controls, preserving primary CTAs. */
 .editor-dark .editor-ui > header button:not([class*="bg-blue"]):not([class*="text-white"]) {
   background-color: transparent;
-  border-color: rgba(148, 163, 184, 0.22);
-  color: #cbd5e1;
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
 }
 .editor-dark
   .editor-ui
   > header
   button:not([class*="bg-blue"]):not([class*="text-white"]):hover:not(:disabled) {
-  background-color: rgba(148, 163, 184, 0.14);
-  color: #f8fafc;
+  background-color: var(--color-overlay-hover);
+  color: var(--color-text-primary);
 }
 .editor-dark .pages-bar {
-  color: #cbd5e1;
+  color: var(--color-text-secondary);
 }
 .editor-dark
   .zoom-dock
@@ -754,7 +747,7 @@
   button:not([class*="bg-blue-6"]):not([class*="bg-sky-6"]):not([class*="bg-slate-9"]):not(
     [class*="text-white"]
   ) {
-  color: #cbd5e1;
+  color: var(--color-text-secondary);
 }
 .editor-dark
   .zoom-dock
@@ -766,20 +759,20 @@
   button:not([class*="bg-blue-6"]):not([class*="bg-sky-6"]):not([class*="bg-slate-9"]):not(
     [class*="text-white"]
   ):hover:not(:disabled) {
-  background: rgba(148, 163, 184, 0.14);
-  color: #f8fafc;
+  background: var(--color-overlay-hover);
+  color: var(--color-text-primary);
 }
 .editor-dark .zoom-dock output {
-  background: rgba(148, 163, 184, 0.12);
-  color: #e2e8f0;
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
 }
 .editor-dark .zoom-dock > span {
-  border-left-color: rgba(148, 163, 184, 0.25);
+  border-left-color: var(--color-border);
 }
 /* Scrollbars in dark chrome. */
 .editor-dark .editor-side-panel::-webkit-scrollbar-thumb,
 .editor-dark .editor-inspector::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
+  background: var(--color-border-emphasized);
 }
 
 /* ── Dark chrome: full coverage of Tailwind-styled surfaces & text ─────────
@@ -797,7 +790,7 @@
     .pages-bar
   )
   [class*="bg-white"]:not([style*="background"]):not(.size-4.rounded-full) {
-  background-color: #16213a !important;
+  background-color: var(--color-background-card) !important;
 }
 .editor-dark
   :is(
@@ -810,7 +803,7 @@
     header
   )
   [class*="bg-slate-50"]:not([style*="background"]) {
-  background-color: rgba(15, 23, 42, 0.6) !important;
+  background-color: var(--color-background-muted) !important;
 }
 .editor-dark
   :is(
@@ -823,13 +816,13 @@
     header
   )
   :is([class*="bg-slate-100"], [class*="bg-slate-200"]):not([style*="background"]) {
-  background-color: rgba(148, 163, 184, 0.14) !important;
+  background-color: var(--color-overlay-hover) !important;
 }
 .editor-dark
   :is(.editor-side-panel, .editor-inspector, .toolbar-flyout, .a11y-panel)
   [class*="bg-slate-9"]:not([style*="background"]) {
-  background-color: #2563eb !important;
-  color: #ffffff !important;
+  background-color: var(--color-accent) !important;
+  color: var(--color-background-card) !important;
 }
 /* Pale tinted cards & soft gradients used in light mode panels. */
 .editor-dark
@@ -871,7 +864,7 @@
     [class*="from-slate-"]
   ):not([style*="background"]) {
   background-image: none !important;
-  background-color: #16213a !important;
+  background-color: var(--color-background-card) !important;
 }
 /* Borders */
 .editor-dark
@@ -894,7 +887,7 @@
     [class*="border-indigo-2"],
     [class*="border-white"]
   ) {
-  border-color: rgba(148, 163, 184, 0.22) !important;
+  border-color: var(--color-border) !important;
 }
 .editor-dark
   :is(.editor-side-panel, .editor-inspector, .floating-hud)
@@ -919,7 +912,7 @@
   :is([class*="text-slate-3"], [class*="text-slate-4"], [class*="text-slate-5"]):not(
     [style*="color"]
   ) {
-  color: #94a3b8 !important;
+  color: var(--color-text-secondary) !important;
 }
 .editor-dark
   :is(
@@ -933,7 +926,7 @@
     .pages-bar
   )
   :is([class*="text-slate-6"], [class*="text-slate-7"]):not([style*="color"]) {
-  color: #cbd5e1 !important;
+  color: var(--color-text-primary) !important;
 }
 .editor-dark
   :is(
@@ -947,7 +940,7 @@
     .pages-bar
   )
   :is([class*="text-slate-8"], [class*="text-slate-9"]):not([style*="color"]) {
-  color: #f1f5f9 !important;
+  color: var(--color-text-primary) !important;
 }
 .editor-dark
   :is(
@@ -1045,7 +1038,7 @@
 }
 /* Thumbnails: the black border disappears on the dark backdrop — lighten it. */
 .editor-dark .pages-bar .group > :is(button, [role="button"]) {
-  border-color: rgba(148, 163, 184, 0.45) !important;
+  border-color: var(--color-border-emphasized) !important;
 }
 
 /* The sidebar aside reuses .editor-ui for its typography rules — keep its own
@@ -1055,20 +1048,20 @@ aside.editor-ui {
 }
 
 /* Rail buttons stay on the backdrop in dark mode: no light pills, the active
-   tool is shown by its blue label + accent bar. */
+   tool is shown by its accent bar + primary ink. */
 .editor-dark nav.editor-tool-rail button:not(.editor-theme-btn) {
   background: transparent !important;
 }
 .editor-dark nav.editor-tool-rail button:not(.editor-theme-btn):hover,
 .editor-dark nav.editor-tool-rail button:not(.editor-theme-btn):focus-visible {
-  background: rgba(148, 163, 184, 0.12) !important;
+  background: var(--color-overlay-hover) !important;
 }
 .editor-dark .editor-theme-pill {
-  background: rgba(15, 23, 42, 0.65) !important;
-  border-color: rgba(148, 163, 184, 0.22) !important;
+  background: var(--color-background-muted) !important;
+  border-color: var(--color-border) !important;
 }
 .editor-dark .editor-theme-btn[aria-pressed="true"] {
-  background: rgba(51, 65, 85, 0.95) !important;
+  background: var(--color-background-surface) !important;
 }
 
 /* ── Animated icons: micro-animations on the canvas and while presenting ── */
@@ -1356,12 +1349,13 @@ body [data-radix-popper-content-wrapper] ::-webkit-scrollbar-track {
 
 /* ── Dark chrome: portaled dialogs, popovers & menus ──────────────────────
    .editor-dark lives on the editor root, which portals never inherit, so the
-   dark marker is mirrored on <body> (editor-dark-root) and re-applied here. */
+   dark marker is mirrored on <body> (editor-dark-root) and styled with
+   matching Astryx Neutral dark tokens. */
 .editor-dark-root [role="dialog"] {
-  background: #101a2e !important;
-  border-color: rgba(148, 163, 184, 0.22) !important;
-  color: #e2e8f0 !important;
-  box-shadow: 0 18px 42px -12px rgba(2, 6, 23, 0.65) !important;
+  background: #262626 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.65) !important;
 }
 .editor-dark-root
   [role="dialog"]
@@ -1370,40 +1364,40 @@ body [data-radix-popper-content-wrapper] ::-webkit-scrollbar-track {
   ):not([class*="text-sky"]):not([class*="text-rose"]):not([class*="text-emerald"]):not(
     [class*="text-amber"]
   ):not([class*="text-white"]):not([style*="color"]) {
-  color: #cbd5e1;
+  color: #f1f1f1;
 }
 .editor-dark-root [role="dialog"] [class*="bg-white"]:not([style*="background"]) {
-  background-color: #16213a !important;
+  background-color: #1b1b1b !important;
 }
 .editor-dark-root [role="dialog"] [class*="bg-slate-50"]:not([style*="background"]) {
-  background-color: rgba(15, 23, 42, 0.6) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
 }
 .editor-dark-root
   [role="dialog"]
   :is([class*="bg-slate-100"], [class*="bg-slate-200"]):not([style*="background"]) {
-  background-color: rgba(148, 163, 184, 0.14) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
 }
 .editor-dark-root
   [role="dialog"]
   :is([class*="border-slate-1"], [class*="border-slate-2"], [class*="border-white"]) {
-  border-color: rgba(148, 163, 184, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
 }
 .editor-dark-root
   [role="dialog"]
   :is([class*="text-slate-3"], [class*="text-slate-4"], [class*="text-slate-5"]):not(
     [style*="color"]
   ) {
-  color: #94a3b8 !important;
+  color: #9e9e9e !important;
 }
 .editor-dark-root
   [role="dialog"]
   :is([class*="text-slate-6"], [class*="text-slate-7"]):not([style*="color"]) {
-  color: #cbd5e1 !important;
+  color: #f1f1f1 !important;
 }
 .editor-dark-root
   [role="dialog"]
   :is([class*="text-slate-8"], [class*="text-slate-9"]):not([style*="color"]) {
-  color: #f1f5f9 !important;
+  color: #ffffff !important;
 }
 .editor-dark-root
   [role="dialog"]
@@ -1415,38 +1409,40 @@ body [data-radix-popper-content-wrapper] ::-webkit-scrollbar-track {
   ):not([style*="color"]) {
   color: #93c5fd !important;
 }
-/* Inputs in dark dialogs: filled dark fields. */
+/* Inputs in dark dialogs: filled dark neutral fields. */
 .editor-dark-root
   [role="dialog"]
-  :is(input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select):not(
-    [class*="bg-transparent"]
-  ):not([class*="border-0"]) {
-  background: #0d1629 !important;
-  border-color: rgba(148, 163, 184, 0.24) !important;
-  color: #f1f5f9 !important;
+  :is(
+    input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select
+  ):not([class*="bg-transparent"]):not([class*="border-0"]) {
+  background: #1b1b1b !important;
+  border-color: #525252 !important;
+  color: #ffffff !important;
 }
 .editor-dark-root [role="dialog"] :is(input, textarea)::placeholder {
-  color: #64748b !important;
+  color: #525252 !important;
 }
 .editor-dark-root [role="dialog"] ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
+  background: #525252;
 }
 /* Select / dropdown-menu portals in dark chrome. */
 .editor-dark-root [data-radix-popper-content-wrapper] > * {
-  background: #16213a !important;
-  border-color: rgba(148, 163, 184, 0.22) !important;
-  color: #e2e8f0 !important;
+  background: #1b1b1b !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
 }
 .editor-dark-root
   [data-radix-popper-content-wrapper]
   :is(span, div, p, label):not([class*="text-white"]):not([style*="color"]) {
-  color: #cbd5e1;
+  color: #f1f1f1;
 }
 .editor-dark-root [data-radix-popper-content-wrapper] ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 .editor-dark-root [data-radix-popper-content-wrapper] ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
+  background: #525252;
   border-radius: 99px;
 }
