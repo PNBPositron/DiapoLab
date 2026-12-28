@@ -26,6 +26,7 @@ import {
   Moon,
   Puzzle,
   Plug,
+  Laptop,
 } from "lucide-react";
 import { buildBreadcrumbJsonLd, buildPageHead, absoluteUrl, SITE_NAME } from "@/lib/seo";
 
@@ -83,6 +84,14 @@ export const Route = createFileRoute("/wiki")({
                 text: "Open an issue directly on GitHub, or use the command palette (Ctrl+K) and search 'report a bug'.",
               },
             },
+            {
+              "@type": "Question",
+              name: "Can I use DiapoLab as a desktop app?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Yes. An Electron desktop build ships in the repository, and the web app is an installable PWA from your browser.",
+              },
+            },
           ],
         },
         buildBreadcrumbJsonLd([
@@ -103,6 +112,7 @@ const SECTIONS = [
   { id: "palette", label: "Command palette", icon: <Command className="size-3.5" /> },
   { id: "ai", label: "AI slideshow JSON", icon: <Braces className="size-3.5" /> },
   { id: "python-scripts", label: "Python scripts", icon: <Braces className="size-3.5" /> },
+  { id: "desktop", label: "Desktop & PWA", icon: <Laptop className="size-3.5" /> },
   { id: "shortcuts", label: "Shortcuts", icon: <Keyboard className="size-3.5" /> },
   { id: "effects", label: "Effects & motion", icon: <WandSparkles className="size-3.5" /> },
   { id: "accessibility", label: "Dark mode & a11y", icon: <Moon className="size-3.5" /> },
@@ -658,6 +668,36 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
           </Section>
 
           <Section
+            id="desktop"
+            icon={<Laptop className="size-4" />}
+            kicker="Install"
+            title="Desktop app & PWA"
+          >
+            <p>
+              DiapoLab also runs outside the browser. The <strong>desktop app</strong> (Electron)
+              wraps the editor in its own window on Windows, macOS and Linux: your window size and
+              position are remembered between sessions, external links open in your default browser,
+              and a native menu bar gives you File, Edit, View and Window controls (open extra
+              editor windows with <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>N</Kbd>). In production, the
+              app embeds the built editor and serves it locally, so it starts on its own.
+            </p>
+            <p>
+              Building from source: <code>bun run desktop:dev</code> runs the app against your Vite
+              dev server, and <code>bun run desktop:build</code> packages installers with
+              electron-builder using the <code>electron-builder.json</code> configuration.
+            </p>
+            <p>
+              On the web, DiapoLab is also an installable <strong>PWA</strong>: accept your
+              browser’s “Install app” prompt to pin it in its own window with an app icon and a
+              standalone display.
+            </p>
+            <Callout icon={<Zap className="size-3.5" />}>
+              The desktop build and the PWA run the same editor as the browser: your projects,
+              saved blocks and settings stay where you keep them.
+            </Callout>
+          </Section>
+
+          <Section
             id="shortcuts"
             icon={<Keyboard className="size-4" />}
             kicker="Speed"
@@ -885,6 +925,10 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
                 GitHub
               </a>
               , or use the command palette (<Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>) and search “report a bug”.
+            </Faq>
+            <Faq q="Can I use DiapoLab as a desktop app?">
+              Yes. An Electron desktop build ships in the repository (<code>bun run
+              desktop:build</code>), and the web app is an installable PWA from your browser.
             </Faq>
           </Section>
 
