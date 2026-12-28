@@ -11,11 +11,6 @@
     "public/pwa-512x512.png",
     "package.json"
   ],
-  "mac": {
-    "category": "public.app-category.productivity",
-    "icon": "public/pwa-512x512.png",
-    "target": ["dmg", "zip"]
-  },
   "win": {
     "icon": "public/pwa-512x512.png",
     "target": ["nsis", "portable"]

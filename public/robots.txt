@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /auth/callback
-Disallow: /.lovable/
+Disallow: /mcp/
 Disallow: /v/
 
 Sitemap: https://diapolab.netlify.app/sitemap.xml
