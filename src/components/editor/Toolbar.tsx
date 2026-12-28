@@ -8,6 +8,7 @@ import {
   Redo2,
   Trash2,
   Download,
+  FileDown,
   Save,
   LogOut,
   FilePlus,
@@ -173,6 +174,9 @@ export function Toolbar() {
   const [exporting, setExporting] = useState<
     null | "png" | "jpg" | "pdf" | "pptx" | "gif" | "markdown" | "json"
   >(null);
+  const [exportProgress, setExportProgress] = useState<{ current: number; total: number } | null>(
+    null,
+  );
   const [exportOpen, setExportOpen] = useState(false);
   const [presentMenuOpen, setPresentMenuOpen] = useState(false);
   const [bgOpen, setBgOpen] = useState(false);
@@ -219,12 +223,14 @@ export function Toolbar() {
   const runExport = async (kind: "png" | "jpg" | "pdf" | "pptx" | "gif" | "markdown" | "json") => {
     setExportOpen(false);
     setExporting(kind);
+    setExportProgress(null);
     try {
       const n = designName || "positron";
       if (kind === "png") await exportPNG(n);
       else if (kind === "jpg") await exportJPG(n);
-      else if (kind === "pdf") await exportPDF(n);
-      else if (kind === "pptx") await exportPPTX(n);
+      else if (kind === "pdf") {
+        await exportPDF(n, (current, total) => setExportProgress({ current, total }));
+      } else if (kind === "pptx") await exportPPTX(n);
       else if (kind === "markdown") exportMarkdown(n);
       else if (kind === "json") await exportJSON(n);
       else await exportGIF(n);
@@ -234,6 +240,7 @@ export function Toolbar() {
       toast.error(e instanceof Error ? e.message : "Export failed");
     } finally {
       setExporting(null);
+      setExportProgress(null);
     }
   };
 
@@ -551,21 +558,39 @@ export function Toolbar() {
             </Link>
           )}
 
-          {/* Export dropdown */}
-          <div className="relative" ref={exportRef}>
+          {/* Direct Export to PDF split button + other formats dropdown */}
+          <div className="relative flex items-center" ref={exportRef}>
             <button
-              onClick={() => setExportOpen((v) => !v)}
+              type="button"
+              onClick={() => void runExport("pdf")}
               disabled={!!exporting}
-              className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-60"
+              title="Export to PDF (all slides)"
+              className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-l-md border border-slate-200 bg-white pl-3 pr-2.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-60"
             >
               {exporting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" strokeWidth={2} />
               ) : (
-                <Download className="h-3.5 w-3.5 text-slate-500" strokeWidth={2} />
+                <FileDown className="h-3.5 w-3.5 text-slate-500" strokeWidth={2} />
               )}
-              <span>{exporting ? exporting.toUpperCase() : "Export"}</span>
+              <span>
+                {exporting
+                  ? exporting === "pdf" && exportProgress
+                    ? `PDF ${exportProgress.current}/${exportProgress.total}`
+                    : `${exporting.toUpperCase()}…`
+                  : "Export PDF"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setExportOpen((v) => !v)}
+              disabled={!!exporting}
+              aria-label="More export formats"
+              aria-expanded={exportOpen}
+              title="More export formats"
+              className="flex h-8 items-center justify-center rounded-r-md border border-l-0 border-slate-200 bg-white px-1.5 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-60"
+            >
               <ChevronDown
-                className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${exportOpen ? "rotate-180" : ""}`}
+                className={`h-3.5 w-3.5 transition-transform duration-150 ${exportOpen ? "rotate-180" : ""}`}
                 strokeWidth={2}
               />
             </button>
@@ -575,15 +600,18 @@ export function Toolbar() {
                 <div className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-400">
                   Export format
                 </div>
-                {(["png", "jpg", "pdf", "pptx", "markdown", "json", "gif"] as const).map((k) => (
+                {(["pdf", "pptx", "png", "jpg", "markdown", "json", "gif"] as const).map((k) => (
                   <button
                     key={k}
                     onClick={() => runExport(k)}
                     className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs text-slate-700 transition-colors hover:bg-slate-100"
                   >
-                    <span className="font-semibold text-slate-800">.{k.toUpperCase()}</span>
+                    <span className="flex items-center gap-2 font-semibold text-slate-800">
+                      <Download className="h-3 w-3 text-slate-400" strokeWidth={2} />.
+                      {k.toUpperCase()}
+                    </span>
                     <span className="font-mono text-[11px] tabular-nums text-slate-400">
-                      {k === "png"
+                      {k === "png" || k === "jpg"
                         ? "Current slide"
                         : k === "gif"
                           ? "Animated"

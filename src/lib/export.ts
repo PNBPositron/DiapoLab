@@ -148,7 +148,21 @@ async function waitForExportReady() {
   await wait(80);
 }
 
-async function captureAllPages(format: "png" | "jpeg" = "png"): Promise<string[]> {
+function sanitizeFilename(name: string, fallback = "presentation"): string {
+  const cleaned = (name || "")
+    .trim()
+    .replace(/[<>:"/\\|?*]/g, "")
+    .replace(/\p{Cc}/gu, "")
+    .replace(/\s+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+  return cleaned || fallback;
+}
+
+async function captureAllPages(
+  format: "png" | "jpeg" = "png",
+  onProgress?: (current: number, total: number) => void,
+): Promise<string[]> {
   const { pages, currentIndex, setCurrentPage, canvasW, canvasH, select } = useEditor.getState();
   select(null);
   await ensureFontsForPages(
@@ -161,41 +175,45 @@ async function captureAllPages(format: "png" | "jpeg" = "png"): Promise<string[]
   );
   const original = currentIndex;
   const shots: string[] = [];
-  for (let i = 0; i < pages.length; i++) {
-    setCurrentPage(i);
-    // Wait for React paint, fonts, and remote image assets before capturing.
-    await wait(120);
-    await waitForExportReady();
-    const node = document.getElementById("canvas-export");
-    if (!node) continue;
-    node.dataset.exporting = "true";
-    try {
-      const options = {
-        width: canvasW,
-        height: canvasH,
-        pixelRatio: EXPORT_PIXEL_RATIO,
-        style: { transform: "none", left: "0", top: "0", margin: "0" },
-      };
-      // JPEG has no alpha channel, so give it a white base for any transparent areas.
-      const pageBg = pages[i].bgColor;
-      const raw =
-        format === "jpeg"
-          ? await toJpeg(node, {
-              ...options,
-              quality: JPEG_QUALITY,
-              backgroundColor: solidFallback(pageBg),
-            })
-          : await toPng(node, options);
-      // Safety net: repaint the page background under the capture (solid or
-      // gradient) so it can never be lost by the DOM capture.
-      shots.push(
-        await compositeWithBackground(raw, pageBg, canvasW, canvasH, EXPORT_PIXEL_RATIO, format),
-      );
-    } finally {
-      delete node.dataset.exporting;
+  try {
+    for (let i = 0; i < pages.length; i++) {
+      onProgress?.(i + 1, pages.length);
+      setCurrentPage(i);
+      // Wait for React paint, fonts, and remote image assets before capturing.
+      await wait(120);
+      await waitForExportReady();
+      const node = document.getElementById("canvas-export");
+      if (!node) continue;
+      node.dataset.exporting = "true";
+      try {
+        const options = {
+          width: canvasW,
+          height: canvasH,
+          pixelRatio: EXPORT_PIXEL_RATIO,
+          style: { transform: "none", left: "0", top: "0", margin: "0" },
+        };
+        // JPEG has no alpha channel, so give it a white base for any transparent areas.
+        const pageBg = pages[i].bgColor;
+        const raw =
+          format === "jpeg"
+            ? await toJpeg(node, {
+                ...options,
+                quality: JPEG_QUALITY,
+                backgroundColor: solidFallback(pageBg),
+              })
+            : await toPng(node, options);
+        // Safety net: repaint the page background under the capture (solid or
+        // gradient) so it can never be lost by the DOM capture.
+        shots.push(
+          await compositeWithBackground(raw, pageBg, canvasW, canvasH, EXPORT_PIXEL_RATIO, format),
+        );
+      } finally {
+        delete node.dataset.exporting;
+      }
     }
+  } finally {
+    setCurrentPage(original);
   }
-  setCurrentPage(original);
   return shots;
 }
 
@@ -274,15 +292,25 @@ export async function exportPNG(name: string) {
   link.click();
 }
 
-export async function exportPDF(name: string) {
+export async function exportPDF(
+  name: string,
+  onProgress?: (current: number, total: number) => void,
+) {
   const { canvasW, canvasH, designName, pages } = useEditor.getState();
-  const shots = await captureAllPages("jpeg");
-  if (shots.length === 0) return;
+  if (pages.length === 0) throw new Error("No slides to export");
+  const shots = await captureAllPages("jpeg", onProgress);
+  if (shots.length === 0) throw new Error("Could not capture slides for PDF export");
   const { jsPDF } = await import("jspdf");
   const orientation = canvasW >= canvasH ? "landscape" : "portrait";
   // compress further shrinks the embedded JPEGs; metadata makes the file
   // searchable and properly attributed in PDF readers.
-  const pdf = new jsPDF({ orientation, unit: "px", format: [canvasW, canvasH], compress: true });
+  const pdf = new jsPDF({
+    orientation,
+    unit: "px",
+    format: [canvasW, canvasH],
+    compress: true,
+    hotfixes: ["px_scaling"],
+  });
   pdf.setProperties({
     title: designName || name || "DiapoLab presentation",
     creator: "DiapoLab",
@@ -301,15 +329,19 @@ export async function exportPDF(name: string) {
       }
     }
     if (texts.length > 0) {
-      pdf.setTextColor(0, 0, 0);
-      pdf.setFontSize(8);
-      pdf.text(texts.join("\n").slice(0, 4000), 8, canvasH - 8, {
-        renderingMode: "invisible",
-        maxWidth: canvasW - 16,
-      });
+      try {
+        pdf.setTextColor(0, 0, 0);
+        pdf.setFontSize(8);
+        pdf.text(texts.join("\n").slice(0, 4000), 8, canvasH - 8, {
+          renderingMode: "invisible",
+          maxWidth: canvasW - 16,
+        });
+      } catch {
+        // Skip text-layer errors so special glyphs never abort the download.
+      }
     }
   });
-  pdf.save(`${name || "positron"}-${Date.now()}.pdf`);
+  pdf.save(`${sanitizeFilename(name || designName)}-${Date.now()}.pdf`);
 }
 
 /* ------------------------------------------------------------------ */
