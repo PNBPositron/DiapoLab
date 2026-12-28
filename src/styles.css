@@ -41,7 +41,7 @@
   --color-selector-border: var(--selector-border);
   --color-selector-accent: var(--selector-accent);
   --color-selector-active: var(--selector-active);
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Manrope", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -86,7 +86,12 @@
 
 /* Bind editor semantic tokens directly to Astryx Neutral inside its @scope root
    so light-dark() values resolve live whenever Theme mode flips. */
-[data-astryx-theme="neutral"] {
+[data-astryx-theme="neutral"],
+[data-astryx-theme="neutral"] [data-astryx-media] {
+  --font-family-body:
+    "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-heading:
+    "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --selector-surface: var(--color-background-surface);
   --selector-muted: var(--color-background-muted);
   --selector-ink: var(--color-text-primary);
@@ -114,7 +119,7 @@
   --border: var(--color-border);
   --input: var(--color-border-emphasized);
   --ring: var(--color-accent);
-  --font-display: var(--font-family-heading, "Plus Jakarta Sans", system-ui, sans-serif);
+  --font-display: var(--font-family-heading, "Manrope", system-ui, sans-serif);
   --font-mono: var(--font-family-code, "JetBrains Mono", ui-monospace, monospace);
 }
 
@@ -354,18 +359,18 @@
     min-height: 100%;
     background-color: #ffffff;
     color: var(--teal);
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: "Manrope", system-ui, sans-serif;
   }
   h1,
   h2,
   h3,
   h4 {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: "Manrope", system-ui, sans-serif;
     letter-spacing: -0.02em;
     text-transform: none;
   }
   .logo-wordmark {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: "Manrope", system-ui, sans-serif;
     font-size: 1.12em;
     font-weight: 700;
     letter-spacing: -0.04em;

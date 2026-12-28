@@ -3,7 +3,7 @@
      controlled geometry (6px-12px radii), zero pill/blur bloat. */
 
   .editor-side-panel {
-    font-family: var(--font-family-body, "Plus Jakarta Sans", system-ui, sans-serif);
+    font-family: var(--font-family-body, "Manrope", system-ui, sans-serif);
   }
 
   .editor-tool-rail {
@@ -171,7 +171,7 @@
   }
 
   .editor-side-panel .font-display {
-    font-family: var(--font-family-heading, "Plus Jakarta Sans", system-ui, sans-serif);
+    font-family: var(--font-family-heading, "Manrope", system-ui, sans-serif);
   }
 
   .editor-side-panel .panel-content {
@@ -279,7 +279,7 @@
 
   /* Keep editor chrome readable without overriding Tailwind utilities (font-mono, bg-transparent, etc.). */
   .editor-ui {
-    font-family: var(--font-family-body, "Plus Jakarta Sans", system-ui, sans-serif);
+    font-family: var(--font-family-body, "Manrope", system-ui, sans-serif);
     background-color: transparent;
     color: var(--color-text-primary);
   }
@@ -293,7 +293,7 @@
   .editor-ui > aside,
   .editor-ui > footer,
   .editor-ui :is(button, input, textarea, select):not([class*="font-mono"]) {
-    font-family: var(--font-family-body, "Plus Jakarta Sans", system-ui, sans-serif);
+    font-family: var(--font-family-body, "Manrope", system-ui, sans-serif);
   }
 
   /* The selector kit owns its color and interaction states. */
@@ -1297,7 +1297,7 @@ aside.editor-ui {
    Radix portals dialogs/menus to <body>, outside .editor-ui — give them the
    same typography, scrollbar treatment, and overflow hygiene as the chrome. */
 [role="dialog"] {
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: "Manrope", system-ui, sans-serif;
   overflow-wrap: break-word;
 }
 [role="dialog"] :is(h2, h3, h4) {
