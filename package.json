@@ -1,5 +1,9 @@
 {
-  "name": "tanstack_start_ts",
+  "name": "diapolab",
+  "version": "1.0.0",
+  "description": "Open-source presentation and slide editor",
+  "author": "PNBPositron <pnbpositron@users.noreply.github.com>",
+  "homepage": "https://github.com/PNBPositron/DiapoLab",
   "private": true,
   "sideEffects": false,
   "type": "module",
