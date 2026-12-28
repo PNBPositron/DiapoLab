@@ -1017,6 +1017,8 @@ function ThemeCreator({ onApply }: { onApply: (theme: UiTheme) => void }) {
           <Dropdown
             value={draft.font}
             size="sm"
+            searchable
+            searchPlaceholder="Search fonts..."
             ariaLabel="Component font"
             options={[
               ...(!FONTS.some((f) => CREATOR_FONT_STACK(f.family) === draft.font)
@@ -2098,6 +2100,8 @@ export function ComponentsPanel() {
                     <span>Font family</span>
                     <Dropdown
                       size="sm"
+                      searchable
+                      searchPlaceholder="Search fonts..."
                       ariaLabel="Quiz and poll font family"
                       value={elDraft.fontFamily}
                       options={Array.from(

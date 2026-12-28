@@ -10,6 +10,10 @@ declare global {
     diapolabDesktop?: {
       isDesktop: boolean;
       platform: string;
+      version?: string;
+      openExternal?: (url: string) => Promise<boolean>;
+      toggleFullScreen?: () => Promise<boolean>;
+      openDataFolder?: () => Promise<boolean>;
     };
   }
 }

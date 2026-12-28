@@ -370,6 +370,14 @@ function Section({
   );
 }
 
+function InspectorGroupLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="px-0.5 pt-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 first:pt-0">
+      {children}
+    </div>
+  );
+}
+
 function Field({
   label,
   children,
@@ -1091,121 +1099,6 @@ export function PropertiesPanel() {
 
           {/* Body */}
           <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-xs text-slate-700">
-            {/* POSITION & SIZE — numeric transform, all element types */}
-            <Section title="Position & Size">
-              <div className="grid grid-cols-2 gap-2">
-                {(["x", "y"] as const).map((key) => (
-                  <label
-                    key={key}
-                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15"
-                  >
-                    <span className="w-3 text-[10px] font-bold uppercase text-slate-400">
-                      {key}
-                    </span>
-                    <input
-                      type="number"
-                      value={Math.round(el[key] as number)}
-                      onChange={(e) => {
-                        const val = Number(e.target.value);
-                        if (Number.isFinite(val)) update(el.id, { [key]: val } as never);
-                      }}
-                      className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] tabular-nums text-slate-800 outline-none"
-                    />
-                  </label>
-                ))}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
-                  <span className="w-3 text-[10px] font-bold uppercase text-slate-400">w</span>
-                  <input
-                    type="number"
-                    min={20}
-                    value={Math.round(el.width)}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      if (!Number.isFinite(val) || val < 20) return;
-                      if (ratioLock)
-                        update(el.id, {
-                          width: val,
-                          height: Math.max(20, Math.round((val * el.height) / el.width)),
-                        } as never);
-                      else update(el.id, { width: val } as never);
-                    }}
-                    className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] tabular-nums text-slate-800 outline-none"
-                  />
-                </label>
-                <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
-                  <span className="w-3 text-[10px] font-bold uppercase text-slate-400">h</span>
-                  <input
-                    type="number"
-                    min={20}
-                    value={Math.round(el.height)}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      if (!Number.isFinite(val) || val < 20) return;
-                      if (ratioLock)
-                        update(el.id, {
-                          height: val,
-                          width: Math.max(20, Math.round((val * el.width) / el.height)),
-                        } as never);
-                      else update(el.id, { height: val } as never);
-                    }}
-                    className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] tabular-nums text-slate-800 outline-none"
-                  />
-                </label>
-              </div>
-              <SliderWithInput
-                label="Rotation"
-                min={-180}
-                max={180}
-                value={Math.round(el.rotation)}
-                unit="°"
-                onChange={(val) => update(el.id, { rotation: val } as never)}
-              />
-              <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-[11px] font-medium text-slate-600">
-                  <input
-                    type="checkbox"
-                    checked={ratioLock}
-                    onChange={(e) => setRatioLock(e.target.checked)}
-                    className="accent-sky-600"
-                  />
-                  Lock aspect ratio
-                </label>
-                <button
-                  type="button"
-                  onClick={() => update(el.id, { rotation: 0 } as never)}
-                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
-                >
-                  Reset rotation
-                </button>
-              </div>
-            </Section>
-
-            <Section title="Effects & Blend">
-              <Field label="Effect">
-                <Dropdown
-                  value={el.effect ?? "none"}
-                  options={SHAPE_EFFECTS.map((option) => ({
-                    ...option,
-                    value: option.value ?? "none",
-                  }))}
-                  onChange={(value) =>
-                    update(el.id, { effect: value as ShapeElement["effect"] } as never)
-                  }
-                />
-              </Field>
-              <Field label="Blend mode">
-                <Dropdown
-                  value={el.blendMode ?? "normal"}
-                  options={BLEND_MODES}
-                  onChange={(value) =>
-                    update(el.id, { blendMode: value === "normal" ? undefined : value } as never)
-                  }
-                />
-              </Field>
-            </Section>
-
             {/* UI ELEMENTS */}
             {el.type === "ui" && (
               <Section title="Appearance & Content">
@@ -2007,6 +1900,50 @@ export function PropertiesPanel() {
             {el.type === "text" && (
               <>
                 <Section title="Typography">
+                  <Field label="Font Family">
+                    <Dropdown
+                      value={el.fontFamily}
+                      searchable
+                      searchPlaceholder="Search fonts..."
+                      options={FONT_FAMILIES}
+                      onChange={(v) => {
+                        void ensureFontFamily(v);
+                        update(el.id, { fontFamily: v });
+                      }}
+                    />
+                  </Field>
+                  <SliderWithInput
+                    label="Font Size"
+                    min={12}
+                    max={240}
+                    value={el.fontSize}
+                    unit="px"
+                    onChange={(val) => update(el.id, { fontSize: val })}
+                  />
+                  <SliderWithInput
+                    label="Font Weight"
+                    min={100}
+                    max={900}
+                    step={100}
+                    value={el.fontWeight}
+                    onChange={(val) => update(el.id, { fontWeight: val })}
+                  />
+                  <SliderWithInput
+                    label="Line Height"
+                    min={80}
+                    max={250}
+                    value={Math.round((el.lineHeight ?? 1.15) * 100)}
+                    unit="%"
+                    onChange={(val) => update(el.id, { lineHeight: val / 100 })}
+                  />
+                  <SliderWithInput
+                    label="Letter Spacing"
+                    min={-10}
+                    max={40}
+                    value={Math.round((el.letterSpacing ?? -0.02) * 100)}
+                    unit="em"
+                    onChange={(val) => update(el.id, { letterSpacing: val / 100 })}
+                  />
                   <Field label="Synced text style">
                     <div className="grid grid-cols-4 gap-1.5">
                       {(
@@ -2062,127 +1999,6 @@ export function PropertiesPanel() {
                       onChange={(e) => update(el.id, { text: e.target.value })}
                       className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
                     />
-                  </Field>
-                  <Field label="Font Family">
-                    <Dropdown
-                      value={el.fontFamily}
-                      options={FONT_FAMILIES}
-                      onChange={(v) => {
-                        void ensureFontFamily(v);
-                        update(el.id, { fontFamily: v });
-                      }}
-                    />
-                  </Field>
-                  <SliderWithInput
-                    label="Font Size"
-                    min={12}
-                    max={240}
-                    value={el.fontSize}
-                    unit="px"
-                    onChange={(val) => update(el.id, { fontSize: val })}
-                  />
-                  <SliderWithInput
-                    label="Font Weight"
-                    min={100}
-                    max={900}
-                    step={100}
-                    value={el.fontWeight}
-                    onChange={(val) => update(el.id, { fontWeight: val })}
-                  />
-                  <SliderWithInput
-                    label="Line Height"
-                    min={80}
-                    max={250}
-                    value={Math.round((el.lineHeight ?? 1.15) * 100)}
-                    unit="%"
-                    onChange={(val) => update(el.id, { lineHeight: val / 100 })}
-                  />
-                  <SliderWithInput
-                    label="Letter Spacing"
-                    min={-10}
-                    max={40}
-                    value={Math.round((el.letterSpacing ?? -0.02) * 100)}
-                    unit="em"
-                    onChange={(val) => update(el.id, { letterSpacing: val / 100 })}
-                  />
-                  <Field label="Typewriter (presentation)">
-                    <div className="space-y-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          update(el.id, { typeSpeed: el.typeSpeed ? undefined : 28 } as never)
-                        }
-                        className={
-                          "w-full rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition " +
-                          (el.typeSpeed
-                            ? "border-sky-300 bg-sky-50 text-sky-700"
-                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
-                        }
-                      >
-                        {el.typeSpeed ? "Typewriter on" : "Typewriter off"}
-                      </button>
-                      {el.typeSpeed && (
-                        <SliderWithInput
-                          label="Speed"
-                          min={5}
-                          max={120}
-                          step={1}
-                          unit="cps"
-                          value={el.typeSpeed}
-                          onChange={(v) => update(el.id, { typeSpeed: v } as never)}
-                        />
-                      )}
-                    </div>
-                  </Field>
-                  <Field label="Count-up (presentation)">
-                    <div className="space-y-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          update(el.id, {
-                            countUp: el.countUp ? undefined : { duration: 1500 },
-                          } as never)
-                        }
-                        className={
-                          "w-full rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition " +
-                          (el.countUp
-                            ? "border-sky-300 bg-sky-50 text-sky-700"
-                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
-                        }
-                      >
-                        {el.countUp ? "Count-up on" : "Count-up off"}
-                      </button>
-                      {el.countUp && (
-                        <>
-                          <SliderWithInput
-                            label="Duration"
-                            min={300}
-                            max={6000}
-                            step={100}
-                            unit="ms"
-                            value={el.countUp.duration}
-                            onChange={(v) =>
-                              update(el.id, { countUp: { ...el.countUp!, duration: v } } as never)
-                            }
-                          />
-                          <SliderWithInput
-                            label="Decimals"
-                            min={0}
-                            max={3}
-                            step={1}
-                            unit=""
-                            value={el.countUp.decimals ?? 0}
-                            onChange={(v) =>
-                              update(el.id, { countUp: { ...el.countUp!, decimals: v } } as never)
-                            }
-                          />
-                          <p className="text-[10px] leading-snug text-slate-400">
-                            Animates the first number found in the text up to its final value (KPI,
-                            stats).
-                          </p>
-                        </>
-                      )}
-                    </div>
                   </Field>
                 </Section>
 
@@ -2374,6 +2190,88 @@ export function PropertiesPanel() {
                         onChange={(e) => update(el.id, { href: e.target.value })}
                         className="w-full border-0 bg-transparent text-xs text-slate-700 outline-none"
                       />
+                    </div>
+                  </Field>
+                </Section>
+
+                <Section title="Text Effects" defaultOpen={Boolean(el.typeSpeed || el.countUp)}>
+                  <Field label="Typewriter (presentation)">
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          update(el.id, { typeSpeed: el.typeSpeed ? undefined : 28 } as never)
+                        }
+                        className={
+                          "w-full rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition " +
+                          (el.typeSpeed
+                            ? "border-sky-300 bg-sky-50 text-sky-700"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
+                        }
+                      >
+                        {el.typeSpeed ? "Typewriter on" : "Typewriter off"}
+                      </button>
+                      {el.typeSpeed && (
+                        <SliderWithInput
+                          label="Speed"
+                          min={5}
+                          max={120}
+                          step={1}
+                          unit="cps"
+                          value={el.typeSpeed}
+                          onChange={(v) => update(el.id, { typeSpeed: v } as never)}
+                        />
+                      )}
+                    </div>
+                  </Field>
+                  <Field label="Count-up (presentation)">
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          update(el.id, {
+                            countUp: el.countUp ? undefined : { duration: 1500 },
+                          } as never)
+                        }
+                        className={
+                          "w-full rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition " +
+                          (el.countUp
+                            ? "border-sky-300 bg-sky-50 text-sky-700"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
+                        }
+                      >
+                        {el.countUp ? "Count-up on" : "Count-up off"}
+                      </button>
+                      {el.countUp && (
+                        <>
+                          <SliderWithInput
+                            label="Duration"
+                            min={300}
+                            max={6000}
+                            step={100}
+                            unit="ms"
+                            value={el.countUp.duration}
+                            onChange={(v) =>
+                              update(el.id, { countUp: { ...el.countUp!, duration: v } } as never)
+                            }
+                          />
+                          <SliderWithInput
+                            label="Decimals"
+                            min={0}
+                            max={3}
+                            step={1}
+                            unit=""
+                            value={el.countUp.decimals ?? 0}
+                            onChange={(v) =>
+                              update(el.id, { countUp: { ...el.countUp!, decimals: v } } as never)
+                            }
+                          />
+                          <p className="text-[10px] leading-snug text-slate-400">
+                            Animates the first number found in the text up to its final value (KPI,
+                            stats).
+                          </p>
+                        </>
+                      )}
                     </div>
                   </Field>
                 </Section>
@@ -3149,6 +3047,37 @@ export function PropertiesPanel() {
             )}
 
             {/* SHADOW (all elements) */}
+
+            <InspectorGroupLabel>Effects</InspectorGroupLabel>
+            <Section
+              title="Effects & Blend"
+              defaultOpen={Boolean(
+                (el.effect && el.effect !== "none") || (el.blendMode && el.blendMode !== "normal"),
+              )}
+            >
+              <Field label="Effect">
+                <Dropdown
+                  value={el.effect ?? "none"}
+                  options={SHAPE_EFFECTS.map((option) => ({
+                    ...option,
+                    value: option.value ?? "none",
+                  }))}
+                  onChange={(value) =>
+                    update(el.id, { effect: value as ShapeElement["effect"] } as never)
+                  }
+                />
+              </Field>
+              <Field label="Blend mode">
+                <Dropdown
+                  value={el.blendMode ?? "normal"}
+                  options={BLEND_MODES}
+                  onChange={(value) =>
+                    update(el.id, { blendMode: value === "normal" ? undefined : value } as never)
+                  }
+                />
+              </Field>
+            </Section>
+
             <Section title="Shadow" defaultOpen={!!el.shadow}>
               <ToggleGrid
                 label="Shadow"
@@ -3209,6 +3138,398 @@ export function PropertiesPanel() {
             </Section>
 
             {/* KEYFRAME ANIMATION — custom motion path */}
+
+            <InspectorGroupLabel>Layout</InspectorGroupLabel>
+            {/* POSITION & SIZE — numeric transform, all element types */}
+            <Section title="Position & Size">
+              <div className="grid grid-cols-2 gap-2">
+                {(["x", "y"] as const).map((key) => (
+                  <label
+                    key={key}
+                    className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15"
+                  >
+                    <span className="w-3 text-[10px] font-bold uppercase text-slate-400">
+                      {key}
+                    </span>
+                    <input
+                      type="number"
+                      value={Math.round(el[key] as number)}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        if (Number.isFinite(val)) update(el.id, { [key]: val } as never);
+                      }}
+                      className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] tabular-nums text-slate-800 outline-none"
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
+                  <span className="w-3 text-[10px] font-bold uppercase text-slate-400">w</span>
+                  <input
+                    type="number"
+                    min={20}
+                    value={Math.round(el.width)}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (!Number.isFinite(val) || val < 20) return;
+                      if (ratioLock)
+                        update(el.id, {
+                          width: val,
+                          height: Math.max(20, Math.round((val * el.height) / el.width)),
+                        } as never);
+                      else update(el.id, { width: val } as never);
+                    }}
+                    className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] tabular-nums text-slate-800 outline-none"
+                  />
+                </label>
+                <label className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-2xs transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
+                  <span className="w-3 text-[10px] font-bold uppercase text-slate-400">h</span>
+                  <input
+                    type="number"
+                    min={20}
+                    value={Math.round(el.height)}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (!Number.isFinite(val) || val < 20) return;
+                      if (ratioLock)
+                        update(el.id, {
+                          height: val,
+                          width: Math.max(20, Math.round((val * el.width) / el.height)),
+                        } as never);
+                      else update(el.id, { height: val } as never);
+                    }}
+                    className="w-full min-w-0 border-0 bg-transparent text-right font-mono text-[11px] tabular-nums text-slate-800 outline-none"
+                  />
+                </label>
+              </div>
+              <SliderWithInput
+                label="Rotation"
+                min={-180}
+                max={180}
+                value={Math.round(el.rotation)}
+                unit="°"
+                onChange={(val) => update(el.id, { rotation: val } as never)}
+              />
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 text-[11px] font-medium text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={ratioLock}
+                    onChange={(e) => setRatioLock(e.target.checked)}
+                    className="accent-sky-600"
+                  />
+                  Lock aspect ratio
+                </label>
+                <button
+                  type="button"
+                  onClick={() => update(el.id, { rotation: 0 } as never)}
+                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
+                >
+                  Reset rotation
+                </button>
+              </div>
+            </Section>
+
+            {/* ALIGN & DISTRIBUTE */}
+            <Section title="Align & Distribute">
+              <div className="grid grid-cols-6 gap-1.5">
+                <button
+                  type="button"
+                  title="Align left"
+                  aria-label="Align left"
+                  onClick={() => alignSelected("left")}
+                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <AlignStartHorizontal className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Align horizontal center"
+                  aria-label="Align horizontal center"
+                  onClick={() => alignSelected("center-h")}
+                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <AlignCenterHorizontal className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Align right"
+                  aria-label="Align right"
+                  onClick={() => alignSelected("right")}
+                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <AlignEndHorizontal className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Align top"
+                  aria-label="Align top"
+                  onClick={() => alignSelected("top")}
+                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <AlignStartVertical className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Align vertical center"
+                  aria-label="Align vertical center"
+                  onClick={() => alignSelected("middle")}
+                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <AlignCenterVertical className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Align bottom"
+                  aria-label="Align bottom"
+                  onClick={() => alignSelected("bottom")}
+                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <AlignEndVertical className="size-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  title="Distribute horizontally (3+ objects)"
+                  aria-label="Distribute horizontally"
+                  onClick={() => distributeSelected("h")}
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <AlignHorizontalDistributeCenter className="size-4" /> Horizontal
+                </button>
+                <button
+                  type="button"
+                  title="Distribute vertically (3+ objects)"
+                  aria-label="Distribute vertically"
+                  onClick={() => distributeSelected("v")}
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <AlignVerticalDistributeCenter className="size-4" /> Vertical
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400">
+                One object aligns to the slide. Select several (Shift+click) to align to the
+                selection or distribute evenly.
+              </p>
+            </Section>
+
+            {/* LAYER ORDER ACTIONS */}
+            <Section title="Layer Management" defaultOpen={false}>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => bringForward(el.id)}
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <ArrowUp className="size-3.5" /> Forward
+                </button>
+                <button
+                  type="button"
+                  onClick={() => sendBackward(el.id)}
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <ArrowDown className="size-3.5" /> Backward
+                </button>
+                <button
+                  type="button"
+                  onClick={() => duplicate(el.id)}
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <Copy className="size-3.5" /> Duplicate
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(el.id)}
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 py-2 text-xs font-medium text-rose-600 hover:bg-rose-100"
+                >
+                  <Trash2 className="size-3.5" /> Delete
+                </button>
+              </div>
+            </Section>
+
+            <InspectorGroupLabel>Motion</InspectorGroupLabel>
+            <Section title="Animation & Interaction" defaultOpen={false}>
+              <Field label="Entrance animation">
+                <Dropdown
+                  value={el.animation ?? "none"}
+                  options={ELEMENT_ANIMATION_LABELS}
+                  onChange={(v) => update(el.id, { animation: v as ElementAnimation })}
+                />
+              </Field>
+              <Field label="Motion path (presentation)">
+                <div className="space-y-2">
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {(["line", "arc", "s-curve", "zigzag", "orbit"] as const).map((s) => (
+                      <button
+                        key={s}
+                        title={"Motion path: " + s}
+                        onClick={() =>
+                          update(el.id, {
+                            motionPath:
+                              el.motionPath?.shape === s
+                                ? undefined
+                                : { shape: s, dx: 320, dy: 0, duration: 1200, easing: "expo-out" },
+                          } as never)
+                        }
+                        className={
+                          "rounded-lg border px-1 py-1.5 text-[9px] font-semibold capitalize transition " +
+                          (el.motionPath?.shape === s
+                            ? "border-sky-500 bg-sky-50/50 text-sky-700 ring-2 ring-sky-500/20"
+                            : "border-slate-200 text-slate-500 hover:border-slate-300")
+                        }
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                  {el.motionPath && (
+                    <>
+                      <SliderWithInput
+                        label="End X"
+                        min={-1200}
+                        max={1200}
+                        step={10}
+                        unit="px"
+                        value={el.motionPath.dx}
+                        onChange={(v) =>
+                          update(el.id, { motionPath: { ...el.motionPath!, dx: v } } as never)
+                        }
+                      />
+                      <SliderWithInput
+                        label="End Y"
+                        min={-1200}
+                        max={1200}
+                        step={10}
+                        unit="px"
+                        value={el.motionPath.dy}
+                        onChange={(v) =>
+                          update(el.id, { motionPath: { ...el.motionPath!, dy: v } } as never)
+                        }
+                      />
+                      <SliderWithInput
+                        label="Duration"
+                        min={200}
+                        max={8000}
+                        step={100}
+                        unit="ms"
+                        value={el.motionPath.duration}
+                        onChange={(v) =>
+                          update(el.id, { motionPath: { ...el.motionPath!, duration: v } } as never)
+                        }
+                      />
+                      <SliderWithInput
+                        label="Delay"
+                        min={0}
+                        max={6000}
+                        step={100}
+                        unit="ms"
+                        value={el.motionPath.delay ?? 0}
+                        onChange={(v) =>
+                          update(el.id, { motionPath: { ...el.motionPath!, delay: v } } as never)
+                        }
+                      />
+                      {el.motionPath.shape === "orbit" && (
+                        <SliderWithInput
+                          label="Loops"
+                          min={1}
+                          max={5}
+                          step={1}
+                          unit=""
+                          value={el.motionPath.loops ?? 1}
+                          onChange={(v) =>
+                            update(el.id, { motionPath: { ...el.motionPath!, loops: v } } as never)
+                          }
+                        />
+                      )}
+                      <label className="flex items-center gap-2 text-[10px] font-medium text-slate-600">
+                        <input
+                          type="checkbox"
+                          checked={!!el.motionPath.rotateAlong}
+                          onChange={(e) =>
+                            update(el.id, {
+                              motionPath: { ...el.motionPath!, rotateAlong: e.target.checked },
+                            } as never)
+                          }
+                        />
+                        Rotate along the path
+                      </label>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            window.dispatchEvent(
+                              new CustomEvent("diapolab:preview-keyframes", {
+                                detail: { id: el.id },
+                              }),
+                            )
+                          }
+                          className="rounded-lg border border-slate-200 bg-white py-1.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
+                        >
+                          Preview
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => update(el.id, { motionPath: undefined } as never)}
+                          className="rounded-lg border border-rose-200 bg-rose-50 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-100"
+                        >
+                          Remove path
+                        </button>
+                      </div>
+                      <p className="text-[10px] leading-snug text-slate-400">
+                        The element travels from its position to the End X/Y offset while
+                        presenting.
+                      </p>
+                    </>
+                  )}
+                </div>
+              </Field>
+              <Field label="Audio cue (s)">
+                <input
+                  type="number"
+                  min={0}
+                  step={0.1}
+                  value={(el as { audioCue?: number }).audioCue ?? 0}
+                  onChange={(e) =>
+                    update(el.id, {
+                      audioCue: Number(e.target.value) > 0 ? Number(e.target.value) : undefined,
+                    } as never)
+                  }
+                  className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-700 outline-none focus:border-sky-400"
+                />
+                <p className="mt-1 text-[10px] leading-snug text-slate-400">
+                  Entrance, keyframes and motion path wait for this timestamp of the slide (and of
+                  its background music).
+                </p>
+              </Field>
+              <Field label="Hover effect (while presenting)">
+                <Dropdown
+                  value={el.interaction?.hoverEffect ?? "none"}
+                  options={[
+                    { value: "none", label: "None" },
+                    { value: "glitch", label: "Glitch" },
+                    { value: "color", label: "Color shift" },
+                    { value: "gradient", label: "Gradient" },
+                  ]}
+                  onChange={(v) =>
+                    update(el.id, {
+                      interaction: { ...el.interaction, hoverEffect: v as HoverEffect },
+                    } as never)
+                  }
+                />
+              </Field>
+              {el.interaction?.hoverEffect === "color" && (
+                <ModernColorPicker
+                  label="Hover color"
+                  value={el.interaction?.hoverColor ?? "#2b6bff"}
+                  onChange={(c) =>
+                    update(el.id, { interaction: { ...el.interaction, hoverColor: c } } as never)
+                  }
+                />
+              )}
+            </Section>
+
             <Section title="Keyframe Animation" defaultOpen={false}>
               <p className="text-[10px] leading-snug text-slate-500">
                 Build a custom animation: place the object, capture a keyframe, move or restyle it,
@@ -3475,304 +3796,8 @@ export function PropertiesPanel() {
             </Section>
 
             {/* ANIMATION & INTERACTION */}
-            <Section title="Animation & Interaction" defaultOpen={false}>
-              <Field label="Entrance animation">
-                <Dropdown
-                  value={el.animation ?? "none"}
-                  options={ELEMENT_ANIMATION_LABELS}
-                  onChange={(v) => update(el.id, { animation: v as ElementAnimation })}
-                />
-              </Field>
-              <Field label="Motion path (presentation)">
-                <div className="space-y-2">
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {(["line", "arc", "s-curve", "zigzag", "orbit"] as const).map((s) => (
-                      <button
-                        key={s}
-                        title={"Motion path: " + s}
-                        onClick={() =>
-                          update(el.id, {
-                            motionPath:
-                              el.motionPath?.shape === s
-                                ? undefined
-                                : { shape: s, dx: 320, dy: 0, duration: 1200, easing: "expo-out" },
-                          } as never)
-                        }
-                        className={
-                          "rounded-lg border px-1 py-1.5 text-[9px] font-semibold capitalize transition " +
-                          (el.motionPath?.shape === s
-                            ? "border-sky-500 bg-sky-50/50 text-sky-700 ring-2 ring-sky-500/20"
-                            : "border-slate-200 text-slate-500 hover:border-slate-300")
-                        }
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                  {el.motionPath && (
-                    <>
-                      <SliderWithInput
-                        label="End X"
-                        min={-1200}
-                        max={1200}
-                        step={10}
-                        unit="px"
-                        value={el.motionPath.dx}
-                        onChange={(v) =>
-                          update(el.id, { motionPath: { ...el.motionPath!, dx: v } } as never)
-                        }
-                      />
-                      <SliderWithInput
-                        label="End Y"
-                        min={-1200}
-                        max={1200}
-                        step={10}
-                        unit="px"
-                        value={el.motionPath.dy}
-                        onChange={(v) =>
-                          update(el.id, { motionPath: { ...el.motionPath!, dy: v } } as never)
-                        }
-                      />
-                      <SliderWithInput
-                        label="Duration"
-                        min={200}
-                        max={8000}
-                        step={100}
-                        unit="ms"
-                        value={el.motionPath.duration}
-                        onChange={(v) =>
-                          update(el.id, { motionPath: { ...el.motionPath!, duration: v } } as never)
-                        }
-                      />
-                      <SliderWithInput
-                        label="Delay"
-                        min={0}
-                        max={6000}
-                        step={100}
-                        unit="ms"
-                        value={el.motionPath.delay ?? 0}
-                        onChange={(v) =>
-                          update(el.id, { motionPath: { ...el.motionPath!, delay: v } } as never)
-                        }
-                      />
-                      {el.motionPath.shape === "orbit" && (
-                        <SliderWithInput
-                          label="Loops"
-                          min={1}
-                          max={5}
-                          step={1}
-                          unit=""
-                          value={el.motionPath.loops ?? 1}
-                          onChange={(v) =>
-                            update(el.id, { motionPath: { ...el.motionPath!, loops: v } } as never)
-                          }
-                        />
-                      )}
-                      <label className="flex items-center gap-2 text-[10px] font-medium text-slate-600">
-                        <input
-                          type="checkbox"
-                          checked={!!el.motionPath.rotateAlong}
-                          onChange={(e) =>
-                            update(el.id, {
-                              motionPath: { ...el.motionPath!, rotateAlong: e.target.checked },
-                            } as never)
-                          }
-                        />
-                        Rotate along the path
-                      </label>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            window.dispatchEvent(
-                              new CustomEvent("diapolab:preview-keyframes", {
-                                detail: { id: el.id },
-                              }),
-                            )
-                          }
-                          className="rounded-lg border border-slate-200 bg-white py-1.5 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-50"
-                        >
-                          Preview
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => update(el.id, { motionPath: undefined } as never)}
-                          className="rounded-lg border border-rose-200 bg-rose-50 py-1.5 text-[10px] font-semibold text-rose-600 transition hover:bg-rose-100"
-                        >
-                          Remove path
-                        </button>
-                      </div>
-                      <p className="text-[10px] leading-snug text-slate-400">
-                        The element travels from its position to the End X/Y offset while
-                        presenting.
-                      </p>
-                    </>
-                  )}
-                </div>
-              </Field>
-              <Field label="Audio cue (s)">
-                <input
-                  type="number"
-                  min={0}
-                  step={0.1}
-                  value={(el as { audioCue?: number }).audioCue ?? 0}
-                  onChange={(e) =>
-                    update(el.id, {
-                      audioCue: Number(e.target.value) > 0 ? Number(e.target.value) : undefined,
-                    } as never)
-                  }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-700 outline-none focus:border-sky-400"
-                />
-                <p className="mt-1 text-[10px] leading-snug text-slate-400">
-                  Entrance, keyframes and motion path wait for this timestamp of the slide (and of
-                  its background music).
-                </p>
-              </Field>
-              <Field label="Hover effect (while presenting)">
-                <Dropdown
-                  value={el.interaction?.hoverEffect ?? "none"}
-                  options={[
-                    { value: "none", label: "None" },
-                    { value: "glitch", label: "Glitch" },
-                    { value: "color", label: "Color shift" },
-                    { value: "gradient", label: "Gradient" },
-                  ]}
-                  onChange={(v) =>
-                    update(el.id, {
-                      interaction: { ...el.interaction, hoverEffect: v as HoverEffect },
-                    } as never)
-                  }
-                />
-              </Field>
-              {el.interaction?.hoverEffect === "color" && (
-                <ModernColorPicker
-                  label="Hover color"
-                  value={el.interaction?.hoverColor ?? "#2b6bff"}
-                  onChange={(c) =>
-                    update(el.id, { interaction: { ...el.interaction, hoverColor: c } } as never)
-                  }
-                />
-              )}
-            </Section>
 
-            {/* ALIGN & DISTRIBUTE */}
-            <Section title="Align & Distribute">
-              <div className="grid grid-cols-6 gap-1.5">
-                <button
-                  type="button"
-                  title="Align left"
-                  aria-label="Align left"
-                  onClick={() => alignSelected("left")}
-                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <AlignStartHorizontal className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  title="Align horizontal center"
-                  aria-label="Align horizontal center"
-                  onClick={() => alignSelected("center-h")}
-                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <AlignCenterHorizontal className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  title="Align right"
-                  aria-label="Align right"
-                  onClick={() => alignSelected("right")}
-                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <AlignEndHorizontal className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  title="Align top"
-                  aria-label="Align top"
-                  onClick={() => alignSelected("top")}
-                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <AlignStartVertical className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  title="Align vertical center"
-                  aria-label="Align vertical center"
-                  onClick={() => alignSelected("middle")}
-                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <AlignCenterVertical className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  title="Align bottom"
-                  aria-label="Align bottom"
-                  onClick={() => alignSelected("bottom")}
-                  className="grid aspect-square place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <AlignEndVertical className="size-4" />
-                </button>
-              </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  title="Distribute horizontally (3+ objects)"
-                  aria-label="Distribute horizontally"
-                  onClick={() => distributeSelected("h")}
-                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <AlignHorizontalDistributeCenter className="size-4" /> Horizontal
-                </button>
-                <button
-                  type="button"
-                  title="Distribute vertically (3+ objects)"
-                  aria-label="Distribute vertically"
-                  onClick={() => distributeSelected("v")}
-                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <AlignVerticalDistributeCenter className="size-4" /> Vertical
-                </button>
-              </div>
-              <p className="text-[10px] text-slate-400">
-                One object aligns to the slide. Select several (Shift+click) to align to the
-                selection or distribute evenly.
-              </p>
-            </Section>
-
-            {/* LAYER ORDER ACTIONS */}
-            <Section title="Layer Management">
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => bringForward(el.id)}
-                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  <ArrowUp className="size-3.5" /> Forward
-                </button>
-                <button
-                  type="button"
-                  onClick={() => sendBackward(el.id)}
-                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  <ArrowDown className="size-3.5" /> Backward
-                </button>
-                <button
-                  type="button"
-                  onClick={() => duplicate(el.id)}
-                  className="flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  <Copy className="size-3.5" /> Duplicate
-                </button>
-                <button
-                  type="button"
-                  onClick={() => remove(el.id)}
-                  className="flex items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 py-2 text-xs font-medium text-rose-600 hover:bg-rose-100"
-                >
-                  <Trash2 className="size-3.5" /> Delete
-                </button>
-              </div>
-            </Section>
-
+            <InspectorGroupLabel>Advanced</InspectorGroupLabel>
             <Section title="Element JSON" defaultOpen={false}>
               <p className="text-[10px] leading-relaxed text-slate-500">
                 Edit the raw properties of the selected element. The id and type are locked. Apply

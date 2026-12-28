@@ -388,6 +388,8 @@ export function BrandKitPanel() {
               </span>
               <Dropdown
                 value={brandKit[key]}
+                searchable
+                searchPlaceholder="Search fonts..."
                 options={[...FONTS.map((f) => f.family), ...customFonts.map((f) => f.name)]}
                 onChange={(v) => {
                   void ensureFontFamily(v);

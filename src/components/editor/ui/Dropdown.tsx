@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronDown, Search } from "lucide-react";
 
 /**
  * Modern Dropdown — replaces native <select> controls with a consistent,
  * styled menu (rounded panel, hover + active states, keyboard navigation,
- * click-outside to close). Same mental model as a controlled <select>:
- * value / options / onChange.
+ * optional search filter, click-outside to close). Same mental model as a
+ * controlled <select>: value / options / onChange.
  */
 
 export type DropdownOption<T extends string = string> = {
@@ -29,6 +29,8 @@ export function Dropdown<T extends string = string>({
   ariaLabel,
   size = "default",
   placement = "bottom",
+  searchable = false,
+  searchPlaceholder = "Search...",
 }: {
   value: T | "";
   options: readonly (T | DropdownOption<T>)[];
@@ -43,20 +45,39 @@ export function Dropdown<T extends string = string>({
   ariaLabel?: string;
   size?: "default" | "sm";
   placement?: "bottom" | "top";
+  searchable?: boolean;
+  searchPlaceholder?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const normalized: DropdownOption<T>[] = options.map((o) =>
-    typeof o === "string" ? { value: o } : o,
+  const normalized: DropdownOption<T>[] = useMemo(
+    () => options.map((o) => (typeof o === "string" ? { value: o } : o)),
+    [options],
   );
   const selected = normalized.find((o) => o.value === value);
+  const filtered = useMemo(() => {
+    if (!searchable) return normalized;
+    const q = query.trim().toLowerCase();
+    if (!q) return normalized;
+    return normalized.filter(
+      (o) => (o.label ?? o.value).toLowerCase().includes(q) || o.value.toLowerCase().includes(q),
+    );
+  }, [normalized, query, searchable]);
 
   // Close on outside click / Escape
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setQuery("");
+      return;
+    }
+    if (searchable) {
+      requestAnimationFrame(() => searchRef.current?.focus());
+    }
     const onDown = (e: MouseEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -69,7 +90,7 @@ export function Dropdown<T extends string = string>({
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, searchable]);
 
   const select = (v: T) => {
     onChange(v);
@@ -83,7 +104,7 @@ export function Dropdown<T extends string = string>({
       setActiveIndex(
         Math.max(
           0,
-          normalized.findIndex((o) => o.value === value),
+          filtered.findIndex((o) => o.value === value),
         ),
       );
       setOpen(true);
@@ -92,15 +113,16 @@ export function Dropdown<T extends string = string>({
     if (!open) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
+      if (filtered.length === 0) return;
       setActiveIndex((i) => {
         const next = e.key === "ArrowDown" ? i + 1 : i - 1;
-        const clamped = (next + normalized.length) % normalized.length;
+        const clamped = (next + filtered.length) % filtered.length;
         listRef.current?.children[clamped]?.scrollIntoView({ block: "nearest" });
         return clamped;
       });
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const o = normalized[activeIndex];
+      const o = filtered[activeIndex];
       if (o) select(o.value);
     } else if (e.key === "Tab") {
       setOpen(false);
@@ -153,45 +175,65 @@ export function Dropdown<T extends string = string>({
 
       {open && (
         <div
-          ref={listRef}
-          role="listbox"
-          className={`absolute left-0 right-0 z-50 max-h-60 min-w-[140px] overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg animate-in fade-in zoom-in-95 duration-100 ${menuPosition} ${menuClassName}`}
+          className={`absolute left-0 right-0 z-50 min-w-[160px] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg animate-in fade-in zoom-in-95 duration-100 ${menuPosition} ${menuClassName}`}
         >
-          {normalized.map((o, i) => {
-            const active = i === activeIndex;
-            const isSelected = o.value === value;
-            return (
-              <button
-                key={o.value}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onMouseEnter={() => setActiveIndex(i)}
-                onClick={() => select(o.value)}
-                className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
-                  isSelected
-                    ? "bg-blue-50 font-medium text-blue-700"
-                    : active
-                      ? "bg-slate-100 text-slate-900"
-                      : "text-slate-700"
-                }`}
-              >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  {o.swatch && (
-                    <span
-                      className="size-2.5 shrink-0 rounded-sm border border-slate-200"
-                      style={{ background: o.swatch }}
-                    />
+          {searchable && (
+            <div className="flex items-center gap-1.5 border-b border-slate-100 bg-slate-50/70 px-2 py-1.5">
+              <Search className="size-3 shrink-0 text-slate-400" />
+              <input
+                ref={searchRef}
+                type="text"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
+                onKeyDown={onKeyDown}
+                placeholder={searchPlaceholder}
+                className="w-full min-w-0 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+              />
+            </div>
+          )}
+          <div ref={listRef} role="listbox" className="max-h-60 overflow-y-auto p-1">
+            {filtered.map((o, i) => {
+              const active = i === activeIndex;
+              const isSelected = o.value === value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onMouseEnter={() => setActiveIndex(i)}
+                  onClick={() => select(o.value)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
+                    isSelected
+                      ? "bg-blue-50 font-medium text-blue-700"
+                      : active
+                        ? "bg-slate-100 text-slate-900"
+                        : "text-slate-700"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    {o.swatch && (
+                      <span
+                        className="size-2.5 shrink-0 rounded-sm border border-slate-200"
+                        style={{ background: o.swatch }}
+                      />
+                    )}
+                    {o.icon}
+                    <span className="truncate">{o.label ?? o.value}</span>
+                  </span>
+                  {isSelected && (
+                    <Check className="size-3 shrink-0 text-blue-600" strokeWidth={2.5} />
                   )}
-                  {o.icon}
-                  <span className="truncate">{o.label ?? o.value}</span>
-                </span>
-                {isSelected && (
-                  <Check className="size-3 shrink-0 text-blue-600" strokeWidth={2.5} />
-                )}
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+            {filtered.length === 0 && (
+              <div className="px-2 py-3 text-center text-[11px] text-slate-400">No matches</div>
+            )}
+          </div>
         </div>
       )}
     </div>

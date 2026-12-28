@@ -38,6 +38,8 @@ jobs:
         env:
           NODE_TARGET: "1"
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          VITE_APP_URL: ${{ vars.VITE_APP_URL }}
+          UNSPLASH_PROXY_URL: ${{ vars.UNSPLASH_PROXY_URL }}
 
       - name: Upload installers as workflow artifact
         uses: actions/upload-artifact@v4

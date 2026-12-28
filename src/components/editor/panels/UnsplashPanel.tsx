@@ -72,7 +72,32 @@ export function UnsplashPanel({ embedded = false }: { embedded?: boolean } = {})
           )}
         </button>
       </label>
-      {error && <p className="px-1 text-[10px] font-medium text-rose-500">{error}</p>}
+      {error && (
+        <div className="space-y-2 rounded-lg border border-rose-200 bg-rose-50/70 p-2.5 text-[11px] text-rose-700">
+          <p className="leading-snug">{error}</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void search()}
+              disabled={loading}
+              className="rounded-md border border-rose-200 bg-white px-2 py-1 text-[10px] font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60"
+            >
+              Retry
+            </button>
+            {typeof window !== "undefined" &&
+              window.diapolabDesktop?.openDataFolder &&
+              error.toLowerCase().includes("not configured") && (
+                <button
+                  type="button"
+                  onClick={() => void window.diapolabDesktop?.openDataFolder?.()}
+                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Open data folder
+                </button>
+              )}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         {photos.map((photo) => (
