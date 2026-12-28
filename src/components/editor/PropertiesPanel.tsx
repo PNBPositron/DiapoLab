@@ -42,6 +42,7 @@ import {
   Check,
   Upload,
   MoreHorizontal,
+  Paintbrush,
   Palette,
   Play,
   ChevronDown,
@@ -531,6 +532,8 @@ export function PropertiesPanel() {
     sendBackward,
     alignSelected,
     distributeSelected,
+    formatPainter,
+    startFormatPainter,
   } = useEditor();
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imageUploadError, setImageUploadError] = useState<string | null>(null);
@@ -672,8 +675,8 @@ export function PropertiesPanel() {
   };
   // Quick Bar (floating, contextual & immediate)
   const floatingHUD = (
-    <div className="pointer-events-none fixed left-1/2 top-[3.75rem] z-30 -translate-x-1/2 animate-in slide-in-from-top-2 duration-200">
-      <div className="floating-hud studio-dock pointer-events-auto flex items-center gap-1 px-2 py-1">
+    <div className="pointer-events-none absolute inset-x-0 top-4 z-30 flex justify-center px-3 animate-in slide-in-from-top-2 duration-200">
+      <div className="floating-hud studio-dock pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 px-2 py-1">
         {/* Type tag */}
         <span className="px-2 py-0.5 text-xs font-semibold capitalize text-slate-600">
           {el.type}
@@ -963,6 +966,32 @@ export function PropertiesPanel() {
           title="Send backward (Ctrl+[)"
         >
           <ArrowDown className="size-3.5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => startFormatPainter(false)}
+          onDoubleClick={(e) => {
+            e.preventDefault();
+            startFormatPainter(true);
+          }}
+          aria-pressed={Boolean(formatPainter)}
+          className={`grid size-8 place-items-center rounded-md transition ${
+            formatPainter
+              ? formatPainter.locked
+                ? "bg-blue-600 text-white"
+                : "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-300"
+              : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          }`}
+          title={
+            formatPainter?.locked
+              ? "Format Painter locked — click elements to apply style (Esc or click to exit)"
+              : formatPainter
+                ? "Format Painter active — click an element to apply style (Esc to cancel)"
+                : "Format Painter — click to copy style once, double-click to lock"
+          }
+        >
+          <Paintbrush className="size-3.5" />
         </button>
 
         <button

@@ -74,7 +74,8 @@ export function SelectionToolbar() {
   } = useEditor();
   const [alignOpen, setAlignOpen] = useState(false);
 
-  if (presenting || !selectedId) return null;
+  // Single selection is handled by PropertiesPanel's floatingHUD (which includes Format Painter & Inspector).
+  if (presenting || !selectedId || selectedIds.length <= 1) return null;
   const el = elements.find((e) => e.id === selectedId);
   if (!el) return null;
 

@@ -108,10 +108,10 @@ function Editor() {
           <main className="relative min-h-0 flex-1 overflow-hidden bg-transparent">
             <Canvas />
             <SelectionToolbar />
+            <PropertiesPanel />
           </main>
           <PagesBar />
         </div>
-        <PropertiesPanel />
       </div>
       {a11yCheck && <A11yPanel />}
       <PresentationMode />
