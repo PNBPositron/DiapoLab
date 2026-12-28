@@ -22,18 +22,27 @@ export function Dropdown<T extends string = string>({
   options,
   onChange,
   className = "",
+  menuClassName = "",
   placeholder,
   disabled,
   title,
+  ariaLabel,
+  size = "default",
+  placement = "bottom",
 }: {
   value: T | "";
   options: readonly (T | DropdownOption<T>)[];
   onChange: (v: T) => void;
   /** extra classes for the trigger button (width, text size...) */
   className?: string;
+  /** extra classes for the popup list */
+  menuClassName?: string;
   placeholder?: string;
   disabled?: boolean;
   title?: string;
+  ariaLabel?: string;
+  size?: "default" | "sm";
+  placement?: "bottom" | "top";
 }) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -98,11 +107,18 @@ export function Dropdown<T extends string = string>({
     }
   };
 
+  const triggerSizing =
+    size === "sm" ? "h-7 rounded-md px-2 text-[11px]" : "rounded-lg px-2.5 py-1.5 text-xs";
+  const menuPosition = placement === "top" ? "bottom-[calc(100%+4px)]" : "top-[calc(100%+4px)]";
+
   return (
     <div ref={rootRef} className="relative w-full">
       <button
         type="button"
         title={title}
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
         disabled={disabled}
         onClick={() => {
           if (!open)
@@ -115,7 +131,7 @@ export function Dropdown<T extends string = string>({
           setOpen((v) => !v);
         }}
         onKeyDown={onKeyDown}
-        className={`flex w-full items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left text-xs text-slate-800 transition hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50 ${open ? "border-blue-500 ring-2 ring-blue-500/15" : ""} ${className}`}
+        className={`flex w-full items-center justify-between gap-1.5 border border-slate-200 bg-white text-left font-medium text-slate-800 transition-colors hover:border-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50 ${triggerSizing} ${open ? "border-blue-500 ring-2 ring-blue-500/15" : ""} ${className}`}
       >
         <span className="flex min-w-0 items-center gap-1.5">
           {selected?.swatch && (
@@ -130,8 +146,8 @@ export function Dropdown<T extends string = string>({
           </span>
         </span>
         <ChevronDown
-          className={`size-3.5 shrink-0 text-slate-400 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-          strokeWidth={2.4}
+          className={`size-3.5 shrink-0 text-slate-400 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+          strokeWidth={2}
         />
       </button>
 
@@ -139,7 +155,7 @@ export function Dropdown<T extends string = string>({
         <div
           ref={listRef}
           role="listbox"
-          className="absolute left-0 right-0 top-[calc(100%+4px)] z-50 max-h-60 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_14px_32px_-10px_rgba(15,23,42,0.16)] animate-in fade-in zoom-in-95 duration-150"
+          className={`absolute left-0 right-0 z-50 max-h-60 min-w-[140px] overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg animate-in fade-in zoom-in-95 duration-100 ${menuPosition} ${menuClassName}`}
         >
           {normalized.map((o, i) => {
             const active = i === activeIndex;
@@ -152,9 +168,9 @@ export function Dropdown<T extends string = string>({
                 aria-selected={isSelected}
                 onMouseEnter={() => setActiveIndex(i)}
                 onClick={() => select(o.value)}
-                className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
                   isSelected
-                    ? "bg-blue-50 text-blue-700"
+                    ? "bg-blue-50 font-medium text-blue-700"
                     : active
                       ? "bg-slate-100 text-slate-900"
                       : "text-slate-700"
@@ -171,7 +187,7 @@ export function Dropdown<T extends string = string>({
                   <span className="truncate">{o.label ?? o.value}</span>
                 </span>
                 {isSelected && (
-                  <Check className="size-3 shrink-0 text-indigo-600" strokeWidth={2.5} />
+                  <Check className="size-3 shrink-0 text-blue-600" strokeWidth={2.5} />
                 )}
               </button>
             );

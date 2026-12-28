@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, X, Check, Sparkles, User, Filter, Boxes, ExternalLink } from "lucide-react";
+import { Search, X, Check, Shapes, User, Filter, Boxes, ExternalLink } from "lucide-react";
 import { newImage, useEditor } from "@/store/editor";
 import { useSettings } from "@/store/settings";
 import { PanelHeader, SegmentedControl } from "../ui/selectors";
@@ -185,7 +185,7 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
           kicker="Illus."
           title="Illustrations"
           description="Hand-drawn highlights, characters and 3D icons for your slides."
-          icon={Sparkles}
+          icon={Shapes}
         />
       )}
 
@@ -195,7 +195,7 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
         value={activeTab}
         onChange={setActiveTab}
         options={[
-          { value: "Highlights", label: "Highl.", icon: Sparkles, title: "Highlights" },
+          { value: "Highlights", label: "Highl.", icon: Shapes, title: "Highlights" },
           {
             value: "Transhumans",
             label: "Transhumans",
@@ -219,7 +219,7 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
                 ? "transhumans"
                 : "highlights"
           }...`}
-          className="w-full rounded-lg border border-slate-200/80 bg-slate-50/60 py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100 dark:border-slate-800 dark:bg-slate-850/60 dark:text-slate-200 dark:placeholder-slate-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-950/40"
+          className="w-full rounded-lg border border-slate-200/80 bg-slate-50/60 py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15 dark:border-slate-800 dark:bg-slate-850/60 dark:text-slate-200 dark:placeholder-slate-500 dark:focus:border-blue-500 dark:focus:ring-blue-950/40"
         />
         {searchQuery && (
           <button
@@ -247,7 +247,7 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
               target="_blank"
               rel="noreferrer"
               title={`Explore ${library.name}`}
-              className="group flex min-w-0 items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 transition-all hover:border-indigo-300 hover:bg-white hover:shadow-sm dark:border-slate-800 dark:bg-slate-850/60 dark:hover:border-indigo-500/50"
+              className="group flex min-w-0 items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-2 transition-colors hover:border-blue-300 hover:bg-white dark:border-slate-800 dark:bg-slate-850/60 dark:hover:border-blue-500/50"
             >
               <span className="min-w-0">
                 <span className="block truncate text-[11px] font-semibold text-slate-700 dark:text-slate-200">
@@ -257,7 +257,7 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
                   {library.description}
                 </span>
               </span>
-              <ExternalLink className="ml-1 size-3 shrink-0 text-slate-400 transition group-hover:text-indigo-500" />
+              <ExternalLink className="ml-1 size-3 shrink-0 text-slate-400 transition group-hover:text-blue-600" />
             </a>
           ))}
         </div>
@@ -286,7 +286,7 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
                   type="button"
                   onClick={() => handleInsert(file)}
                   title={name}
-                  className="group relative flex aspect-square flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md active:translate-y-0 active:scale-95 dark:border-slate-800 dark:bg-slate-850 dark:hover:border-indigo-500/50 dark:hover:shadow-slate-950/30"
+                  className="group relative flex aspect-square flex-col items-center justify-center rounded-lg border border-slate-200 bg-white p-2 transition-colors duration-150 hover:border-blue-300 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-800 dark:bg-slate-850 dark:hover:border-blue-500/50"
                 >
                   <div className="flex size-full items-center justify-center">
                     <img
@@ -294,14 +294,14 @@ export function IllustrationsPanel({ embedded = false }: { embedded?: boolean } 
                       alt={name}
                       loading="lazy"
                       decoding="async"
-                      className={`max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-110 ${
+                      className={`max-h-full max-w-full object-contain transition-transform duration-150 group-hover:scale-105 ${
                         activeTab === "Highlights" && isDark ? "invert" : ""
                       }`}
                     />
                   </div>
 
                   {isAdded && (
-                    <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-indigo-600/90 text-white backdrop-blur-[1px] animate-in fade-in zoom-in-75 duration-150">
+                    <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-blue-600/90 text-white animate-in fade-in zoom-in-95 duration-100">
                       <Check className="size-4 stroke-[3]" />
                     </div>
                   )}

@@ -55,7 +55,6 @@ import {
   Unlock,
   Volume2,
   VolumeX,
-  WandSparkles,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ChipGroup, OptionGrid, PanelHeader } from "./ui/selectors";
@@ -255,6 +254,10 @@ export function Canvas() {
       const st = useEditor.getState();
       if (e.key === "Escape") {
         if (st.croppingId) return;
+        if (st.formatPainter) {
+          st.clearFormatPainter();
+          return;
+        }
         if (st.selectedIds.length > 0 || st.selectedId) {
           st.select(null);
         }
@@ -490,7 +493,11 @@ export function Canvas() {
     lassoRef.current = null;
     setLassoPoints(null);
     if (gesture.points.length < 3) {
-      if (!gesture.additive) select(null);
+      if (useEditor.getState().formatPainter) {
+        useEditor.getState().clearFormatPainter();
+      } else if (!gesture.additive) {
+        select(null);
+      }
       return;
     }
     const contains = (x: number, y: number) => {
@@ -1162,7 +1169,7 @@ export function Canvas() {
               title="Slide transition & animations"
               className="h-7 gap-1.5 whitespace-nowrap rounded-md px-2 text-xs font-medium"
             >
-              <WandSparkles className="size-3.5" aria-hidden="true" />
+              <SlidersHorizontal className="size-3.5" aria-hidden="true" />
               {formatTransitionLabel(currentTransition)}
               <ChevronDown className="size-3" />
             </Button>

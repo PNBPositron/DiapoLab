@@ -7,10 +7,8 @@ import {
   Plus,
   Quote,
   List,
-  Sparkles,
   Star,
   Check,
-  Wand2,
   Hash,
   LayoutTemplate,
   TrendingUp,
@@ -42,7 +40,7 @@ const TEXT_BLOCKS: TextBlockDef[] = [
     id: "display",
     type: "Executive Display",
     sub: "Keynote title",
-    Icon: Sparkles,
+    Icon: Heading1,
     fontSize: 96,
     fontWeight: 800,
     fontFamily: "Plus Jakarta Sans",
@@ -862,7 +860,7 @@ export function TextPanel() {
         label="Typography library section"
         options={[
           { value: "fonts", label: `Fonts (${allFonts.length})`, icon: Type },
-          { value: "pairings", label: `Pairs (${FONT_PAIRINGS.length})`, icon: Wand2 },
+          { value: "pairings", label: `Pairs (${FONT_PAIRINGS.length})`, icon: AlignLeft },
           { value: "blocks", label: "Blocks", icon: LayoutTemplate },
         ]}
       />

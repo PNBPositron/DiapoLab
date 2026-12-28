@@ -1284,6 +1284,16 @@ type State = {
   /** id of the image element currently in interactive crop mode (double-click) */
   croppingId: string | null;
   setCroppingId: (id: string | null) => void;
+  /** copied style payload for Format Painter (double-click locks multi-apply) */
+  formatPainter: {
+    sourceId: string;
+    sourceType: AnyElement["type"];
+    style: Record<string, unknown>;
+    locked: boolean;
+  } | null;
+  startFormatPainter: (locked?: boolean) => void;
+  applyFormatPainter: (targetId: string) => boolean;
+  clearFormatPainter: () => void;
   copySelected: () => void;
   paste: () => void;
   undo: () => void;
@@ -2065,6 +2075,7 @@ export const useEditor = create<State>((set, get) => {
     guides: { v: [], h: [] },
     snapping: true,
     croppingId: null,
+    formatPainter: null,
     clipboard: null,
 
     setTool: (tool) => set({ tool }),
@@ -2277,6 +2288,153 @@ export const useEditor = create<State>((set, get) => {
       return patches.size;
     },
     setCroppingId: (croppingId) => set({ croppingId }),
+    startFormatPainter: (locked = false) => {
+      const { selectedId, elements, formatPainter } = get();
+      if (!selectedId) return;
+      // Clicking again while active toggles off unless switching to locked mode.
+      if (
+        formatPainter &&
+        formatPainter.sourceId === selectedId &&
+        formatPainter.locked === locked
+      ) {
+        set({ formatPainter: null });
+        return;
+      }
+      const el = elements.find((e) => e.id === selectedId);
+      if (!el) return;
+      const UNIVERSAL_STYLE_KEYS = [
+        "opacity",
+        "blendMode",
+        "effect",
+        "shadow",
+        "hoverEffect",
+        "hoverTilt",
+        "maskShape",
+        "borderRadius",
+        "radius",
+        "border",
+        "borderWidth",
+        "borderColor",
+        "stroke",
+        "strokeWidth",
+        "strokeDash",
+        "fill",
+        "bg",
+        "bgColor",
+        "backgroundColor",
+        "gradient",
+        "fgColor",
+        "accentColor",
+        "color",
+        "filters",
+        "overlayImage",
+        "overlayImageOpacity",
+        "overlayImageBlendMode",
+        "blur",
+      ];
+      const TEXT_STYLE_KEYS = [
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "italic",
+        "underline",
+        "strikethrough",
+        "align",
+        "lineHeight",
+        "letterSpacing",
+        "textTransform",
+        "textShadow",
+      ];
+      const TYPE_STYLE_KEYS = [
+        "uiStyle",
+        "chartStyle",
+        "tableStyle",
+        "quizStyle",
+        "buttonStyle",
+        "variant",
+        "palette",
+      ];
+      const record = el as unknown as Record<string, unknown>;
+      const style: Record<string, unknown> = {};
+      for (const key of [...UNIVERSAL_STYLE_KEYS, ...TEXT_STYLE_KEYS, ...TYPE_STYLE_KEYS]) {
+        if (key in record && record[key] !== undefined) {
+          const val = record[key];
+          style[key] = val && typeof val === "object" ? JSON.parse(JSON.stringify(val)) : val;
+        }
+      }
+      set({
+        formatPainter: {
+          sourceId: el.id,
+          sourceType: el.type,
+          style,
+          locked,
+        },
+      });
+    },
+    applyFormatPainter: (targetId) => {
+      const { formatPainter, elements } = get();
+      if (!formatPainter) return false;
+      const target = elements.find((e) => e.id === targetId);
+      if (!target || target.locked) return false;
+      if (target.id === formatPainter.sourceId) {
+        if (!formatPainter.locked) set({ formatPainter: null });
+        return false;
+      }
+      const textCapable = new Set(["text", "button"]);
+      const compatibleText =
+        textCapable.has(formatPainter.sourceType) && textCapable.has(target.type);
+      const sameType = target.type === formatPainter.sourceType;
+      const SHARED_KEYS = new Set([
+        "opacity",
+        "blendMode",
+        "effect",
+        "shadow",
+        "hoverEffect",
+        "hoverTilt",
+        "maskShape",
+        "borderRadius",
+        "radius",
+        "border",
+        "borderWidth",
+        "borderColor",
+      ]);
+      const TEXT_KEYS = new Set([
+        "fontFamily",
+        "fontSize",
+        "fontWeight",
+        "italic",
+        "underline",
+        "strikethrough",
+        "align",
+        "lineHeight",
+        "letterSpacing",
+        "textTransform",
+        "textShadow",
+        "color",
+      ]);
+      const patch: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(formatPainter.style)) {
+        if (sameType || SHARED_KEYS.has(k) || (compatibleText && TEXT_KEYS.has(k))) {
+          patch[k] = v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v;
+        }
+      }
+      if (Object.keys(patch).length > 0) {
+        pushHistory();
+        updateCurrentPage((p) => ({
+          ...p,
+          elements: p.elements.map((e) =>
+            e.id === targetId ? ({ ...e, ...patch } as AnyElement) : e,
+          ),
+        }));
+      }
+      set({
+        selectedId: targetId,
+        selectedIds: [targetId],
+        ...(formatPainter.locked ? {} : { formatPainter: null }),
+      });
+      return true;
+    },
+    clearFormatPainter: () => set({ formatPainter: null }),
     copySelected: () => {
       const { selectedId, elements } = get();
       if (!selectedId) return;

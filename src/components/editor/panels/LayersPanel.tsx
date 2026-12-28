@@ -31,6 +31,7 @@ import { MAX_IMAGE_DATA_URL_LENGTH, prepareImage } from "@/lib/image-assets";
 import { listMedia, saveMedia, type MediaLibraryItem } from "@/lib/media-library";
 import { newImage, useEditor, type AnyElement, type ImageElement } from "@/store/editor";
 import { PanelHeader, SearchField, SegmentedControl } from "../ui/selectors";
+import { Dropdown } from "../ui/Dropdown";
 
 const OVERLAY_BLEND_MODES = [
   { value: "normal", label: "Normal" },
@@ -331,22 +332,18 @@ export function LayersPanel() {
             )}
 
             <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-1">
+              <div className="space-y-1">
                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   Blend mode
                 </span>
-                <select
+                <Dropdown
                   value={blendMode}
-                  onChange={(e) => setBlendMode(e.target.value)}
-                  className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500"
-                >
-                  {OVERLAY_BLEND_MODES.map((m) => (
-                    <option key={m.value} value={m.value}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  size="sm"
+                  ariaLabel="Overlay blend mode"
+                  options={OVERLAY_BLEND_MODES}
+                  onChange={(v) => setBlendMode(v)}
+                />
+              </div>
 
               <label className="space-y-1">
                 <span className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500">
@@ -534,24 +531,20 @@ export function LayersPanel() {
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <label className="space-y-1">
+            <div className="space-y-1">
               <span className="block text-[10px] text-slate-500">Blend</span>
-              <select
+              <Dropdown
                 value={activeImage.blendMode ?? "normal"}
-                onChange={(e) =>
+                size="sm"
+                ariaLabel="Selected image blend mode"
+                options={OVERLAY_BLEND_MODES}
+                onChange={(v) =>
                   update(activeImage.id, {
-                    blendMode: e.target.value === "normal" ? undefined : e.target.value,
+                    blendMode: v === "normal" ? undefined : v,
                   } as never)
                 }
-                className="h-7 w-full rounded-md border border-slate-200 bg-white px-1.5 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500"
-              >
-                {OVERLAY_BLEND_MODES.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              />
+            </div>
 
             <label className="space-y-1">
               <span className="flex items-center justify-between text-[10px] text-slate-500">
@@ -611,24 +604,20 @@ export function LayersPanel() {
               className="w-full accent-blue-600"
             />
           </label>
-          <label className="space-y-1">
+          <div className="space-y-1">
             <span className="block text-[10px] text-slate-500">Blend mode</span>
-            <select
+            <Dropdown
               value={activeEl.overlayImageBlendMode ?? "normal"}
-              onChange={(e) =>
+              size="sm"
+              ariaLabel="Element overlay blend mode"
+              options={OVERLAY_BLEND_MODES}
+              onChange={(v) =>
                 update(activeEl.id, {
-                  overlayImageBlendMode: e.target.value === "normal" ? undefined : e.target.value,
+                  overlayImageBlendMode: v === "normal" ? undefined : v,
                 } as never)
               }
-              className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500"
-            >
-              {OVERLAY_BLEND_MODES.map((mode) => (
-                <option key={mode.value} value={mode.value}>
-                  {mode.label}
-                </option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
         </div>
       )}
 

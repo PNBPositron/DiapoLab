@@ -9,8 +9,7 @@ import {
   MousePointerClick,
   Rows3,
   Shrink,
-  Sparkles,
-  Wand2,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useEditor } from "@/store/editor";
 import {
@@ -198,7 +197,7 @@ export function AutoArrangePanel() {
               mode === "align-tidy" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"
             }`}
           >
-            <Sparkles className="size-3.5" />
+            <SlidersHorizontal className="size-3.5" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[11px] font-semibold">Tidy &amp; de-overlap</span>
@@ -324,9 +323,9 @@ export function AutoArrangePanel() {
           type="button"
           disabled={!canArrangeSelected}
           onClick={() => runArrange(mode, "selected")}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2.5 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(37,99,235,0.25)] transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45"
         >
-          <Wand2 className="size-3.5" />
+          <LayoutGrid className="size-3.5" />
           {canArrangeSelected
             ? `Auto-Arrange (${selectedUnlocked.length})`
             : "Auto-Arrange Selected"}
@@ -336,7 +335,7 @@ export function AutoArrangePanel() {
           <button
             type="button"
             onClick={() => runArrange(mode, "all")}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
           >
             <Rows3 className="size-3.5 text-blue-600" />
             Auto-Arrange all on slide ({slideUnlocked.length})

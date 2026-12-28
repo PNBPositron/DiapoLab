@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Sparkles,
+  MessageSquare,
   Send,
   Loader2,
   CheckCircle2,
@@ -9,12 +9,13 @@ import {
   AlertCircle,
   Plus,
   Layers,
-  Wand2,
+  SlidersHorizontal,
   FilePlus2,
   ArrowUpRight,
 } from "lucide-react";
 import { useEditor } from "@/store/editor";
 import { PanelHeader, SegmentedControl } from "../ui/selectors";
+import { Dropdown } from "../ui/Dropdown";
 import { applyAgentPlan, runSlideAgent } from "@/lib/slide-agent";
 import {
   AGENT_STYLE_OPTIONS,
@@ -160,7 +161,7 @@ export function AgentPanel() {
         kicker="Gemini Agent"
         title="AI Slide Agent"
         description="Plan, generate, and refine slides on your canvas."
-        icon={Sparkles}
+        icon={MessageSquare}
       >
         {messages.length > 0 && (
           <button
@@ -186,7 +187,12 @@ export function AgentPanel() {
           value={mode}
           onChange={setMode}
           options={[
-            { value: "auto", label: "Auto", icon: Wand2, title: "Agent decides best action" },
+            {
+              value: "auto",
+              label: "Auto",
+              icon: SlidersHorizontal,
+              title: "Agent decides best action",
+            },
             {
               value: "insert_after_current",
               label: "Add",
@@ -209,39 +215,33 @@ export function AgentPanel() {
         />
 
         <div className="grid grid-cols-2 gap-1.5">
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             <span className="text-[10px] font-medium text-slate-500">Slides</span>
-            <select
-              aria-label="Slide count"
+            <Dropdown
+              size="sm"
+              ariaLabel="Slide count"
               value={slideCountChoice}
-              onChange={(e) => setSlideCountChoice(e.target.value)}
-              className="h-7 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500"
-            >
-              {SLIDE_COUNT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.value === "auto"
+              options={SLIDE_COUNT_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label:
+                  opt.value === "auto"
                     ? "Auto count"
-                    : `${opt.label} slide${opt.label === "1" ? "" : "s"}`}
-                </option>
-              ))}
-            </select>
-          </label>
+                    : `${opt.label} slide${opt.label === "1" ? "" : "s"}`,
+              }))}
+              onChange={(v) => setSlideCountChoice(v)}
+            />
+          </div>
 
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             <span className="text-[10px] font-medium text-slate-500">Visual style</span>
-            <select
-              aria-label="Visual style"
+            <Dropdown
+              size="sm"
+              ariaLabel="Visual style"
               value={style}
-              onChange={(e) => setStyle(e.target.value as AgentStyle)}
-              className="h-7 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-500"
-            >
-              {AGENT_STYLE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={AGENT_STYLE_OPTIONS}
+              onChange={(v) => setStyle(v as AgentStyle)}
+            />
+          </div>
         </div>
 
         <div className="flex items-center justify-between text-[10px] text-slate-400">

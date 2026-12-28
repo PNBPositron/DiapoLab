@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Crop, Lock, RotateCcw, Unlock, Wand2 } from "lucide-react";
+import { Crop, Lock, Maximize2, RotateCcw, Unlock } from "lucide-react";
 import {
   CANVAS_FORMATS,
   useEditor,
@@ -493,7 +493,7 @@ export function SizePanel() {
             {
               value: "reflow",
               label: "Reflow items",
-              icon: Wand2,
+              icon: Maximize2,
               title: "Proportionally scale and reposition elements to fit the new ratio",
             },
             {

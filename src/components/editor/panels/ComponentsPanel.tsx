@@ -50,7 +50,6 @@ import {
   LayoutTemplate,
   Columns2,
   GitBranch,
-  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -75,6 +74,7 @@ import {
 import { UiRender } from "../UiRender";
 import { SlideThumbnail } from "../SlideThumbnail";
 import { PanelHeader, SearchField, ChipGroup, SegmentedControl, OptionGrid } from "../ui/selectors";
+import { Dropdown } from "../ui/Dropdown";
 import {
   Dialog,
   DialogContent,
@@ -476,7 +476,7 @@ const STARTER_BLOCKS: StarterBlock[] = [
     id: "hero-header",
     name: "Executive Hero Header",
     summary: "Badge + headline + subtitle + CTA button",
-    Icon: Sparkles,
+    Icon: LayoutTemplate,
     build: (style) => {
       const theme = UI_STYLE_THEMES[style] ?? UI_STYLE_THEMES.cyber;
       const textColor = theme.dark ? "#f8fafc" : "#0f172a";
@@ -1011,39 +1011,37 @@ function ThemeCreator({ onApply }: { onApply: (theme: UiTheme) => void }) {
         onOpacityChange={isBg ? (v) => set("bgAlpha", Math.round(v * 100)) : undefined}
       />
 
-      <label className="flex items-center justify-between gap-2 text-[11px] text-slate-600">
-        <span>Font</span>
-        <select
-          value={draft.font}
-          onChange={(e) => set("font", e.target.value)}
-          className="max-w-[150px] rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-[11px] text-slate-700 outline-none focus:border-blue-400"
-        >
-          {!FONTS.some((f) => CREATOR_FONT_STACK(f.family) === draft.font) && (
-            <option value={draft.font}>{draft.font}</option>
-          )}
-          {FONTS.map((f) => (
-            <option key={f.family} value={CREATOR_FONT_STACK(f.family)}>
-              {f.family}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600">
+        <span className="shrink-0">Font</span>
+        <div className="w-[155px]">
+          <Dropdown
+            value={draft.font}
+            size="sm"
+            ariaLabel="Component font"
+            options={[
+              ...(!FONTS.some((f) => CREATOR_FONT_STACK(f.family) === draft.font)
+                ? [{ value: draft.font, label: draft.font }]
+                : []),
+              ...FONTS.map((f) => ({ value: CREATOR_FONT_STACK(f.family), label: f.family })),
+            ]}
+            onChange={(v) => set("font", v)}
+          />
+        </div>
+      </div>
       {slider("Corners", "radius", 0, 40, 1, (v) => v + "px")}
       {slider("Border width", "borderWidth", 0, 6, 1, (v) => v + "px")}
-      <label className="flex items-center justify-between gap-2 text-[11px] text-slate-600">
-        <span>Effect (shadow)</span>
-        <select
-          value={draft.shadow}
-          onChange={(e) => set("shadow", e.target.value)}
-          className="rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-[11px] text-slate-700 outline-none focus:border-blue-400"
-        >
-          {SHADOW_PRESETS.map((p) => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600">
+        <span className="shrink-0">Effect (shadow)</span>
+        <div className="w-[155px]">
+          <Dropdown
+            value={draft.shadow}
+            size="sm"
+            ariaLabel="Component shadow effect"
+            options={SHADOW_PRESETS}
+            onChange={(v) => set("shadow", v)}
+          />
+        </div>
+      </div>
       {slider("Glass blur", "blur", 0, 24, 1, (v) => v + "px")}
       {slider("Letter spacing", "spacing", -0.02, 0.16, 0.01, (v) => v.toFixed(2))}
       <div className="flex items-center gap-4 text-[11px] text-slate-600">
@@ -2096,30 +2094,23 @@ export function ComponentsPanel() {
                   >
                     <Plus className="size-3" /> Add option
                   </button>
-                  <label className="flex flex-col gap-1 text-[10px] font-medium text-slate-500">
-                    Font family
-                    <select
-                      aria-label="Quiz and poll font family"
+                  <div className="flex flex-col gap-1 text-[10px] font-medium text-slate-500">
+                    <span>Font family</span>
+                    <Dropdown
+                      size="sm"
+                      ariaLabel="Quiz and poll font family"
                       value={elDraft.fontFamily}
-                      onChange={(event) =>
-                        setElDraft((draft) =>
-                          draft ? { ...draft, fontFamily: event.target.value } : draft,
-                        )
-                      }
-                      className={DRAFT_FIELD}
-                    >
-                      {Array.from(
+                      options={Array.from(
                         new Set([
                           ...FONTS.map((font) => font.family),
                           ...Object.values(UI_STYLE_THEMES).map((theme) => theme.font),
                         ]),
-                      ).map((family) => (
-                        <option key={family} value={family}>
-                          {family}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      ).map((family) => ({ value: family, label: family }))}
+                      onChange={(family) =>
+                        setElDraft((draft) => (draft ? { ...draft, fontFamily: family } : draft))
+                      }
+                    />
+                  </div>
                   <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-2">
                     {(
                       [

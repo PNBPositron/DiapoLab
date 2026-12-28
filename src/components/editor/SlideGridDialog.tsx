@@ -9,8 +9,8 @@ import {
   LayoutGrid,
   Play,
   Plus,
+  SlidersHorizontal,
   Trash2,
-  WandSparkles,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useEditor } from "@/store/editor";
@@ -200,7 +200,7 @@ export function SlideGridDialog({
                     )}
                     {transLabel && (
                       <span className="absolute right-2 top-2 flex items-center gap-1 rounded bg-slate-900/75 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                        <WandSparkles className="size-2.5 text-blue-300" />
+                        <SlidersHorizontal className="size-2.5 text-blue-300" />
                         {transLabel}
                       </span>
                     )}

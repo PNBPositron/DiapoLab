@@ -19,6 +19,7 @@ import {
   Group,
   Lock,
   Minus,
+  Paintbrush,
   Plus,
   Trash2,
   Ungroup,
@@ -68,6 +69,8 @@ export function SelectionToolbar() {
     distributeSelected,
     bringForward,
     sendBackward,
+    formatPainter,
+    startFormatPainter,
   } = useEditor();
   const [alignOpen, setAlignOpen] = useState(false);
 
@@ -352,6 +355,31 @@ export function SelectionToolbar() {
         className={btn}
       >
         <ChevronDown className="size-3.5" />
+      </button>
+      <button
+        type="button"
+        title={
+          formatPainter?.locked
+            ? "Format Painter locked — click elements to apply style (Esc or click to exit)"
+            : formatPainter
+              ? "Format Painter active — click an element to apply style (Esc to cancel)"
+              : "Format Painter — click to copy style once, double-click to apply to multiple elements"
+        }
+        aria-pressed={Boolean(formatPainter)}
+        onClick={() => startFormatPainter(false)}
+        onDoubleClick={(e) => {
+          e.preventDefault();
+          startFormatPainter(true);
+        }}
+        className={`${btn} ${
+          formatPainter
+            ? formatPainter.locked
+              ? "!bg-blue-600 !text-white"
+              : "!bg-blue-50 !text-blue-700 ring-1 ring-inset ring-blue-300"
+            : ""
+        }`}
+      >
+        <Paintbrush className="size-3.5" />
       </button>
       <button type="button" title="Duplicate (Ctrl+D)" onClick={duplicateSelected} className={btn}>
         <Copy className="size-3.5" />

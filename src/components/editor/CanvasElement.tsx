@@ -404,6 +404,7 @@ export function CanvasElement({
   // `presenting` or `preview` changes.
   const croppingId = useEditor((s) => s.croppingId);
   const cropping = !presenting && !preview && croppingId === sourceElement.id;
+  const hasFormatPainter = useEditor((s) => Boolean(s.formatPainter));
   // Natural size of the rendered image — needed to lay out PPT-style crop.
   const [natSize, setNatSize] = useState<{ w: number; h: number } | null>(null);
   const cropLayout =
@@ -851,6 +852,11 @@ export function CanvasElement({
     if (presenting) return; // no selection/drag while presenting
     if (linkActive && !e.shiftKey) return; // let the <a> handle the click; shift+click selects
     e.stopPropagation();
+    const fp = useEditor.getState().formatPainter;
+    if (fp) {
+      useEditor.getState().applyFormatPainter(element.id);
+      return;
+    }
     if (e.shiftKey) {
       toggleSelect(element.id);
       return;
@@ -1275,7 +1281,7 @@ export function CanvasElement({
               ? "transform 420ms cubic-bezier(0.22,1,0.36,1)"
               : "transform 60ms linear"
             : undefined,
-        cursor: editing ? "text" : "move",
+        cursor: editing ? "text" : hasFormatPainter && !presenting && !preview ? "copy" : "move",
         pointerEvents:
           element.isOverlay &&
           ((presenting && !element.interaction?.moveToSlide) || (element.locked && !selected))

@@ -169,7 +169,7 @@ export function RuntimeAppDialog({
         }`}
       >
         <DialogHeader
-          className={`border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white ${minimized ? "flex-row items-center gap-3 border-b-0 px-3 py-2" : "px-5 py-4"}`}
+          className={`border-b border-slate-200 bg-slate-50 ${minimized ? "flex-row items-center gap-3 border-b-0 px-3 py-2" : "px-5 py-4"}`}
         >
           <div className={`${minimized ? "mb-0" : "mb-2"} flex items-center justify-between`}>
             <TrafficLights
@@ -180,8 +180,8 @@ export function RuntimeAppDialog({
               onMaximize={() => (minimized ? setMinimized(false) : setMaximized((m) => !m))}
             />
           </div>
-          <DialogTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-800">
-            <span className="grid size-7 place-items-center rounded-lg bg-indigo-600 text-white">
+          <DialogTitle className="flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-800">
+            <span className="grid size-7 place-items-center rounded-md bg-slate-900 text-white">
               <Code2 className="size-3.5" />
             </span>
             {app.name}

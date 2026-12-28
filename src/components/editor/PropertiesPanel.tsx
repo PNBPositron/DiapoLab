@@ -1368,24 +1368,25 @@ export function PropertiesPanel() {
                       </div>
                     </Field>
                     <Field label="Timezone">
-                      <select
+                      <Dropdown
                         value={el.files?.[3] || "Local"}
-                        onChange={(e) => {
+                        ariaLabel="Clock timezone"
+                        options={[
+                          { value: "Local", label: "Local browser time" },
+                          { value: "UTC", label: "UTC" },
+                          { value: "America/New_York", label: "New York (ET)" },
+                          { value: "America/Los_Angeles", label: "Los Angeles (PT)" },
+                          { value: "Europe/London", label: "London (GMT/BST)" },
+                          { value: "Europe/Paris", label: "Paris (CET)" },
+                          { value: "Asia/Tokyo", label: "Tokyo (JST)" },
+                          { value: "Australia/Sydney", label: "Sydney (AEST)" },
+                        ]}
+                        onChange={(v) => {
                           const next = [...(el.files ?? ["digital", "24h", "on", "Local"])];
-                          next[3] = e.target.value;
+                          next[3] = v;
                           update(el.id, { files: next } as never);
                         }}
-                        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
-                      >
-                        <option value="Local">Local browser time</option>
-                        <option value="UTC">UTC</option>
-                        <option value="America/New_York">New York (ET)</option>
-                        <option value="America/Los_Angeles">Los Angeles (PT)</option>
-                        <option value="Europe/London">London (GMT/BST)</option>
-                        <option value="Europe/Paris">Paris (CET)</option>
-                        <option value="Asia/Tokyo">Tokyo (JST)</option>
-                        <option value="Australia/Sydney">Sydney (AEST)</option>
-                      </select>
+                      />
                     </Field>
                   </>
                 )}
@@ -2794,7 +2795,7 @@ export function PropertiesPanel() {
                           className="flex flex-col items-center rounded-lg border border-slate-200 p-1 transition hover:border-sky-500 hover:bg-slate-50"
                         >
                           <div
-                            className="h-7 w-full rounded-sm bg-linear-to-tr from-sky-400 to-indigo-600"
+                            className="h-7 w-full rounded-sm bg-linear-to-tr from-sky-500 to-blue-700"
                             style={{ filter: preset.preview }}
                           />
                           <span className="mt-1 text-[9px] font-medium text-slate-600">
@@ -3240,7 +3241,7 @@ export function PropertiesPanel() {
                   }}
                   className="relative h-10 cursor-copy rounded-lg border border-slate-200 bg-slate-50 transition hover:border-sky-300 hover:bg-sky-50/60"
                 >
-                  <div className="pointer-events-none absolute inset-x-1.5 top-1/2 h-0.5 -translate-y-1/2 rounded bg-gradient-to-r from-sky-300 to-indigo-300" />
+                  <div className="pointer-events-none absolute inset-x-1.5 top-1/2 h-0.5 -translate-y-1/2 rounded bg-blue-300" />
                   {sortedKfs.map((k, i) => (
                     <button
                       key={k.id}
@@ -3313,26 +3314,23 @@ export function PropertiesPanel() {
                         <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wide text-slate-500">
                           Easing in
                         </span>
-                        <select
-                          value={k.easing ?? "linear"}
-                          aria-label="Easing into this keyframe"
-                          onChange={(e) =>
-                            setKfs(
-                              kfs.map((x) =>
-                                x.id === k.id
-                                  ? { ...x, easing: e.target.value as ElementKeyframe["easing"] }
-                                  : x,
-                              ),
-                            )
-                          }
-                          className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[10px] font-medium text-slate-700 outline-none focus:border-sky-400"
-                        >
-                          {KEYFRAME_EASINGS.map((e) => (
-                            <option key={e.value} value={e.value}>
-                              {e.label}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="min-w-0 flex-1">
+                          <Dropdown
+                            value={k.easing ?? "linear"}
+                            size="sm"
+                            ariaLabel="Easing into this keyframe"
+                            options={KEYFRAME_EASINGS}
+                            onChange={(v) =>
+                              setKfs(
+                                kfs.map((x) =>
+                                  x.id === k.id
+                                    ? { ...x, easing: v as ElementKeyframe["easing"] }
+                                    : x,
+                                ),
+                              )
+                            }
+                          />
+                        </div>
                       </div>
                       <div className="mt-1.5 grid grid-cols-4 gap-1">
                         <button
