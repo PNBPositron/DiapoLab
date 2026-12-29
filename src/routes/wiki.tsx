@@ -171,7 +171,7 @@ const PANELS = [
 const ELEMENTS: Array<[string, string]> = [
   [
     "Text",
-    "Inline-editable titles and paragraphs, with fonts (sizes up to 700 px), transforms, typewriter and count-up animations, masks.",
+    "Inline-editable titles and paragraphs, with a searchable font dropdown (Manrope by default, sizes up to 700 px), transforms, typewriter and count-up animations, masks.",
   ],
   [
     "Shapes",
@@ -431,7 +431,8 @@ function Wiki() {
               Everything that can live on a slide. Insert them from the panels or the command
               palette, then style each one in the inspector on the right, where the effects and
               blend-mode controls are exposed on every canvas object and applied consistently across
-              element types. Align and distribute actions work on a single element or a
+              element types. A <strong>format painter</strong> action copies the style of the
+              selected element so you can paste it onto others. Align and distribute actions work on a single element or a
               multi-selection, and smart snapping keeps everything on the grid (hold <Kbd>Alt</Kbd>{" "}
               to bypass it while dragging). You can also draw a freehand <strong>lasso</strong>{" "}
               around a group of elements to select them all at once. To tidy a crowded slide, use{" "}
@@ -675,7 +676,7 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
           >
             <p>
               DiapoLab also runs outside the browser. The <strong>desktop app</strong> (Electron)
-              wraps the editor in its own window on Windows, macOS and Linux: your window size and
+              wraps the editor in its own window on Windows and Linux: your window size and
               position are remembered between sessions, external links open in your default browser,
               and a native menu bar gives you File, Edit, View and Window controls (open extra
               editor windows with <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>N</Kbd>). In production, the
@@ -876,7 +877,8 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
             </p>
             <p className="mt-2">
               <strong>Export & import</strong> — the Export menu saves the current slide as PNG or
-              JPG, the whole deck as PDF, PPTX, Markdown or an animated GIF, or the editable JSON
+              JPG, the whole deck as PDF (with a live progress bar while it renders), PPTX, Markdown or an
+              animated GIF, or the editable JSON
               source file. The import button brings .pptx decks and .json designs back into the
               editor. The PPTX round trip preserves rounded rectangle corners and embedded fonts,
               and maps imported animations onto the closest editor equivalents.
