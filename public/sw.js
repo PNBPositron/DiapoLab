@@ -1,4 +1,4 @@
-const CACHE_NAME = "diapolab-desktop-v1";
+const CACHE_NAME = "diapolab-desktop-v2";
 const STATIC_PRECACHE = [
   "/",
   "/manifest.webmanifest",
@@ -62,16 +62,22 @@ self.addEventListener("fetch", (event) => {
   if (isGoogleFont || isStaticAsset) {
     event.respondWith(
       caches.match(request).then((cached) => {
-        if (cached) return cached;
+        const compatibleCached =
+          cached && !(request.mode === "cors" && cached.type === "opaque") ? cached : null;
+        if (compatibleCached) return compatibleCached;
         return fetch(request)
           .then((response) => {
-            if (response && (response.status === 200 || response.type === "opaque")) {
+            const canCache =
+              response &&
+              (response.status === 200 ||
+                (!isGoogleFont && request.mode !== "cors" && response.type === "opaque"));
+            if (canCache) {
               const copy = response.clone();
               caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
             }
             return response;
           })
-          .catch(() => cached || Response.error());
+          .catch(() => compatibleCached || Response.error());
       }),
     );
     return;

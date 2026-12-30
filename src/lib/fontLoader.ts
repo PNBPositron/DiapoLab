@@ -85,7 +85,6 @@ function injectStylesheet(family: string): Promise<void> {
   return new Promise((resolve) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.crossOrigin = "anonymous";
     link.onload = () => resolve();
     link.onerror = () => resolve();
     // Request the family without weights so single-weight Google families remain valid.
