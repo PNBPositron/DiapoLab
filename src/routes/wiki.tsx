@@ -876,12 +876,14 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
               cutting off access instantly.
             </p>
             <p className="mt-2">
-              <strong>Export & import</strong> — the Export menu saves the current slide as PNG or
-              JPG, the whole deck as PDF (with a live progress bar while it renders), PPTX, Markdown or an
-              animated GIF, or the editable JSON
-              source file. The import button brings .pptx decks and .json designs back into the
-              editor. The PPTX round trip preserves rounded rectangle corners and embedded fonts,
-              and maps imported animations onto the closest editor equivalents.
+              <strong>Export &amp; import</strong> — the Export button opens a format menu and saves the
+              current slide as PNG or JPG, the whole deck as PDF, PPTX, Markdown or an animated
+              GIF, or the editable JSON source file. Every export shows a live progress counter
+              while it renders, slide by slide (animated GIF included). Slides are captured with
+              embedded fonts and their real backgrounds, so exports look the same in Firefox,
+              Chrome, Safari and the desktop app. The import button brings .pptx decks and .json
+              designs back into the editor. The PPTX round trip preserves rounded rectangle corners
+              and embedded fonts, and maps imported animations onto the closest editor equivalents.
             </p>
             <p className="mt-2">
               <strong>Creator profiles</strong> — sign in to set a username, display name and
