@@ -1,7 +1,7 @@
 import JSZip from "jszip";
-import { toJpeg, toPng } from "html-to-image";
+import { toSvg } from "html-to-image";
 import { useEditor, UI_STYLE_THEMES, TABLE_STYLE_RECIPES, type Page } from "@/store/editor";
-import { ensureFontsForPages } from "@/lib/fontLoader";
+import { buildEmbeddedFontCSS, ensureFontsForPages } from "@/lib/fontLoader";
 import { inlineDesignMediaForExport } from "@/lib/design-media";
 
 export async function exportJSON(name: string) {
@@ -59,46 +59,6 @@ function solidFallback(bgColor: string | undefined): string {
   return gradientColors(bg)?.[0] ?? bg;
 }
 
-/** Paint the page background under a captured slide image.
- *  html-to-image has known fidelity gaps (backgrounds/fonts can be dropped in
- *  the SVG foreignObject pass); compositing on a 2D canvas guarantees the
- *  background always renders in exported PNG/JPEG/PDF. */
-async function compositeWithBackground(
-  dataUrl: string,
-  bgColor: string | undefined,
-  width: number,
-  height: number,
-  pixelRatio: number,
-  format: "png" | "jpeg",
-  quality = JPEG_QUALITY,
-): Promise<string> {
-  try {
-    const img = await loadImage(dataUrl);
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(width * pixelRatio);
-    canvas.height = Math.round(height * pixelRatio);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return dataUrl;
-    const bg = bgColor?.trim() ? bgColor : "#ffffff";
-    const pair = gradientColors(bg);
-    if (pair) {
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, pair[0]);
-      grad.addColorStop(1, pair[1]);
-      ctx.fillStyle = grad;
-    } else {
-      ctx.fillStyle = bg;
-    }
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return format === "jpeg"
-      ? canvas.toDataURL("image/jpeg", quality)
-      : canvas.toDataURL("image/png");
-  } catch {
-    return dataUrl;
-  }
-}
-
 /** Convert any CSS color to an RGB hex string (no leading #) for PPTX export. */
 function cssColorToHex(color: string): string {
   const s = color.trim();
@@ -128,8 +88,39 @@ function cssColorToHex(color: string): string {
   return hex ? hex[0].slice(1) : "FFFFFF";
 }
 
-const JPEG_QUALITY = 0.96;
-const EXPORT_PIXEL_RATIO = 2.5;
+const JPEG_QUALITY = 0.94;
+const TRANSPARENT_PIXEL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+
+function isFirefoxBrowser(): boolean {
+  return typeof navigator !== "undefined" && /firefox/i.test(navigator.userAgent);
+}
+
+/** Cap pixelRatio so large slides never exceed Firefox/Safari canvas limits. */
+function computePixelRatio(width: number, height: number, desired: number, maxDim: number): number {
+  const longest = Math.max(1, width, height);
+  return Math.max(1, Math.min(desired, maxDim / longest));
+}
+
+function collectDeckFontFamilies(pages: Page[]): string[] {
+  const list: string[] = [];
+  for (const page of pages) {
+    for (const el of page.elements) {
+      if ("fontFamily" in el && typeof el.fontFamily === "string" && el.fontFamily.trim()) {
+        list.push(el.fontFamily);
+      }
+      if (el.type === "table" && el.tableStyle) {
+        const themeFont = UI_STYLE_THEMES[el.tableStyle]?.font;
+        if (themeFont) list.push(themeFont);
+      }
+      if (el.type === "ui" && "uiStyle" in el && typeof el.uiStyle === "string") {
+        const themeFont = UI_STYLE_THEMES[el.uiStyle as keyof typeof UI_STYLE_THEMES]?.font;
+        if (themeFont) list.push(themeFont);
+      }
+    }
+  }
+  return list;
+}
 
 async function waitForExportReady() {
   if (document.fonts?.ready) await document.fonts.ready;
@@ -148,6 +139,92 @@ async function waitForExportReady() {
   await wait(80);
 }
 
+/**
+ * Capture `#canvas-export` via `toSvg` with self-contained base64 `@font-face`
+ * CSS, then rasterize onto a `<canvas>` sized to `width * pixelRatio`.
+ *
+ * Why this replaces `toPng`/`toJpeg`:
+ * 1. Bypasses Firefox's cross-origin `sheet.cssRules` SecurityError (fonts
+ *    render identically across Firefox/Zen/LibreWolf, Chrome, Safari, Electron).
+ * 2. Preserves real DOM backgrounds (solid, multi-stop, radial, conic, image)
+ *    instead of overwriting them with a 2-stop diagonal linear gradient.
+ * 3. Runs a warm-up draw + paint tick on Firefox so embedded woff2 fonts finish
+ *    decoding before the final pixels are read back.
+ */
+async function captureSlideNode(
+  node: HTMLElement,
+  opts: {
+    width: number;
+    height: number;
+    pixelRatio: number;
+    format: "png" | "jpeg";
+    bgColor: string | undefined;
+    fontEmbedCSS: string;
+    quality?: number;
+  },
+): Promise<string> {
+  const { width, height, pixelRatio, format, bgColor, fontEmbedCSS, quality = JPEG_QUALITY } = opts;
+  const baseBg = solidFallback(bgColor);
+  const svgDataUrl = await toSvg(node, {
+    width,
+    height,
+    backgroundColor: baseBg,
+    fontEmbedCSS,
+    skipFonts: true,
+    cacheBust: false,
+    imagePlaceholder: TRANSPARENT_PIXEL,
+    style: {
+      transform: "none",
+      transformOrigin: "top left",
+      left: "0",
+      top: "0",
+      margin: "0",
+      border: "0",
+      borderRadius: "0",
+      boxShadow: "none",
+      outline: "none",
+    },
+  });
+
+  const img = await loadImage(svgDataUrl);
+  await img.decode?.().catch(() => undefined);
+
+  const cw = Math.max(1, Math.round(width * pixelRatio));
+  const ch = Math.max(1, Math.round(height * pixelRatio));
+  const canvas = document.createElement("canvas");
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Canvas 2D context unavailable");
+  }
+
+  const drawFrame = () => {
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = baseBg;
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, 0, 0, cw, ch);
+  };
+
+  drawFrame();
+
+  // Firefox decodes embedded base64 @font-face rules inside SVG <foreignObject>
+  // asynchronously after img.onload; give it a warm paint cycle before reading back.
+  if (isFirefoxBrowser()) {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => {
+        setTimeout(resolve, 110);
+      }),
+    );
+    await img.decode?.().catch(() => undefined);
+    drawFrame();
+  }
+
+  return format === "jpeg"
+    ? canvas.toDataURL("image/jpeg", quality)
+    : canvas.toDataURL("image/png");
+}
+
 function sanitizeFilename(name: string, fallback = "presentation"): string {
   const cleaned = (name || "")
     .trim()
@@ -162,19 +239,21 @@ function sanitizeFilename(name: string, fallback = "presentation"): string {
 async function captureAllPages(
   format: "png" | "jpeg" = "png",
   onProgress?: (current: number, total: number) => void,
+  opts?: { desiredPixelRatio?: number; maxDimension?: number },
 ): Promise<string[]> {
   const { pages, currentIndex, setCurrentPage, canvasW, canvasH, select } = useEditor.getState();
   select(null);
-  await ensureFontsForPages(
-    pages.map((page) => ({
-      elements: page.elements.filter(
-        (element): element is Extract<typeof element, { fontFamily?: string }> =>
-          "fontFamily" in element,
-      ),
-    })),
+  const deckFonts = collectDeckFontFamilies(pages);
+  await ensureFontsForPages([{ elements: deckFonts.map((f) => ({ fontFamily: f })) }]);
+  const pixelRatio = computePixelRatio(
+    canvasW,
+    canvasH,
+    opts?.desiredPixelRatio ?? 2,
+    opts?.maxDimension ?? 3840,
   );
   const original = currentIndex;
   const shots: string[] = [];
+  let fontEmbedCSS = "";
   try {
     for (let i = 0; i < pages.length; i++) {
       onProgress?.(i + 1, pages.length);
@@ -184,28 +263,20 @@ async function captureAllPages(
       await waitForExportReady();
       const node = document.getElementById("canvas-export");
       if (!node) continue;
+      if (i === 0) {
+        fontEmbedCSS = await buildEmbeddedFontCSS(pages, deckFonts);
+      }
       node.dataset.exporting = "true";
       try {
-        const options = {
-          width: canvasW,
-          height: canvasH,
-          pixelRatio: EXPORT_PIXEL_RATIO,
-          style: { transform: "none", left: "0", top: "0", margin: "0" },
-        };
-        // JPEG has no alpha channel, so give it a white base for any transparent areas.
-        const pageBg = pages[i].bgColor;
-        const raw =
-          format === "jpeg"
-            ? await toJpeg(node, {
-                ...options,
-                quality: JPEG_QUALITY,
-                backgroundColor: solidFallback(pageBg),
-              })
-            : await toPng(node, options);
-        // Safety net: repaint the page background under the capture (solid or
-        // gradient) so it can never be lost by the DOM capture.
         shots.push(
-          await compositeWithBackground(raw, pageBg, canvasW, canvasH, EXPORT_PIXEL_RATIO, format),
+          await captureSlideNode(node, {
+            width: canvasW,
+            height: canvasH,
+            pixelRatio,
+            format,
+            bgColor: pages[i].bgColor,
+            fontEmbedCSS,
+          }),
         );
       } finally {
         delete node.dataset.exporting;
@@ -218,76 +289,65 @@ async function captureAllPages(
 }
 
 export async function exportJPG(name: string) {
-  const { canvasW, canvasH } = useEditor.getState();
+  const { canvasW, canvasH, pages, currentIndex, designName } = useEditor.getState();
   useEditor.getState().select(null);
+  const page = pages[currentIndex];
+  const deckFonts = page ? collectDeckFontFamilies([page]) : [];
+  await ensureFontsForPages(deckFonts.map((f) => ({ elements: [{ fontFamily: f }] })));
   await wait(120);
   await waitForExportReady();
   const node = document.getElementById("canvas-export");
   if (!node) return;
-  const st = useEditor.getState();
-  const pageBg = st.pages[st.currentIndex]?.bgColor;
+  const fontEmbedCSS = await buildEmbeddedFontCSS(page ? [page] : [], deckFonts);
+  const pixelRatio = computePixelRatio(canvasW, canvasH, 2, 3840);
   node.dataset.exporting = "true";
-  let raw: string;
+  let dataUrl: string;
   try {
-    raw = await toJpeg(node, {
+    dataUrl = await captureSlideNode(node, {
       width: canvasW,
       height: canvasH,
-      pixelRatio: EXPORT_PIXEL_RATIO,
-      cacheBust: true,
-      quality: JPEG_QUALITY,
-      backgroundColor: solidFallback(pageBg),
-      style: { transform: "none", left: "0", top: "0", margin: "0", border: "0" },
+      pixelRatio,
+      format: "jpeg",
+      bgColor: page?.bgColor,
+      fontEmbedCSS,
     });
   } finally {
     delete node.dataset.exporting;
   }
-  const dataUrl = await compositeWithBackground(
-    raw,
-    pageBg,
-    canvasW,
-    canvasH,
-    EXPORT_PIXEL_RATIO,
-    "jpeg",
-  );
   const link = document.createElement("a");
-  link.download = `${name || "positron"}-${Date.now()}.jpg`;
+  link.download = `${sanitizeFilename(name || designName)}-${Date.now()}.jpg`;
   link.href = dataUrl;
   link.click();
 }
 
 export async function exportPNG(name: string) {
-  const { canvasW, canvasH } = useEditor.getState();
+  const { canvasW, canvasH, pages, currentIndex, designName } = useEditor.getState();
   useEditor.getState().select(null);
+  const page = pages[currentIndex];
+  const deckFonts = page ? collectDeckFontFamilies([page]) : [];
+  await ensureFontsForPages(deckFonts.map((f) => ({ elements: [{ fontFamily: f }] })));
   await wait(80);
   await waitForExportReady();
   const node = document.getElementById("canvas-export");
   if (!node) return;
-  const st = useEditor.getState();
-  const pageBg = st.pages[st.currentIndex]?.bgColor;
+  const fontEmbedCSS = await buildEmbeddedFontCSS(page ? [page] : [], deckFonts);
+  const pixelRatio = computePixelRatio(canvasW, canvasH, 2, 3840);
   node.dataset.exporting = "true";
-  let raw: string;
+  let dataUrl: string;
   try {
-    raw = await toPng(node, {
+    dataUrl = await captureSlideNode(node, {
       width: canvasW,
       height: canvasH,
-      pixelRatio: EXPORT_PIXEL_RATIO,
-      cacheBust: true,
-      backgroundColor: solidFallback(pageBg),
-      style: { transform: "none", left: "0", top: "0", margin: "0", border: "0" },
+      pixelRatio,
+      format: "png",
+      bgColor: page?.bgColor,
+      fontEmbedCSS,
     });
   } finally {
     delete node.dataset.exporting;
   }
-  const dataUrl = await compositeWithBackground(
-    raw,
-    pageBg,
-    canvasW,
-    canvasH,
-    EXPORT_PIXEL_RATIO,
-    "png",
-  );
   const link = document.createElement("a");
-  link.download = `${name || "positron"}-${Date.now()}.png`;
+  link.download = `${sanitizeFilename(name || designName)}-${Date.now()}.png`;
   link.href = dataUrl;
   link.click();
 }
@@ -330,12 +390,21 @@ export async function exportPDF(
     }
     if (texts.length > 0) {
       try {
+        pdf.setFont("helvetica", "normal");
         pdf.setTextColor(0, 0, 0);
         pdf.setFontSize(8);
-        pdf.text(texts.join("\n").slice(0, 4000), 8, canvasH - 8, {
-          renderingMode: "invisible",
-          maxWidth: canvasW - 16,
-        });
+        pdf.text(
+          texts
+            .join("\n")
+            .replace(/\p{Cc}/gu, " ")
+            .slice(0, 4000),
+          8,
+          canvasH - 8,
+          {
+            renderingMode: "invisible",
+            maxWidth: canvasW - 16,
+          },
+        );
       } catch {
         // Skip text-layer errors so special glyphs never abort the download.
       }
@@ -736,18 +805,20 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 export async function exportGIF(
   name: string,
-  onProgress?: (msg: string) => void,
+  onProgress?: (current: number, total: number) => void,
 ): Promise<{ ext: "gif" }> {
   const { GIFEncoder, quantize, applyPalette } = await import("gifenc");
   const state = useEditor.getState();
-  const { pages, canvasW, canvasH } = state;
+  const { pages, canvasW, canvasH, designName } = state;
   if (pages.length === 0) throw new Error("No pages");
 
-  onProgress?.("rendering pages…");
-  const shots = await captureAllPages();
+  // Capture at <= 1600px longest side since GIF frames are downscaled to <= 1280px.
+  const shots = await captureAllPages("png", onProgress, {
+    desiredPixelRatio: 1.5,
+    maxDimension: 1600,
+  });
   if (shots.length === 0) throw new Error("Capture failed");
 
-  onProgress?.("loading frames…");
   const images = await Promise.all(shots.map(loadImage));
 
   const MAX = 1280;
@@ -763,7 +834,8 @@ export async function exportGIF(
 
   const enc = GIFEncoder();
   for (let i = 0; i < images.length; i++) {
-    onProgress?.(`encoding ${i + 1}/${images.length}…`);
+    onProgress?.(i + 1, images.length);
+    ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = solidFallback(pages[i].bgColor);
     ctx.fillRect(0, 0, W, H);
     ctx.drawImage(images[i], 0, 0, W, H);
@@ -778,7 +850,6 @@ export async function exportGIF(
   }
   enc.finish();
 
-  onProgress?.("saving…");
   const bytes = enc.bytes();
   const buf = new Uint8Array(bytes.length);
   buf.set(bytes);
@@ -786,7 +857,7 @@ export async function exportGIF(
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${name || "positron"}-${Date.now()}.gif`;
+  a.download = `${sanitizeFilename(name || designName)}-${Date.now()}.gif`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 

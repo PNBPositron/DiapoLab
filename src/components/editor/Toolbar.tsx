@@ -8,7 +8,6 @@ import {
   Redo2,
   Trash2,
   Download,
-  FileDown,
   Save,
   LogOut,
   FilePlus,
@@ -233,7 +232,7 @@ export function Toolbar() {
       } else if (kind === "pptx") await exportPPTX(n);
       else if (kind === "markdown") exportMarkdown(n);
       else if (kind === "json") await exportJSON(n);
-      else await exportGIF(n);
+      else await exportGIF(n, (current, total) => setExportProgress({ current, total }));
       toast.success(`Exported .${kind.toUpperCase()}`);
     } catch (e) {
       console.error(e);
@@ -558,39 +557,30 @@ export function Toolbar() {
             </Link>
           )}
 
-          {/* Direct Export to PDF split button + other formats dropdown */}
-          <div className="relative flex items-center" ref={exportRef}>
-            <button
-              type="button"
-              onClick={() => void runExport("pdf")}
-              disabled={!!exporting}
-              title="Export to PDF (all slides)"
-              className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-l-md border border-slate-200 bg-white pl-3 pr-2.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-60"
-            >
-              {exporting ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" strokeWidth={2} />
-              ) : (
-                <FileDown className="h-3.5 w-3.5 text-slate-500" strokeWidth={2} />
-              )}
-              <span>
-                {exporting
-                  ? exporting === "pdf" && exportProgress
-                    ? `PDF ${exportProgress.current}/${exportProgress.total}`
-                    : `${exporting.toUpperCase()}…`
-                  : "Export PDF"}
-              </span>
-            </button>
+          {/* Export dropdown (undirect: opens format menu first) */}
+          <div className="relative" ref={exportRef}>
             <button
               type="button"
               onClick={() => setExportOpen((v) => !v)}
               disabled={!!exporting}
-              aria-label="More export formats"
+              aria-label="Export presentation"
               aria-expanded={exportOpen}
-              title="More export formats"
-              className="flex h-8 items-center justify-center rounded-r-md border border-l-0 border-slate-200 bg-white px-1.5 text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-60"
+              className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-60"
             >
+              {exporting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" strokeWidth={2} />
+              ) : (
+                <Download className="h-3.5 w-3.5 text-slate-500" strokeWidth={2} />
+              )}
+              <span>
+                {exporting
+                  ? exportProgress
+                    ? `${exporting.toUpperCase()} ${exportProgress.current}/${exportProgress.total}`
+                    : `${exporting.toUpperCase()}…`
+                  : "Export"}
+              </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-150 ${exportOpen ? "rotate-180" : ""}`}
+                className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${exportOpen ? "rotate-180" : ""}`}
                 strokeWidth={2}
               />
             </button>
@@ -603,7 +593,8 @@ export function Toolbar() {
                 {(["pdf", "pptx", "png", "jpg", "markdown", "json", "gif"] as const).map((k) => (
                   <button
                     key={k}
-                    onClick={() => runExport(k)}
+                    type="button"
+                    onClick={() => void runExport(k)}
                     className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs text-slate-700 transition-colors hover:bg-slate-100"
                   >
                     <span className="flex items-center gap-2 font-semibold text-slate-800">

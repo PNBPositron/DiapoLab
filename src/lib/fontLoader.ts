@@ -85,6 +85,7 @@ function injectStylesheet(family: string): Promise<void> {
   return new Promise((resolve) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
+    link.crossOrigin = "anonymous";
     link.onload = () => resolve();
     link.onerror = () => resolve();
     // Request the family without weights so single-weight Google families remain valid.
@@ -118,7 +119,10 @@ export async function ensureFontFamily(family?: string | null) {
   try {
     await Promise.allSettled([
       document.fonts.load(`400 16px "${name}"`),
+      document.fonts.load(`500 16px "${name}"`),
+      document.fonts.load(`600 16px "${name}"`),
       document.fonts.load(`700 16px "${name}"`),
+      document.fonts.load(`800 16px "${name}"`),
       document.fonts.load(`900 16px "${name}"`),
     ]);
     loadedFonts.add(key);
@@ -142,4 +146,183 @@ export async function ensureFontsForPages(
     }
   }
   await Promise.allSettled([...families].map((f) => ensureFontFamily(f)));
+}
+
+// ── Self-contained @font-face embedding for Firefox-safe SVG/PDF/GIF export ──
+
+const embeddedFamilyCssCache = new Map<string, string>();
+const fontBinaryDataUrlCache = new Map<string, Promise<string | null>>();
+
+function encodeFamilyParam(family: string): string {
+  return encodeURIComponent(family).replace(/%20/g, "+");
+}
+
+function arrayBufferToDataUrl(buffer: ArrayBuffer, mimeType: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+    reader.onerror = () => reject(reader.error ?? new Error("Failed to encode font binary"));
+    reader.readAsDataURL(new Blob([buffer], { type: mimeType }));
+  });
+}
+
+function fetchFontAsDataUrl(url: string): Promise<string | null> {
+  const existing = fontBinaryDataUrlCache.get(url);
+  if (existing) return existing;
+  const promise = (async () => {
+    try {
+      const res = await fetch(url, { mode: "cors" });
+      if (!res.ok) return null;
+      const buf = await res.arrayBuffer();
+      const contentType =
+        res.headers.get("content-type")?.split(";")[0]?.trim() ||
+        (url.endsWith(".woff2")
+          ? "font/woff2"
+          : url.endsWith(".woff")
+            ? "font/woff"
+            : url.endsWith(".ttf")
+              ? "font/ttf"
+              : "font/woff2");
+      return await arrayBufferToDataUrl(buf, contentType);
+    } catch {
+      return null;
+    }
+  })();
+  fontBinaryDataUrlCache.set(url, promise);
+  return promise;
+}
+
+async function fetchGoogleFontCss(family: string): Promise<string | null> {
+  const enc = encodeFamilyParam(family);
+  const candidates = [
+    `https://fonts.googleapis.com/css2?family=${enc}:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap`,
+    `https://fonts.googleapis.com/css2?family=${enc}:wght@400;500;600;700;800&display=swap`,
+    `https://fonts.googleapis.com/css2?family=${enc}&display=swap`,
+  ];
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { mode: "cors" });
+      if (res.ok) {
+        const text = await res.text();
+        if (text.includes("@font-face")) return text;
+      }
+    } catch {
+      // Try next candidate
+    }
+  }
+  return null;
+}
+
+const CORE_SUBSETS = new Set([
+  "latin",
+  "latin-ext",
+  "cyrillic",
+  "cyrillic-ext",
+  "greek",
+  "vietnamese",
+]);
+
+function parseFontFaceBlocks(cssText: string): string[] {
+  const blocks: string[] = [];
+  // Capture optional preceding /* subset */ comment + @font-face { ... }
+  const re = /(?:\/\*\s*([^*]+?)\s*\*\/\s*)?(@font-face\s*\{[^}]*\})/gi;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(cssText)) !== null) {
+    const subset = match[1]?.trim().toLowerCase();
+    const block = match[2];
+    if (!subset || CORE_SUBSETS.has(subset)) {
+      blocks.push(block);
+    }
+  }
+  // If filtering dropped everything (e.g. non-Latin-only font), keep all blocks.
+  if (blocks.length === 0) {
+    const all = cssText.match(/@font-face\s*\{[^}]*\}/gi);
+    return all ?? [];
+  }
+  return blocks;
+}
+
+async function buildFamilyEmbeddedCss(family: string): Promise<string> {
+  const key = family.toLowerCase();
+  const cached = embeddedFamilyCssCache.get(key);
+  if (cached !== undefined) return cached;
+
+  // User-uploaded custom font from Brand Kit
+  const customDataUrl = customFontUrls.get(key);
+  if (customDataUrl) {
+    const safeName = family.replace(/"/g, '\\"');
+    const css = `@font-face{font-family:"${safeName}";src:url(${customDataUrl});font-display:block;}`;
+    embeddedFamilyCssCache.set(key, css);
+    return css;
+  }
+
+  const rawCss = await fetchGoogleFontCss(family);
+  if (!rawCss) {
+    embeddedFamilyCssCache.set(key, "");
+    return "";
+  }
+
+  const blocks = parseFontFaceBlocks(rawCss);
+  const inlinedBlocks = await Promise.all(
+    blocks.map(async (block) => {
+      const urlMatch = block.match(/url\(\s*["']?(https?:\/\/[^"')]+)["']?\s*\)/i);
+      if (!urlMatch) return block;
+      const remoteUrl = urlMatch[1];
+      const dataUrl = await fetchFontAsDataUrl(remoteUrl);
+      if (!dataUrl) return "";
+      // Replace remote URL and drop font-display:swap so Firefox renders the real font immediately.
+      return block
+        .replace(urlMatch[0], `url("${dataUrl}")`)
+        .replace(/font-display\s*:\s*[^;}\s]+;?/gi, "font-display:block;");
+    }),
+  );
+
+  const result = inlinedBlocks.filter(Boolean).join("\n");
+  embeddedFamilyCssCache.set(key, result);
+  return result;
+}
+
+/**
+ * Build a self-contained @font-face CSS string (with woff2 binaries inlined as
+ * data URIs) for all font families used in the given slide pages / extra list.
+ * Passing this as `{ fontEmbedCSS, skipFonts: true }` to html-to-image bypasses
+ * Firefox's cross-origin stylesheet SecurityError and ensures every Google Font
+ * renders accurately in PDF, PNG, JPG, and GIF exports.
+ */
+export async function buildEmbeddedFontCSS(
+  pages: { elements?: Array<{ fontFamily?: string }> }[] | null | undefined,
+  extraFamilies: string[] = [],
+): Promise<string> {
+  const families = new Set<string>();
+  const add = (raw?: string | null) => {
+    if (!raw) return;
+    const name = parseFirstFamily(raw);
+    if (name) families.add(name);
+  };
+
+  for (const page of pages ?? []) {
+    for (const el of page?.elements ?? []) {
+      add(el?.fontFamily);
+    }
+  }
+  for (const raw of extraFamilies) add(raw);
+
+  // Also pick up any fonts actually applied via CSS on the live canvas node.
+  if (typeof document !== "undefined") {
+    const node = document.getElementById("canvas-export");
+    if (node) {
+      node.querySelectorAll<HTMLElement>("*").forEach((el) => {
+        const inline = el.style?.fontFamily;
+        if (inline) {
+          add(inline);
+        } else if (el.textContent?.trim()) {
+          add(getComputedStyle(el).fontFamily);
+        }
+      });
+    }
+  }
+
+  if (families.size === 0) return "";
+  const chunks = await Promise.all([...families].map((f) => buildFamilyEmbeddedCss(f)));
+  return chunks.filter(Boolean).join("\n");
 }

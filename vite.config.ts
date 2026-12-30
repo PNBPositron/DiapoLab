@@ -189,6 +189,19 @@ export default (configEnv: ConfigEnv) => {
           "zustand",
           "zustand/middleware",
         ],
+        esbuildOptions: {
+          plugins: [
+            {
+              name: "externalize-cloudflare-builtins",
+              setup(build) {
+                build.onResolve({ filter: /^cloudflare:/ }, (args) => ({
+                  path: args.path,
+                  external: true,
+                }));
+              },
+            },
+          ],
+        },
       },
       // Emits the MCP server routes (POST /mcp + /.well-known/oauth-protected-resource)
       // from src/lib/mcp/index.ts at build time.
