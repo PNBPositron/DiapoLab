@@ -198,7 +198,26 @@ function RootComponent() {
     void useSettings.persist.rehydrate();
     void usePlugins.persist.rehydrate();
     if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker.register("/sw.js").catch(() => {});
+      if (import.meta.env.DEV) {
+        void navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+          .catch(() => {});
+        if ("caches" in window) {
+          void caches
+            .keys()
+            .then((keys) =>
+              Promise.all(
+                keys
+                  .filter((key) => key.startsWith("diapolab-desktop-"))
+                  .map((key) => caches.delete(key)),
+              ),
+            )
+            .catch(() => {});
+        }
+      } else {
+        void navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
     }
   }, []);
 

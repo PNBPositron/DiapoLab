@@ -48,6 +48,63 @@ function cinemaEase(t: number): number {
   return quintic * 0.72 + sine * 0.28;
 }
 
+function seededRand(seed: number): () => number {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function blendColor(baseHex: string, accentHex: string, accentMix: number): THREE.Color {
+  const base = new THREE.Color(baseHex);
+  const accent = new THREE.Color(accentHex);
+  return base.lerp(accent, accentMix);
+}
+
+/**
+ * Paints a soft photographic studio cyclorama backdrop so the background
+ * has gentle tonal falloff instead of a flat solid color.
+ */
+function paintCycloramaCanvas(
+  canvas: HTMLCanvasElement,
+  bgHex: string,
+  accentHex: string,
+  isLightBg: boolean,
+) {
+  const w = canvas.width;
+  const h = canvas.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const base = new THREE.Color(bgHex);
+  const accent = new THREE.Color(accentHex);
+  const lift = base
+    .clone()
+    .lerp(accent, isLightBg ? 0.03 : 0.05)
+    .offsetHSL(0, -0.02, isLightBg ? 0.04 : 0.075);
+  const edge = base.clone().offsetHSL(0, 0, isLightBg ? -0.055 : -0.035);
+
+  const vGrad = ctx.createLinearGradient(0, 0, 0, h);
+  vGrad.addColorStop(0, `#${edge.getHexString()}`);
+  vGrad.addColorStop(0.56, `#${base.getHexString()}`);
+  vGrad.addColorStop(1, `#${edge.getHexString()}`);
+  ctx.fillStyle = vGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Broad soft studio sweep behind the center frame
+  const radial = ctx.createRadialGradient(w * 0.5, h * 0.48, w * 0.04, w * 0.5, h * 0.5, w * 0.62);
+  const lr = Math.round(lift.r * 255);
+  const lg = Math.round(lift.g * 255);
+  const lb = Math.round(lift.b * 255);
+  radial.addColorStop(0, `rgba(${lr}, ${lg}, ${lb}, ${isLightBg ? 0.85 : 0.9})`);
+  radial.addColorStop(0.6, `rgba(${lr}, ${lg}, ${lb}, ${isLightBg ? 0.25 : 0.3})`);
+  radial.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = radial;
+  ctx.fillRect(0, 0, w, h);
+}
+
 function paintStudioFloorCanvas(
   canvas: HTMLCanvasElement,
   preset: ThreeScenePreset,
@@ -61,26 +118,40 @@ function paintStudioFloorCanvas(
   if (!ctx) return;
 
   const base = new THREE.Color(floorHex);
-  const center = base.clone().offsetHSL(0, 0, isLightBg ? 0.05 : 0.08);
+  const accent = new THREE.Color(accentHex);
+  const center = base
+    .clone()
+    .lerp(accent, 0.03)
+    .offsetHSL(0, 0, isLightBg ? 0.035 : 0.055);
   const mid = base.clone();
-  const edge = base.clone().offsetHSL(0, 0, isLightBg ? -0.05 : -0.08);
+  const edge = base.clone().offsetHSL(0, 0, isLightBg ? -0.04 : -0.045);
 
-  const grad = ctx.createRadialGradient(half, half, 16, half, half, size * 0.5);
+  const grad = ctx.createRadialGradient(half, half, 12, half, half, size * 0.5);
   grad.addColorStop(0, `#${center.getHexString()}`);
-  grad.addColorStop(0.55, `#${mid.getHexString()}`);
+  grad.addColorStop(0.58, `#${mid.getHexString()}`);
   grad.addColorStop(1, `#${edge.getHexString()}`);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  const accent = new THREE.Color(accentHex);
-  const ar = Math.round(accent.r * 255);
-  const ag = Math.round(accent.g * 255);
-  const ab = Math.round(accent.b * 255);
+  // Subtle mineral / micro-cement surface grain so the floor feels matte and physical
+  const img = ctx.getImageData(0, 0, size, size);
+  const data = img.data;
+  const rand = seededRand(preset.length * 137 + 42);
+  const grainAmp = isLightBg ? 6.5 : 5.5;
+  for (let i = 0; i < data.length; i += 4) {
+    const n = (rand() - 0.5) * grainAmp;
+    data[i] = Math.max(0, Math.min(255, data[i] + n));
+    data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n));
+    data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n));
+  }
+  ctx.putImageData(img, 0, 0);
 
+  // Whisper-quiet architectural surface seams (no glowing neon rings or HUD reticles)
+  const seamRgb = isLightBg ? "42, 44, 48" : "215, 212, 206";
   if (preset === "grid") {
-    const step = 32;
-    ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${isLightBg ? 0.24 : 0.28})`;
-    ctx.lineWidth = 1.25;
+    const step = 64;
+    ctx.strokeStyle = `rgba(${seamRgb}, ${isLightBg ? 0.085 : 0.075})`;
+    ctx.lineWidth = 1;
     for (let p = step; p < size; p += step) {
       ctx.beginPath();
       ctx.moveTo(p, 0);
@@ -92,84 +163,22 @@ function paintStudioFloorCanvas(
       ctx.lineTo(size, p);
       ctx.stroke();
     }
-    ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.45)`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(half, half, 128, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (preset === "orbit") {
-    ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${isLightBg ? 0.25 : 0.28})`;
-    ctx.lineWidth = 1.5;
-    for (const r of [84, 134, 186, 228]) {
-      ctx.beginPath();
-      ctx.arc(half, half, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    // Azimuth degree ticks
-    for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * Math.PI * 2;
-      const r0 = i % 3 === 0 ? 174 : 180;
-      const r1 = 192;
-      ctx.beginPath();
-      ctx.moveTo(half + Math.cos(a) * r0, half + Math.sin(a) * r0);
-      ctx.lineTo(half + Math.cos(a) * r1, half + Math.sin(a) * r1);
-      ctx.stroke();
-    }
-  } else if (preset === "nebula" || preset === "aurora") {
-    const glow = ctx.createRadialGradient(half, half, 8, half, half, 195);
-    glow.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0.28)`);
-    glow.addColorStop(0.55, `rgba(${ar}, ${ag}, ${ab}, 0.08)`);
-    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, size, size);
-
-    ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.22)`;
-    ctx.lineWidth = 1.4;
-    for (const r of [90, 152, 212]) {
-      ctx.beginPath();
-      ctx.arc(half, half, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
   } else if (preset === "monolith") {
-    ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${isLightBg ? 0.14 : 0.2})`;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = `rgba(${seamRgb}, ${isLightBg ? 0.08 : 0.07})`;
+    ctx.lineWidth = 1;
     for (let i = -3; i <= 3; i++) {
-      const x = half + i * 64;
+      const x = half + i * 74;
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, size);
       ctx.stroke();
     }
+  } else if (preset === "orbit") {
+    ctx.strokeStyle = `rgba(${seamRgb}, ${isLightBg ? 0.09 : 0.085})`;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(half, half, 148, 0, Math.PI * 2);
+    ctx.arc(half, half, 138, 0, Math.PI * 2);
     ctx.stroke();
-  } else if (preset === "prism") {
-    const glow = ctx.createRadialGradient(half, half, 10, half, half, 210);
-    glow.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0.16)`);
-    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, size, size);
-
-    ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.18)`;
-    ctx.lineWidth = 1.25;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(half + Math.cos(a) * 60, half + Math.sin(a) * 60);
-      ctx.lineTo(half + Math.cos(a) * 240, half + Math.sin(a) * 240);
-      ctx.stroke();
-    }
-  } else {
-    // Studio / Minimal / Horizon calibration rings
-    ctx.strokeStyle = isLightBg
-      ? `rgba(${ar}, ${ag}, ${ab}, 0.16)`
-      : `rgba(${ar}, ${ag}, ${ab}, 0.2)`;
-    ctx.lineWidth = 1.5;
-    for (const r of [96, 158, 218]) {
-      ctx.beginPath();
-      ctx.arc(half, half, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
   }
 }
 
@@ -180,10 +189,11 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    const grad = ctx.createRadialGradient(size / 2, size / 2, 12, size / 2, size / 2, size * 0.48);
-    grad.addColorStop(0, "rgba(2, 6, 23, 0.62)");
-    grad.addColorStop(0.45, "rgba(2, 6, 23, 0.28)");
-    grad.addColorStop(1, "rgba(2, 6, 23, 0)");
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 10, size / 2, size / 2, size * 0.49);
+    grad.addColorStop(0, "rgba(12, 13, 15, 0.46)");
+    grad.addColorStop(0.42, "rgba(12, 13, 15, 0.2)");
+    grad.addColorStop(0.76, "rgba(12, 13, 15, 0.05)");
+    grad.addColorStop(1, "rgba(12, 13, 15, 0)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
   }
@@ -230,18 +240,6 @@ function createRoundedFrameShape(
   return outer;
 }
 
-function createCornerBracketShape(arm: number, thickness: number): THREE.Shape {
-  const s = new THREE.Shape();
-  s.moveTo(0, 0);
-  s.lineTo(arm, 0);
-  s.lineTo(arm, thickness);
-  s.lineTo(thickness, thickness);
-  s.lineTo(thickness, arm);
-  s.lineTo(0, arm);
-  s.closePath();
-  return s;
-}
-
 type SlideAssembly = {
   group: THREE.Group;
   faceMaterial: THREE.MeshStandardMaterial;
@@ -253,12 +251,12 @@ type SlideAssembly = {
 };
 
 /**
- * Builds an 8-part procedural 3D slide assembly:
- *  1. Beveled metallic outer chassis (ExtrudeGeometry)
- *  2. Matte inner bezel trim (distinct roughness delta >= 0.45)
- *  3. Recessed slide display face (CanvasTexture PBR + subtle self-illumination)
- *  4. Machined rear backing plate (so 3D flips reveal finished back hardware)
- *  5-8. Four chamfered corner accent brackets
+ * Builds a clean architectural unibody display panel:
+ *  1. Slim beveled anodized outer frame (ExtrudeGeometry)
+ *  2. Matte recessed inner bezel (roughness delta >= 0.50)
+ *  3. Whisper-thin satin metallic hairline inlay trim
+ *  4. Recessed slide display face (faithful color, gentle self-illumination)
+ *  5. Machined rear backing plate + central mounting cleat for clean 3D flips
  */
 function createSlideAssembly(
   slideW: number,
@@ -270,25 +268,25 @@ function createSlideAssembly(
   const disposables: Array<{ dispose: () => void }> = [];
   const isDark = !isLightColor(config.bgColor);
 
-  const frameBorder = 0.085;
+  const frameBorder = 0.068;
   const outerW = slideW + frameBorder * 2;
   const outerH = slideH + frameBorder * 2;
 
-  // 1. Beveled anodized outer chassis
-  const outerShape = createRoundedFrameShape(outerW, outerH, 0.09, frameBorder * 0.62);
+  // 1. Slim beveled anodized outer chassis (front face at z = +0.042, inner hole half = slideW/2 + 0.026)
+  const outerShape = createRoundedFrameShape(outerW, outerH, 0.065, 0.042);
   const chassisGeo = new THREE.ExtrudeGeometry(outerShape, {
-    depth: 0.075,
+    depth: 0.06,
     bevelEnabled: true,
-    bevelThickness: 0.018,
-    bevelSize: 0.016,
+    bevelThickness: 0.012,
+    bevelSize: 0.012,
     bevelSegments: 3,
     curveSegments: 8,
   });
-  chassisGeo.translate(0, 0, -0.0375);
+  chassisGeo.translate(0, 0, -0.03);
   const chassisMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(config.frameColor),
-    metalness: 0.84,
-    roughness: 0.24,
+    metalness: 0.58,
+    roughness: 0.34,
   });
   const chassisMesh = new THREE.Mesh(chassisGeo, chassisMat);
   chassisMesh.castShadow = true;
@@ -296,52 +294,64 @@ function createSlideAssembly(
   group.add(chassisMesh);
   disposables.push(chassisGeo, chassisMat);
 
-  // 2. Matte recessed inner bezel
-  const bezelShape = createRoundedFrameShape(
-    outerW - frameBorder * 0.9,
-    outerH - frameBorder * 0.9,
-    0.055,
-    frameBorder * 0.52,
-  );
+  // 2. Matte recessed inner bezel (front at z = +0.026, tightly frames the slide edge)
+  const bezelShape = createRoundedFrameShape(slideW + 0.064, slideH + 0.064, 0.04, 0.036);
   const bezelGeo = new THREE.ExtrudeGeometry(bezelShape, {
-    depth: 0.04,
+    depth: 0.034,
     bevelEnabled: false,
     curveSegments: 6,
   });
-  bezelGeo.translate(0, 0, -0.012);
-  const bezelColor = new THREE.Color(config.frameColor).multiplyScalar(0.38);
+  bezelGeo.translate(0, 0, -0.008);
+  const bezelColor = new THREE.Color(config.frameColor).multiplyScalar(0.42);
   const bezelMat = new THREE.MeshStandardMaterial({
     color: bezelColor,
-    metalness: 0.12,
-    roughness: 0.76,
+    metalness: 0.08,
+    roughness: 0.84,
   });
   const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
   group.add(bezelMesh);
   disposables.push(bezelGeo, bezelMat);
 
-  // 3. Recessed slide display face
+  // 3. Whisper-thin satin inlay collar visible inside the chassis bevel (front at z = +0.031)
+  const trimShape = createRoundedFrameShape(slideW + 0.032, slideH + 0.032, 0.026, 0.01);
+  const trimGeo = new THREE.ExtrudeGeometry(trimShape, {
+    depth: 0.007,
+    bevelEnabled: false,
+    curveSegments: 6,
+  });
+  trimGeo.translate(0, 0, 0.024);
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: blendColor(config.frameColor, config.accentColor, 0.34),
+    metalness: 0.72,
+    roughness: 0.3,
+  });
+  const trimMesh = new THREE.Mesh(trimGeo, trimMat);
+  group.add(trimMesh);
+  disposables.push(trimGeo, trimMat);
+
+  // 4. Recessed slide display face (at z = +0.02)
   const faceGeo = new THREE.PlaneGeometry(slideW, slideH);
   const faceMat = new THREE.MeshStandardMaterial({
     map: texture,
     emissive: 0xffffff,
     emissiveMap: texture,
-    emissiveIntensity: isDark ? 0.38 : 0.26,
-    roughness: 0.42,
-    metalness: 0.03,
+    emissiveIntensity: isDark ? 0.28 : 0.18,
+    roughness: 0.5,
+    metalness: 0.02,
   });
   const faceMesh = new THREE.Mesh(faceGeo, faceMat);
-  faceMesh.position.z = 0.022;
+  faceMesh.position.z = 0.02;
   faceMesh.receiveShadow = true;
   group.add(faceMesh);
   disposables.push(faceGeo, faceMat);
 
-  // 4. Precision rear backing slate
-  const backGeo = new THREE.BoxGeometry(slideW + 0.05, slideH + 0.05, 0.03);
-  const backColor = new THREE.Color(config.frameColor).multiplyScalar(0.68);
+  // 5. Rear machined backing slate + recessed mounting cleat
+  const backGeo = new THREE.BoxGeometry(slideW + 0.04, slideH + 0.04, 0.028);
+  const backColor = new THREE.Color(config.frameColor).multiplyScalar(0.72);
   const backMat = new THREE.MeshStandardMaterial({
     color: backColor,
-    metalness: 0.48,
-    roughness: 0.56,
+    metalness: 0.36,
+    roughness: 0.62,
   });
   const backMesh = new THREE.Mesh(backGeo, backMat);
   backMesh.position.z = -0.022;
@@ -349,35 +359,11 @@ function createSlideAssembly(
   group.add(backMesh);
   disposables.push(backGeo, backMat);
 
-  // 5-8. Four machined corner brackets
-  const bracketGeo = new THREE.ExtrudeGeometry(createCornerBracketShape(0.24, 0.042), {
-    depth: 0.026,
-    bevelEnabled: true,
-    bevelThickness: 0.008,
-    bevelSize: 0.006,
-    bevelSegments: 2,
-  });
-  const bracketMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(config.accentColor),
-    metalness: 0.86,
-    roughness: 0.2,
-  });
-  disposables.push(bracketGeo, bracketMat);
-
-  const bx = outerW / 2 + 0.012;
-  const by = outerH / 2 + 0.012;
-  const corners: Array<{ x: number; y: number; rz: number }> = [
-    { x: -bx, y: -by, rz: 0 },
-    { x: bx, y: -by, rz: Math.PI / 2 },
-    { x: bx, y: by, rz: Math.PI },
-    { x: -bx, y: by, rz: -Math.PI / 2 },
-  ];
-  for (const c of corners) {
-    const m = new THREE.Mesh(bracketGeo, bracketMat);
-    m.position.set(c.x, c.y, 0.036);
-    m.rotation.z = c.rz;
-    group.add(m);
-  }
+  const cleatGeo = new THREE.BoxGeometry(slideW * 0.28, slideH * 0.28, 0.018);
+  const cleatMesh = new THREE.Mesh(cleatGeo, bezelMat);
+  cleatMesh.position.z = -0.045;
+  group.add(cleatMesh);
+  disposables.push(cleatGeo);
 
   return {
     group,
@@ -385,7 +371,7 @@ function createSlideAssembly(
     chassisMaterial: chassisMat,
     bezelMaterial: bezelMat,
     backMaterial: backMat,
-    bracketMaterial: bracketMat,
+    bracketMaterial: trimMat,
     dispose: () => {
       for (const d of disposables) d.dispose();
     },
@@ -402,6 +388,8 @@ export class ThreeSlideStage {
   private envRenderTarget: THREE.WebGLRenderTarget;
   private outgoingTex: THREE.CanvasTexture;
   private incomingTex: THREE.CanvasTexture;
+  private bgCanvas: HTMLCanvasElement;
+  private bgTex: THREE.CanvasTexture;
   private floorCanvas: HTMLCanvasElement;
   private floorTex: THREE.CanvasTexture;
   private shadowTex: THREE.CanvasTexture;
@@ -418,7 +406,7 @@ export class ThreeSlideStage {
   private plinthMat!: THREE.MeshStandardMaterial;
   private ringMat!: THREE.MeshStandardMaterial;
 
-  // Dedicated procedural environment motifs toggled smoothly by preset
+  // Dedicated procedural architectural backdrop groups toggled by preset
   private gyroGroup!: THREE.Group;
   private gyroRings: THREE.Mesh[] = [];
   private gyroMat!: THREE.MeshStandardMaterial;
@@ -450,7 +438,7 @@ export class ThreeSlideStage {
   private incomingPanel: SlideAssembly;
   private motes: THREE.InstancedMesh;
   private moteMat: THREE.MeshStandardMaterial;
-  private moteCount = 32;
+  private moteCount = 26;
   private moteAngles: Float32Array;
   private moteRadii: Float32Array;
   private moteHeights: Float32Array;
@@ -532,7 +520,7 @@ export class ThreeSlideStage {
     this.renderer.setSize(width, height, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.1;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -544,61 +532,78 @@ export class ThreeSlideStage {
     container.appendChild(dom);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(this.sceneConfig.bgColor);
-    this.scene.fog = new THREE.FogExp2(this.sceneConfig.bgColor, isLight ? 0.042 : 0.054);
+    this.bgCanvas = document.createElement("canvas");
+    this.bgCanvas.width = 512;
+    this.bgCanvas.height = 512;
+    paintCycloramaCanvas(
+      this.bgCanvas,
+      this.sceneConfig.bgColor,
+      this.sceneConfig.accentColor,
+      isLight,
+    );
+    this.bgTex = new THREE.CanvasTexture(this.bgCanvas);
+    this.bgTex.colorSpace = THREE.SRGBColorSpace;
+    this.bgTex.needsUpdate = true;
+    this.scene.background = this.bgTex;
+    this.disposables.push(this.bgTex);
+    this.scene.fog = new THREE.FogExp2(this.sceneConfig.bgColor, isLight ? 0.032 : 0.042);
 
-    this.camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
-    this.camera.position.set(0, 0.18, 4.45);
+    this.camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 60);
+    this.camera.position.set(0, 0.16, 4.45);
     this.camera.lookAt(0, 0, 0);
 
-    // Studio IBL environment
+    // Subtle studio IBL environment
     const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
-    this.envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+    this.envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.06);
     this.scene.environment = this.envRenderTarget.texture;
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // 3-point PBR studio lighting + subtle rear accent point light
+    // Photographic softbox key + neutral hemisphere fill + restrained edge rim & sweep wash
     this.hemiLight = new THREE.HemisphereLight(
-      isLight ? 0xffffff : 0xc7d9ff,
-      isLight ? 0xcbd5e1 : 0x1e293b,
-      0.92,
+      isLight ? 0xffffff : 0xeef1f5,
+      isLight ? 0xd4cfc7 : 0x2a2c30,
+      isLight ? 0.96 : 0.8,
     );
     this.scene.add(this.hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight(0xfff4e6, 2.2);
-    this.keyLight.position.set(3.6, 5.4, 4.8);
+    this.keyLight = new THREE.DirectionalLight(0xfff6ea, isLight ? 1.7 : 1.9);
+    this.keyLight.position.set(3.8, 5.6, 5.2);
     if (!this.isSoftwareGl) {
       this.keyLight.castShadow = true;
       this.keyLight.shadow.mapSize.set(1024, 1024);
+      this.keyLight.shadow.radius = 4;
       this.keyLight.shadow.bias = -0.0005;
-      this.keyLight.shadow.normalBias = 0.02;
+      this.keyLight.shadow.normalBias = 0.025;
       this.keyLight.shadow.camera.near = 1;
       this.keyLight.shadow.camera.far = 16;
-      this.keyLight.shadow.camera.left = -4;
-      this.keyLight.shadow.camera.right = 4;
-      this.keyLight.shadow.camera.top = 3;
+      this.keyLight.shadow.camera.left = -4.5;
+      this.keyLight.shadow.camera.right = 4.5;
+      this.keyLight.shadow.camera.top = 3.5;
       this.keyLight.shadow.camera.bottom = -3;
     }
     this.scene.add(this.keyLight);
 
-    this.rimLight = new THREE.DirectionalLight(new THREE.Color(this.sceneConfig.accentColor), 1.25);
-    this.rimLight.position.set(-4.2, 2.4, -3.5);
+    this.rimLight = new THREE.DirectionalLight(
+      blendColor("#f4f3ef", this.sceneConfig.accentColor, 0.18),
+      0.72,
+    );
+    this.rimLight.position.set(-4.4, 2.8, -3.6);
     this.scene.add(this.rimLight);
 
     this.backAccentLight = new THREE.PointLight(
-      new THREE.Color(this.sceneConfig.accentColor),
-      1.8,
-      14,
-      1.4,
+      blendColor("#f5f1eb", this.sceneConfig.accentColor, 0.22),
+      isLight ? 0.5 : 0.95,
+      15,
+      1.6,
     );
-    this.backAccentLight.position.set(0, 1.4, -3.4);
+    this.backAccentLight.position.set(0, 1.5, -3.8);
     this.scene.add(this.backAccentLight);
 
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
 
-    // Grounded studio floor + contact shadow
+    // Matte architectural studio floor + soft contact shadow
     const floorY = -this.slideH * 0.64 - 0.16;
     this.floorCanvas = document.createElement("canvas");
     this.floorCanvas.width = 512;
@@ -615,11 +620,11 @@ export class ThreeSlideStage {
     this.floorTex.anisotropy = maxAniso;
     this.floorTex.needsUpdate = true;
 
-    const floorGeo = new THREE.CircleGeometry(10.5, 56);
+    const floorGeo = new THREE.CircleGeometry(12, 64);
     const floorMat = new THREE.MeshStandardMaterial({
       map: this.floorTex,
-      roughness: 0.78,
-      metalness: 0.08,
+      roughness: 0.9,
+      metalness: 0.03,
     });
     this.floorMesh = new THREE.Mesh(floorGeo, floorMat);
     this.floorMesh.rotation.x = -Math.PI / 2;
@@ -629,36 +634,36 @@ export class ThreeSlideStage {
     this.disposables.push(floorGeo, floorMat, this.floorTex);
 
     this.shadowTex = createContactShadowTexture();
-    const shadowGeo = new THREE.PlaneGeometry(this.slideW * 1.45, 2.1);
+    const shadowGeo = new THREE.PlaneGeometry(this.slideW * 1.48, 2.25);
     this.shadowMat = new THREE.MeshBasicMaterial({
       map: this.shadowTex,
       transparent: true,
       depthWrite: false,
-      opacity: isLight ? 0.34 : 0.78,
+      opacity: isLight ? 0.28 : 0.62,
     });
     this.shadowMesh = new THREE.Mesh(shadowGeo, this.shadowMat);
     this.shadowMesh.rotation.x = -Math.PI / 2;
-    this.shadowMesh.position.y = floorY + 0.005;
+    this.shadowMesh.position.y = floorY + 0.004;
     this.scene.add(this.shadowMesh);
     this.disposables.push(shadowGeo, this.shadowMat, this.shadowTex);
 
-    // Lathe-turned studio pedestal ring beneath the floating slides
-    this.pedestalGroup = this.buildPedestal(floorY + 0.01, this.sceneConfig);
+    // Matte stone exhibition plinth beneath the floating slides
+    this.pedestalGroup = this.buildPedestal(floorY + 0.008, this.sceneConfig);
     this.scene.add(this.pedestalGroup);
 
-    // Build all procedural 3D architectural / atmospheric scene prop groups
+    // Build grounded procedural architectural backdrop groups
     this.buildGyroGroup(this.sceneConfig);
     this.buildCyberPylons(floorY, this.sceneConfig);
     this.buildMonoliths(floorY, this.sceneConfig);
     this.buildSunsetDunes(floorY, this.sceneConfig);
-    this.buildAuroraRibbons(this.sceneConfig);
-    this.buildPrismCrystals(this.sceneConfig);
+    this.buildAuroraRibbons(floorY, this.sceneConfig);
+    this.buildPrismCrystals(floorY, this.sceneConfig);
 
     // Slide CanvasTextures
     this.outgoingTex = this.makeSlideTexture(outgoingCanvas, maxAniso);
     this.incomingTex = this.makeSlideTexture(incomingCanvas, maxAniso);
 
-    // Stage Rig & composite 8-part slide assemblies
+    // Stage Rig & clean unibody slide assemblies
     this.stageRig = new THREE.Group();
     this.scene.add(this.stageRig);
 
@@ -676,14 +681,15 @@ export class ThreeSlideStage {
     );
     this.stageRig.add(this.outgoingPanel.group, this.incomingPanel.group);
 
-    // Instanced floating calibration prisms
-    const moteGeo = new THREE.OctahedronGeometry(0.038, 0);
+    // Subtle matte ambient dust motes (zero glowing octahedron shards)
+    const moteGeo = new THREE.SphereGeometry(0.014, 6, 4);
     this.moteMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(this.sceneConfig.accentColor),
-      metalness: 0.85,
-      roughness: 0.22,
-      emissive: new THREE.Color(this.sceneConfig.accentColor),
-      emissiveIntensity: 0.35,
+      color: blendColor(isLight ? "#6e6b65" : "#d8d3c9", this.sceneConfig.accentColor, 0.2),
+      metalness: 0.05,
+      roughness: 0.92,
+      transparent: true,
+      opacity: isLight ? 0.22 : 0.28,
+      depthWrite: false,
     });
     this.motes = new THREE.InstancedMesh(moteGeo, this.moteMat, this.moteCount);
     this.motes.frustumCulled = false;
@@ -691,11 +697,12 @@ export class ThreeSlideStage {
     this.moteRadii = new Float32Array(this.moteCount);
     this.moteHeights = new Float32Array(this.moteCount);
     this.moteSpeeds = new Float32Array(this.moteCount);
+    const moteRand = seededRand(907);
     for (let i = 0; i < this.moteCount; i++) {
-      this.moteAngles[i] = (i / this.moteCount) * Math.PI * 2;
-      this.moteRadii[i] = 2.55 + (i % 5) * 0.38;
-      this.moteHeights[i] = ((i % 7) - 3) * 0.36;
-      this.moteSpeeds[i] = 0.22 + (i % 4) * 0.09;
+      this.moteAngles[i] = moteRand() * Math.PI * 2;
+      this.moteRadii[i] = 2.6 + moteRand() * 1.9;
+      this.moteHeights[i] = (moteRand() - 0.5) * 2.2;
+      this.moteSpeeds[i] = 0.05 + moteRand() * 0.055;
     }
     this.updateMotes(0);
     this.motes.computeBoundingSphere();
@@ -729,34 +736,33 @@ export class ThreeSlideStage {
     const isLight = isLightColor(config.bgColor);
     const pts = [
       new THREE.Vector2(0.01, 0),
-      new THREE.Vector2(1.42, 0),
-      new THREE.Vector2(1.36, 0.045),
-      new THREE.Vector2(1.12, 0.06),
-      new THREE.Vector2(1.06, 0.09),
-      new THREE.Vector2(0.01, 0.09),
+      new THREE.Vector2(1.48, 0),
+      new THREE.Vector2(1.45, 0.036),
+      new THREE.Vector2(1.22, 0.04),
+      new THREE.Vector2(1.19, 0.072),
+      new THREE.Vector2(0.01, 0.072),
     ];
-    const plinthGeo = new THREE.LatheGeometry(pts, 48);
+    const plinthGeo = new THREE.LatheGeometry(pts, 64);
     this.plinthMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.floorColor).offsetHSL(0, 0, isLight ? -0.05 : 0.06),
-      metalness: 0.42,
-      roughness: 0.62,
+      color: new THREE.Color(config.floorColor).offsetHSL(0, 0, isLight ? -0.04 : 0.045),
+      metalness: 0.04,
+      roughness: 0.88,
     });
     const plinth = new THREE.Mesh(plinthGeo, this.plinthMat);
     plinth.position.y = yBase;
     plinth.receiveShadow = true;
     group.add(plinth);
 
-    const ringGeo = new THREE.TorusGeometry(1.18, 0.012, 12, 64);
+    // Restrained non-emissive satin metal collar
+    const ringGeo = new THREE.TorusGeometry(1.22, 0.006, 12, 80);
     this.ringMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.accentColor),
-      metalness: 0.88,
-      roughness: 0.2,
-      emissive: new THREE.Color(config.accentColor),
-      emissiveIntensity: isLight ? 0.28 : 0.55,
+      color: blendColor(config.frameColor, config.accentColor, 0.42),
+      metalness: 0.78,
+      roughness: 0.34,
     });
     const ring = new THREE.Mesh(ringGeo, this.ringMat);
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = yBase + 0.075;
+    ring.position.y = yBase + 0.058;
     group.add(ring);
 
     this.disposables.push(plinthGeo, this.plinthMat, ringGeo, this.ringMat);
@@ -765,23 +771,21 @@ export class ThreeSlideStage {
 
   private buildGyroGroup(config: ThreeSceneConfig) {
     this.gyroGroup = new THREE.Group();
-    this.gyroGroup.position.set(0, 0.05, -0.6);
+    this.gyroGroup.position.set(0, 0.08, -1.25);
     this.gyroMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.accentColor),
-      metalness: 0.88,
-      roughness: 0.18,
-      emissive: new THREE.Color(config.accentColor),
-      emissiveIntensity: 0.32,
+      color: blendColor(config.frameColor, config.accentColor, 0.48),
+      metalness: 0.82,
+      roughness: 0.34,
     });
     this.disposables.push(this.gyroMat);
 
     const specs = [
-      { r: 2.85, tube: 0.015, rx: Math.PI * 0.38, ry: 0.2 },
-      { r: 3.35, tube: 0.018, rx: -Math.PI * 0.28, ry: -0.35 },
-      { r: 3.9, tube: 0.014, rx: Math.PI * 0.48, ry: 0.55 },
+      { r: 2.95, tube: 0.008, rx: Math.PI * 0.42, ry: 0.22 },
+      { r: 3.45, tube: 0.01, rx: -Math.PI * 0.26, ry: -0.32 },
+      { r: 4.0, tube: 0.007, rx: Math.PI * 0.5, ry: 0.48 },
     ];
     for (const s of specs) {
-      const geo = new THREE.TorusGeometry(s.r, s.tube, 14, 96);
+      const geo = new THREE.TorusGeometry(s.r, s.tube, 14, 108);
       const mesh = new THREE.Mesh(geo, this.gyroMat);
       mesh.rotation.set(s.rx, s.ry, 0);
       this.gyroRings.push(mesh);
@@ -792,34 +796,35 @@ export class ThreeSlideStage {
   }
 
   private buildCyberPylons(floorY: number, config: ThreeSceneConfig) {
+    // Fluted matte architectural columns grounded flush on the floor (no neon caps)
     this.pylonGroup = new THREE.Group();
-    const count = 10;
-    const bodyGeo = new THREE.CylinderGeometry(0.11, 0.15, 1.5, 6);
-    const capGeo = new THREE.CylinderGeometry(0.125, 0.125, 0.07, 6);
+    const count = 8;
+    const bodyGeo = new THREE.CylinderGeometry(0.14, 0.16, 2.8, 12);
+    const capGeo = new THREE.CylinderGeometry(0.165, 0.165, 0.08, 12);
     this.pylonBodyMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.frameColor).multiplyScalar(0.65),
-      metalness: 0.68,
-      roughness: 0.36,
+      color: blendColor(config.floorColor, config.frameColor, 0.35),
+      metalness: 0.04,
+      roughness: 0.88,
     });
     this.pylonCapMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.accentColor),
-      metalness: 0.85,
-      roughness: 0.18,
-      emissive: new THREE.Color(config.accentColor),
-      emissiveIntensity: 0.72,
+      color: blendColor(config.frameColor, config.accentColor, 0.28),
+      metalness: 0.42,
+      roughness: 0.52,
     });
     this.pylonMesh = new THREE.InstancedMesh(bodyGeo, this.pylonBodyMat, count);
     this.pylonCapMesh = new THREE.InstancedMesh(capGeo, this.pylonCapMat, count);
     this.pylonMesh.frustumCulled = false;
     this.pylonCapMesh.frustumCulled = false;
+    this.pylonMesh.castShadow = !this.isSoftwareGl;
+    this.pylonMesh.receiveShadow = true;
 
     for (let i = 0; i < count; i++) {
-      const angle = Math.PI + (i / (count - 1) - 0.5) * Math.PI * 1.15;
-      const radius = 4.35 + (i % 2) * 0.65;
-      const scaleH = 0.65 + (i % 3) * 0.38;
+      const angle = Math.PI + (i / (count - 1) - 0.5) * Math.PI * 0.92;
+      const radius = 5.15;
+      const scaleH = 0.85 + (i % 2) * 0.18;
       const x = Math.sin(angle) * radius;
-      const z = Math.cos(angle) * radius - 0.5;
-      const h = 1.5 * scaleH;
+      const z = Math.cos(angle) * radius - 0.9;
+      const h = 2.8 * scaleH;
 
       _dummy.position.set(x, floorY + h / 2, z);
       _dummy.rotation.set(0, angle, 0);
@@ -840,170 +845,154 @@ export class ThreeSlideStage {
   }
 
   private buildMonoliths(floorY: number, config: ThreeSceneConfig) {
+    // Flanking stepped stone gallery piers (no neon light strips)
     this.monolithGroup = new THREE.Group();
-    const pillarGeo = new THREE.BoxGeometry(0.36, 3.1, 0.44);
-    const stripGeo = new THREE.BoxGeometry(0.032, 2.75, 0.04);
+    const pillarGeo = new THREE.BoxGeometry(0.46, 3.25, 0.52);
+    const baseGeo = new THREE.BoxGeometry(0.62, 0.16, 0.68);
     this.monolithBodyMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.frameColor).multiplyScalar(0.5),
-      metalness: 0.25,
-      roughness: 0.72,
+      color: new THREE.Color(config.frameColor).multiplyScalar(0.64),
+      metalness: 0.05,
+      roughness: 0.88,
     });
     this.monolithStripMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.accentColor),
-      metalness: 0.85,
-      roughness: 0.16,
-      emissive: new THREE.Color(config.accentColor),
-      emissiveIntensity: 0.78,
+      color: blendColor(config.floorColor, config.accentColor, 0.25),
+      metalness: 0.22,
+      roughness: 0.72,
     });
 
     const placements = [
-      { x: -3.15, z: -2.15, ry: 0.28, sy: 0.92 },
-      { x: -4.15, z: -3.35, ry: 0.42, sy: 1.12 },
-      { x: -5.1, z: -4.6, ry: 0.52, sy: 0.85 },
-      { x: 3.15, z: -2.15, ry: -0.28, sy: 0.92 },
-      { x: 4.15, z: -3.35, ry: -0.42, sy: 1.12 },
-      { x: 5.1, z: -4.6, ry: -0.52, sy: 0.85 },
+      { x: -3.25, z: -2.4, ry: 0.24, sy: 0.88 },
+      { x: -4.45, z: -3.75, ry: 0.36, sy: 1.08 },
+      { x: 3.25, z: -2.4, ry: -0.24, sy: 0.88 },
+      { x: 4.45, z: -3.75, ry: -0.36, sy: 1.08 },
     ];
     for (const p of placements) {
       const col = new THREE.Group();
+      const base = new THREE.Mesh(baseGeo, this.monolithStripMat);
+      base.position.y = 0.08;
+      base.receiveShadow = true;
+      col.add(base);
+
+      const h = 3.25 * p.sy;
       const body = new THREE.Mesh(pillarGeo, this.monolithBodyMat);
-      body.castShadow = true;
+      body.scale.set(1, p.sy, 1);
+      body.position.y = 0.16 + h / 2;
+      body.castShadow = !this.isSoftwareGl;
       body.receiveShadow = true;
       col.add(body);
 
-      const strip = new THREE.Mesh(stripGeo, this.monolithStripMat);
-      strip.position.set(p.x < 0 ? 0.175 : -0.175, 0, 0.21);
-      col.add(strip);
-
-      const totalH = 3.1 * p.sy;
-      col.scale.set(1, p.sy, 1);
-      col.position.set(p.x, floorY + totalH / 2, p.z);
+      col.position.set(p.x, floorY, p.z);
       col.rotation.y = p.ry;
       this.monolithGroup.add(col);
     }
     this.scene.add(this.monolithGroup);
-    this.disposables.push(pillarGeo, stripGeo, this.monolithBodyMat, this.monolithStripMat);
+    this.disposables.push(pillarGeo, baseGeo, this.monolithBodyMat, this.monolithStripMat);
   }
 
   private buildSunsetDunes(floorY: number, config: ThreeSceneConfig) {
+    // Smooth curved plaster cyclorama wall + quiet brushed-metal backdrop arch
     this.dunesGroup = new THREE.Group();
 
-    // Sculpted perimeter ridge topography using displaced RingGeometry
-    const ridgeGeo = new THREE.RingGeometry(3.4, 9.6, 72, 12);
-    ridgeGeo.rotateX(-Math.PI / 2);
-    const pos = ridgeGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const dist = Math.hypot(x, z);
-      const t = Math.max(0, (dist - 3.4) / 6.2);
-      const ridge =
-        (Math.sin(x * 0.85 + z * 0.45) * 0.55 + Math.cos(z * 0.95 - x * 0.35) * 0.45 + 0.7) *
-        t *
-        1.15;
-      // Keep the front view corridor lower so camera never gets obstructed
-      const frontFade = z > 1.0 ? Math.max(0.1, 1 - (z - 1.0) * 0.3) : 1;
-      pos.setY(i, ridge * frontFade);
-    }
-    ridgeGeo.computeVertexNormals();
-
+    const wallGeo = new THREE.CylinderGeometry(
+      6.8,
+      6.8,
+      5.2,
+      64,
+      1,
+      true,
+      Math.PI * 0.62,
+      Math.PI * 0.76,
+    );
     this.dunesMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.floorColor),
-      metalness: 0.12,
-      roughness: 0.86,
-      flatShading: true,
+      color: new THREE.Color(config.floorColor).offsetHSL(0, 0, 0.025),
+      metalness: 0.02,
+      roughness: 0.94,
+      side: THREE.BackSide,
     });
-    const ridgeMesh = new THREE.Mesh(ridgeGeo, this.dunesMat);
-    ridgeMesh.position.y = floorY + 0.01;
-    ridgeMesh.receiveShadow = true;
-    this.dunesGroup.add(ridgeMesh);
+    const wallMesh = new THREE.Mesh(wallGeo, this.dunesMat);
+    wallMesh.position.set(0, floorY + 2.55, 0.35);
+    wallMesh.receiveShadow = true;
+    this.dunesGroup.add(wallMesh);
 
-    // Warm horizon solar halo behind the slide
-    const haloGeo = new THREE.TorusGeometry(2.85, 0.032, 14, 72, Math.PI * 1.15);
+    const haloGeo = new THREE.TorusGeometry(2.95, 0.022, 16, 96, Math.PI * 1.06);
     this.horizonHaloMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.accentColor),
-      metalness: 0.7,
-      roughness: 0.25,
-      emissive: new THREE.Color(config.accentColor),
-      emissiveIntensity: 0.85,
+      color: blendColor(config.frameColor, config.accentColor, 0.58),
+      metalness: 0.84,
+      roughness: 0.3,
     });
     const haloMesh = new THREE.Mesh(haloGeo, this.horizonHaloMat);
-    haloMesh.position.set(0, floorY + 0.15, -3.5);
-    haloMesh.rotation.z = -Math.PI * 0.075;
+    haloMesh.position.set(0, floorY + 0.08, -3.9);
+    haloMesh.rotation.z = -Math.PI * 0.03;
     this.dunesGroup.add(haloMesh);
 
     this.scene.add(this.dunesGroup);
-    this.disposables.push(ridgeGeo, haloGeo, this.dunesMat, this.horizonHaloMat);
+    this.disposables.push(wallGeo, haloGeo, this.dunesMat, this.horizonHaloMat);
   }
 
-  private buildAuroraRibbons(config: ThreeSceneConfig) {
+  private buildAuroraRibbons(floorY: number, config: ThreeSceneConfig) {
+    // Tall architectural frosted-glass scrim fins standing behind the stage
     this.auroraGroup = new THREE.Group();
     this.auroraMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.accentColor),
-      emissive: new THREE.Color(config.accentColor),
-      emissiveIntensity: 0.82,
-      roughness: 0.35,
-      metalness: 0.1,
+      color: blendColor("#f4f7f8", config.accentColor, 0.24),
+      roughness: 0.42,
+      metalness: 0.08,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.24,
       depthWrite: false,
+      side: THREE.DoubleSide,
     });
     this.disposables.push(this.auroraMat);
 
-    const curves = [
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-5.2, 1.4, -4.6),
-        new THREE.Vector3(-2.1, 2.3, -4.1),
-        new THREE.Vector3(1.5, 1.85, -3.8),
-        new THREE.Vector3(5.0, 2.55, -4.7),
-      ]),
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-4.6, 2.2, -5.2),
-        new THREE.Vector3(-1.0, 1.55, -4.7),
-        new THREE.Vector3(2.2, 2.35, -4.4),
-        new THREE.Vector3(5.3, 1.7, -5.3),
-      ]),
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-3.8, 0.85, -4.3),
-        new THREE.Vector3(0.0, 1.45, -4.8),
-        new THREE.Vector3(3.8, 1.0, -4.3),
-      ]),
-    ];
+    const finGeo = new THREE.BoxGeometry(0.95, 4.4, 0.05);
+    this.disposables.push(finGeo);
 
-    for (const c of curves) {
-      const geo = new THREE.TubeGeometry(c, 56, 0.11, 10, false);
-      const mesh = new THREE.Mesh(geo, this.auroraMat);
-      mesh.scale.set(1, 2.1, 0.35);
+    const finConfigs = [
+      { x: -3.55, z: -3.6, ry: 0.32, hScale: 0.92 },
+      { x: -1.85, z: -4.25, ry: 0.16, hScale: 1.06 },
+      { x: 0.0, z: -4.6, ry: 0, hScale: 1.12 },
+      { x: 1.85, z: -4.25, ry: -0.16, hScale: 1.06 },
+      { x: 3.55, z: -3.6, ry: -0.32, hScale: 0.92 },
+    ];
+    for (const fc of finConfigs) {
+      const mesh = new THREE.Mesh(finGeo, this.auroraMat);
+      const h = 4.4 * fc.hScale;
+      mesh.scale.set(1, fc.hScale, 1);
+      mesh.position.set(fc.x, floorY + h / 2, fc.z);
+      mesh.rotation.y = fc.ry;
       this.auroraMeshes.push(mesh);
       this.auroraGroup.add(mesh);
-      this.disposables.push(geo);
     }
     this.scene.add(this.auroraGroup);
   }
 
-  private buildPrismCrystals(config: ThreeSceneConfig) {
+  private buildPrismCrystals(floorY: number, config: ThreeSceneConfig) {
+    // Grounded sculptural travertine / matte ceramic gallery plinth blocks
     this.crystalsGroup = new THREE.Group();
-    const crystalGeo = new THREE.OctahedronGeometry(0.28, 0);
+    const blockGeo = new THREE.BoxGeometry(0.68, 1, 0.56);
     this.crystalMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(config.accentColor),
-      metalness: 0.84,
-      roughness: 0.14,
-      emissive: new THREE.Color(config.accentColor),
-      emissiveIntensity: 0.22,
+      color: blendColor(config.floorColor, config.accentColor, 0.12),
+      metalness: 0.02,
+      roughness: 0.9,
     });
-    this.disposables.push(crystalGeo, this.crystalMat);
+    this.disposables.push(blockGeo, this.crystalMat);
 
-    const count = 10;
-    for (let i = 0; i < count; i++) {
-      const angle = Math.PI + (i / (count - 1) - 0.5) * Math.PI * 1.1;
-      const r = 3.55 + (i % 3) * 0.55;
-      const shard = new THREE.Mesh(crystalGeo, this.crystalMat);
-      shard.position.set(Math.sin(angle) * r, ((i % 4) - 1.5) * 0.42, Math.cos(angle) * r - 0.7);
-      const s = 0.65 + (i % 3) * 0.25;
-      shard.scale.set(s * 0.65, s * 1.85, s * 0.65);
-      shard.rotation.set((i % 3) * 0.25, angle, ((i % 2) - 0.5) * 0.35);
-      this.crystalShards.push(shard);
-      this.crystalsGroup.add(shard);
+    const blocks = [
+      { x: -3.55, z: -2.6, sx: 1.0, sy: 1.45, sz: 1.0, ry: 0.12 },
+      { x: -2.65, z: -3.45, sx: 1.25, sy: 2.35, sz: 0.95, ry: -0.06 },
+      { x: -1.4, z: -4.05, sx: 1.4, sy: 1.05, sz: 1.1, ry: 0.04 },
+      { x: 1.65, z: -4.15, sx: 1.15, sy: 2.05, sz: 0.9, ry: -0.05 },
+      { x: 2.95, z: -3.25, sx: 1.35, sy: 1.25, sz: 1.05, ry: 0.08 },
+      { x: 3.85, z: -2.45, sx: 0.95, sy: 1.8, sz: 0.95, ry: -0.14 },
+    ];
+    for (const b of blocks) {
+      const mesh = new THREE.Mesh(blockGeo, this.crystalMat);
+      mesh.scale.set(b.sx, b.sy, b.sz);
+      mesh.position.set(b.x, floorY + b.sy / 2, b.z);
+      mesh.rotation.y = b.ry;
+      mesh.castShadow = !this.isSoftwareGl;
+      mesh.receiveShadow = true;
+      this.crystalShards.push(mesh);
+      this.crystalsGroup.add(mesh);
     }
     this.scene.add(this.crystalsGroup);
   }
@@ -1032,22 +1021,24 @@ export class ThreeSlideStage {
 
     this.motes.visible = cfg.showParticles;
 
-    // Color-temperature tuning per preset
+    // Subtle photographic color-temperature tuning per preset
     if (preset === "horizon") {
-      this.keyLight.color.set(0xffe1bd);
+      this.keyLight.color.set(0xfff0dc);
     } else if (preset === "aurora" || preset === "grid") {
-      this.keyLight.color.set(0xe2f6ff);
+      this.keyLight.color.set(0xf4f8fb);
     } else if (preset === "minimal" || preset === "prism") {
-      this.keyLight.color.set(0xffffff);
+      this.keyLight.color.set(0xfffdf9);
     } else {
-      this.keyLight.color.set(0xfff4e6);
+      this.keyLight.color.set(0xfff6ea);
     }
 
-    this.hemiLight.color.set(isLight ? 0xffffff : 0xc7d9ff);
-    this.hemiLight.groundColor.set(isLight ? 0xcbd5e1 : 0x1e293b);
-    this.rimLight.color.set(cfg.accentColor);
-    this.backAccentLight.color.set(cfg.accentColor);
-    this.backAccentLight.intensity = isLight ? 1.1 : 1.9;
+    this.keyLight.intensity = isLight ? 1.7 : 1.9;
+    this.hemiLight.color.set(isLight ? 0xffffff : 0xeef1f5);
+    this.hemiLight.groundColor.set(isLight ? 0xd4cfc7 : 0x2a2c30);
+    this.hemiLight.intensity = isLight ? 0.96 : 0.8;
+    this.rimLight.color.copy(blendColor("#f4f3ef", cfg.accentColor, 0.18));
+    this.backAccentLight.color.copy(blendColor("#f5f1eb", cfg.accentColor, 0.22));
+    this.backAccentLight.intensity = isLight ? 0.5 : 0.95;
   }
 
   private makeSlideTexture(canvas: HTMLCanvasElement, maxAniso: number): THREE.CanvasTexture {
@@ -1067,14 +1058,12 @@ export class ThreeSlideStage {
     const isLight = isLightColor(next.bgColor);
 
     _colorTmp.set(next.bgColor);
-    if (this.scene.background instanceof THREE.Color) {
-      this.scene.background.copy(_colorTmp);
-    } else {
-      this.scene.background = _colorTmp.clone();
-    }
+    paintCycloramaCanvas(this.bgCanvas, next.bgColor, next.accentColor, isLight);
+    this.bgTex.needsUpdate = true;
+    this.scene.background = this.bgTex;
     if (this.scene.fog instanceof THREE.FogExp2) {
       this.scene.fog.color.copy(_colorTmp);
-      this.scene.fog.density = isLight ? 0.042 : 0.054;
+      this.scene.fog.density = isLight ? 0.032 : 0.042;
     }
 
     paintStudioFloorCanvas(
@@ -1085,44 +1074,36 @@ export class ThreeSlideStage {
       isLight,
     );
     this.floorTex.needsUpdate = true;
-    this.shadowMat.opacity = isLight ? 0.34 : 0.78;
+    this.shadowMat.opacity = isLight ? 0.28 : 0.62;
 
-    this.plinthMat.color.set(next.floorColor).offsetHSL(0, 0, isLight ? -0.05 : 0.06);
-    this.ringMat.color.set(next.accentColor);
-    this.ringMat.emissive.set(next.accentColor);
-    this.ringMat.emissiveIntensity = isLight ? 0.28 : 0.55;
+    this.plinthMat.color.set(next.floorColor).offsetHSL(0, 0, isLight ? -0.04 : 0.045);
+    this.ringMat.color.copy(blendColor(next.frameColor, next.accentColor, 0.42));
 
-    // Update procedural environment materials
-    this.gyroMat.color.set(next.accentColor);
-    this.gyroMat.emissive.set(next.accentColor);
+    // Update architectural backdrop materials
+    this.gyroMat.color.copy(blendColor(next.frameColor, next.accentColor, 0.48));
 
-    this.pylonBodyMat.color.set(next.frameColor).multiplyScalar(0.65);
-    this.pylonCapMat.color.set(next.accentColor);
-    this.pylonCapMat.emissive.set(next.accentColor);
+    this.pylonBodyMat.color.copy(blendColor(next.floorColor, next.frameColor, 0.35));
+    this.pylonCapMat.color.copy(blendColor(next.frameColor, next.accentColor, 0.28));
 
-    this.monolithBodyMat.color.set(next.frameColor).multiplyScalar(0.5);
-    this.monolithStripMat.color.set(next.accentColor);
-    this.monolithStripMat.emissive.set(next.accentColor);
+    this.monolithBodyMat.color.set(next.frameColor).multiplyScalar(0.64);
+    this.monolithStripMat.color.copy(blendColor(next.floorColor, next.accentColor, 0.25));
 
-    this.dunesMat.color.set(next.floorColor);
-    this.horizonHaloMat.color.set(next.accentColor);
-    this.horizonHaloMat.emissive.set(next.accentColor);
+    this.dunesMat.color.set(next.floorColor).offsetHSL(0, 0, 0.025);
+    this.horizonHaloMat.color.copy(blendColor(next.frameColor, next.accentColor, 0.58));
 
-    this.auroraMat.color.set(next.accentColor);
-    this.auroraMat.emissive.set(next.accentColor);
+    this.auroraMat.color.copy(blendColor("#f4f7f8", next.accentColor, 0.24));
 
-    this.crystalMat.color.set(next.accentColor);
-    this.crystalMat.emissive.set(next.accentColor);
+    this.crystalMat.color.copy(blendColor(next.floorColor, next.accentColor, 0.12));
 
-    this.moteMat.color.set(next.accentColor);
-    this.moteMat.emissive.set(next.accentColor);
+    this.moteMat.color.copy(blendColor(isLight ? "#6e6b65" : "#d8d3c9", next.accentColor, 0.2));
+    this.moteMat.opacity = isLight ? 0.22 : 0.28;
 
     for (const panel of [this.outgoingPanel, this.incomingPanel]) {
       panel.chassisMaterial.color.set(next.frameColor);
-      panel.bezelMaterial.color.set(next.frameColor).multiplyScalar(0.38);
-      panel.backMaterial.color.set(next.frameColor).multiplyScalar(0.68);
-      panel.bracketMaterial.color.set(next.accentColor);
-      panel.faceMaterial.emissiveIntensity = isLight ? 0.26 : 0.38;
+      panel.bezelMaterial.color.set(next.frameColor).multiplyScalar(0.42);
+      panel.backMaterial.color.set(next.frameColor).multiplyScalar(0.72);
+      panel.bracketMaterial.color.copy(blendColor(next.frameColor, next.accentColor, 0.34));
+      panel.faceMaterial.emissiveIntensity = isLight ? 0.18 : 0.28;
     }
 
     this.applySceneVisibilityAndLighting();
@@ -1197,20 +1178,7 @@ export class ThreeSlideStage {
     if (this.gyroGroup.visible) {
       this.gyroRings.forEach((ring, idx) => {
         const dir = idx % 2 === 0 ? 1 : -1;
-        ring.rotation.z = timeSec * (0.14 + idx * 0.06) * dir;
-        ring.rotation.y += 0; // base tilt preserved
-      });
-    }
-    if (this.auroraGroup.visible) {
-      this.auroraMeshes.forEach((mesh, idx) => {
-        mesh.position.y = Math.sin(timeSec * 0.65 + idx * 1.4) * 0.14;
-        mesh.rotation.z = Math.sin(timeSec * 0.4 + idx) * 0.03;
-      });
-    }
-    if (this.crystalsGroup.visible) {
-      this.crystalShards.forEach((shard, idx) => {
-        shard.rotation.y = timeSec * (0.28 + (idx % 3) * 0.08) * (idx % 2 === 0 ? 1 : -1);
-        shard.position.y = ((idx % 4) - 1.5) * 0.42 + Math.sin(timeSec * 1.1 + idx * 0.9) * 0.09;
+        ring.rotation.z = timeSec * (0.045 + idx * 0.018) * dir;
       });
     }
   }
@@ -1221,11 +1189,11 @@ export class ThreeSlideStage {
       const angle = this.moteAngles[i] + timeSec * this.moteSpeeds[i];
       const r = this.moteRadii[i];
       const x = Math.cos(angle) * r;
-      const z = Math.sin(angle) * r * 0.72 - 0.8;
-      const y = this.moteHeights[i] + Math.sin(timeSec * 1.4 + i) * 0.08;
+      const z = Math.sin(angle) * r * 0.65 - 1.1;
+      const y = this.moteHeights[i] + Math.sin(timeSec * 0.45 + i * 1.3) * 0.06;
       _dummy.position.set(x, y, z);
-      _dummy.rotation.set(timeSec * 0.7 + i, timeSec * 0.5 + i * 0.3, 0);
-      const s = 0.75 + 0.35 * Math.sin(timeSec * 1.8 + i * 1.1);
+      _dummy.rotation.set(0, 0, 0);
+      const s = 0.72 + 0.28 * Math.sin(timeSec * 0.6 + i * 1.7);
       _dummy.scale.setScalar(s);
       _dummy.updateMatrix();
       this.motes.setMatrixAt(i, _dummy.matrix);

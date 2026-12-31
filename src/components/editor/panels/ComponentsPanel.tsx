@@ -72,7 +72,6 @@ import {
   type UiStyle,
 } from "@/store/editor";
 import { UiRender } from "../UiRender";
-import { SlideThumbnail } from "../SlideThumbnail";
 import { PanelHeader, SearchField, ChipGroup, SegmentedControl, OptionGrid } from "../ui/selectors";
 import { Dropdown } from "../ui/Dropdown";
 import {
@@ -85,7 +84,6 @@ import {
 } from "@/components/ui/dialog";
 import { ColorPicker } from "../ColorPicker";
 import { FONTS } from "./TextPanel";
-import { SLIDE_LAYOUT_PRESETS } from "@/lib/builtin-templates";
 import { usePlugins, instantiateWidget } from "@/lib/plugins";
 import {
   loadBlocks,
@@ -102,7 +100,7 @@ import {
   type SlideBlock,
 } from "@/lib/user-blocks";
 
-type PresetSection = "ui" | "charts" | "layouts" | "blocks";
+type PresetSection = "ui" | "charts" | "blocks";
 type UiCategory = "all" | "interactive" | "cards" | "interfaces";
 
 /* Pre-insert text customizer drafts (same pattern as the SmartArt panel). */
@@ -1537,19 +1535,6 @@ export function ComponentsPanel() {
     return slideBlocks.filter((b) => b.name.toLowerCase().includes(query));
   }, [slideBlocks, search]);
 
-  const filteredLayouts = useMemo(() => {
-    if (!search.trim()) return SLIDE_LAYOUT_PRESETS;
-    const query = search.toLowerCase();
-    return SLIDE_LAYOUT_PRESETS.filter(
-      (p) => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query),
-    );
-  }, [search]);
-
-  const layoutPreviews = useMemo(
-    () => filteredLayouts.map((preset) => ({ preset, previewPage: preset.build(style) })),
-    [filteredLayouts, style],
-  );
-
   const filteredElements = search.trim()
     ? ELEMENT_PRESETS.filter((e) => e.label.toLowerCase().includes(search.toLowerCase()))
     : ELEMENT_PRESETS;
@@ -1559,7 +1544,7 @@ export function ComponentsPanel() {
       <PanelHeader
         kicker="Components"
         title="Presets & widgets"
-        description="Drop ready-made UI mockups, widgets, charts and slide layouts."
+        description="Drop ready-made UI mockups, widgets, charts and saved blocks."
         icon={Blocks}
       />
       <SegmentedControl
@@ -1569,14 +1554,13 @@ export function ComponentsPanel() {
         options={[
           { value: "ui", label: "UI", icon: Blocks },
           { value: "charts", label: "Charts", icon: ChartColumn },
-          { value: "layouts", label: "Slides", icon: LayoutTemplate },
           { value: "blocks", label: "Blocks", icon: Bookmark },
         ]}
       />
       <SearchField
         value={search}
         onChange={setSearch}
-        placeholder={`Search ${section === "ui" ? "components" : section === "charts" ? "charts" : section === "layouts" ? "slide layouts" : "blocks"}...`}
+        placeholder={`Search ${section === "ui" ? "components" : section === "charts" ? "charts" : "blocks"}...`}
       />
       <div className="space-y-2">
         <div className="flex items-center justify-between">
@@ -1870,62 +1854,6 @@ export function ComponentsPanel() {
               <p className="text-[9px] leading-snug text-slate-400">
                 Import more packs from the Add-ons panel — they appear here.
               </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Styled single-slide layout presets */}
-      {section === "layouts" && (
-        <div className="flex flex-col gap-2.5 pb-6">
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-blue-600">
-              <LayoutTemplate className="size-3" /> Slide layouts ({filteredLayouts.length})
-            </span>
-            <span className="text-[10px] text-slate-400">Uses {UI_STYLE_THEMES[style].label}</span>
-          </div>
-          <div className="grid grid-cols-1 gap-2.5">
-            {layoutPreviews.map(({ preset, previewPage }) => (
-              <div
-                key={preset.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => useEditor.getState().insertPageAfter(preset.build(style))}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    useEditor.getState().insertPageAfter(preset.build(style));
-                  }
-                }}
-                className="group cursor-pointer overflow-hidden rounded-lg border border-slate-200 bg-white text-left transition-colors hover:border-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-              >
-                <div className="relative w-full overflow-hidden border-b border-slate-100 bg-slate-50">
-                  <SlideThumbnail
-                    page={previewPage}
-                    canvasW={1920}
-                    canvasH={1080}
-                    className="w-full"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center bg-slate-950/0 opacity-0 transition-opacity duration-150 group-hover:bg-slate-950/20 group-hover:opacity-100">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-900 shadow-sm">
-                      <Plus className="size-3 text-blue-600" /> Insert slide
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-2 px-3 py-2">
-                  <span className="truncate text-xs font-semibold text-slate-800">
-                    {preset.name}
-                  </span>
-                  <span className="shrink-0 text-[10px] font-medium text-slate-400">
-                    {preset.category}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-          {filteredLayouts.length === 0 && (
-            <div className="py-8 text-center text-xs text-slate-400">
-              No slide layout matches your search.
             </div>
           )}
         </div>

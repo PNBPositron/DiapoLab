@@ -264,7 +264,7 @@ export function ThreeSceneDialog({
               >
                 <span className="flex items-center gap-1.5">
                   <Shapes className="size-3.5" />
-                  Floating prisms
+                  Ambient dust
                 </span>
                 <span className="text-[10px] opacity-80">{scene.showParticles ? "On" : "Off"}</span>
               </button>
@@ -306,7 +306,7 @@ export function ThreeSceneDialog({
                         aria-hidden="true"
                       >
                         <span
-                          className="size-2.5 rounded-sm ring-2 ring-white/45"
+                          className="size-2.5 rounded-sm ring-1 ring-white/30"
                           style={{ background: preset.config.accentColor }}
                         />
                       </span>
@@ -349,7 +349,7 @@ export function ThreeSceneDialog({
                 editorDark={editorDark}
               />
               <ColorField
-                label="Accent & glow"
+                label="Accent & trim"
                 value={scene.accentColor}
                 swatches={THREE_COLOR_SWATCHES.accent}
                 onChange={(accentColor) => setThreeScene({ accentColor })}

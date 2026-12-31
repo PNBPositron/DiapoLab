@@ -1,4 +1,4 @@
-const CACHE_NAME = "diapolab-desktop-v2";
+const CACHE_NAME = "diapolab-desktop-v3";
 const STATIC_PRECACHE = [
   "/",
   "/manifest.webmanifest",
@@ -36,16 +36,20 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
-  // Never cache API calls, auth callbacks, MCP endpoints, or Vite HMR modules.
+  // Never cache API calls, auth callbacks, MCP endpoints, source files, or Vite HMR modules.
   if (
     url.origin === self.location.origin &&
-    (url.pathname.startsWith("/api/") ||
+    (url.pathname === "/sw.js" ||
+      url.pathname.startsWith("/api/") ||
       url.pathname.startsWith("/mcp") ||
       url.pathname.startsWith("/.mcp") ||
       url.pathname.startsWith("/.well-known") ||
       url.pathname.startsWith("/auth") ||
+      url.pathname.startsWith("/src/") ||
       url.pathname.startsWith("/@") ||
-      url.pathname.startsWith("/node_modules/"))
+      url.pathname.startsWith("/node_modules/") ||
+      url.searchParams.has("t") ||
+      url.searchParams.has("v"))
   ) {
     return;
   }
@@ -57,7 +61,7 @@ self.addEventListener("fetch", (event) => {
     url.origin === self.location.origin &&
     (url.pathname.startsWith("/assets/") ||
       url.pathname.startsWith("/illustrations/") ||
-      /\.(png|jpg|jpeg|svg|ico|webp|woff2?|css|js)$/i.test(url.pathname));
+      /\.(png|jpg|jpeg|svg|ico|webp|woff2?)$/i.test(url.pathname));
 
   if (isGoogleFont || isStaticAsset) {
     event.respondWith(

@@ -51,8 +51,8 @@
   --selector-ink: #000000;
   --selector-subtle: #474747;
   --selector-border: rgba(0, 0, 0, 0.08);
-  --selector-accent: #1b1b1b;
-  --selector-active: rgba(0, 0, 0, 0.055);
+  --selector-accent: #2563eb;
+  --selector-active: #eff6ff;
   --selector-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   --selector-panel-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
   --radius: 0.625rem;
@@ -71,27 +71,32 @@
   --card-foreground: var(--teal);
   --popover: var(--surface);
   --popover-foreground: var(--teal);
-  --primary: var(--teal);
+  --primary: var(--blue);
   --primary-foreground: #ffffff;
   --secondary: var(--surface-2);
   --secondary-foreground: var(--teal);
   --muted: #f1f1f1;
   --muted-foreground: var(--teal-deep);
-  --accent: rgba(0, 0, 0, 0.055);
-  --accent-foreground: var(--teal);
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
   --border: rgba(0, 0, 0, 0.08);
   --input: #d4d4d4;
-  --ring: var(--teal);
+  --ring: var(--blue);
 }
 
 /* Bind editor semantic tokens directly to Astryx Neutral inside its @scope root
-   so light-dark() values resolve live whenever Theme mode flips. */
+   so light-dark() values resolve live whenever Theme mode flips. Keep accent
+   tokens unlayered here so Tailwind's @layer theme (:root { --color-accent: var(--accent) })
+   cannot override Astryx on <html> and wash out portaled popovers. */
 [data-astryx-theme="neutral"],
 [data-astryx-theme="neutral"] [data-astryx-media] {
   --font-family-body:
     "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-family-heading:
     "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-accent: light-dark(#2563eb, #60a5fa);
+  --color-accent-muted: light-dark(#eff6ff, rgba(37, 99, 235, 0.22));
+  --color-text-accent: light-dark(#1d4ed8, #93c5fd);
   --selector-surface: var(--color-background-surface);
   --selector-muted: var(--color-background-muted);
   --selector-ink: var(--color-text-primary);
@@ -109,7 +114,7 @@
   --popover: var(--color-background-popover);
   --popover-foreground: var(--color-text-primary);
   --primary: var(--color-accent);
-  --primary-foreground: var(--color-background-card);
+  --primary-foreground: light-dark(#ffffff, #0b1220);
   --secondary: var(--color-background-muted);
   --secondary-foreground: var(--color-text-primary);
   --muted: var(--color-background-muted);
