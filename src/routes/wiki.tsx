@@ -692,6 +692,12 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
               browser’s “Install app” prompt to pin it in its own window with an app icon and a
               standalone display.
             </p>
+            <p>
+              The PWA caches its app shell and Google Fonts with a service worker, so your fonts
+              keep working between visits and after an offline session. Caches are versioned, so
+              updating the app refreshes them automatically, and font stylesheets load without a
+              cross-origin attribute so fonts render consistently across browsers.
+            </p>
             <Callout icon={<Zap className="size-3.5" />}>
               The desktop build and the PWA run the same editor as the browser: your projects,
               saved blocks and settings stay where you keep them.
