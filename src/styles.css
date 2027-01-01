@@ -47,14 +47,14 @@
 
 :root {
   --selector-surface: #ffffff;
-  --selector-muted: #f4f4f4;
-  --selector-ink: #000000;
-  --selector-subtle: #474747;
-  --selector-border: rgba(0, 0, 0, 0.08);
+  --selector-muted: #f8fafc;
+  --selector-ink: #0f172a;
+  --selector-subtle: #64748b;
+  --selector-border: #e2e8f0;
   --selector-accent: #2563eb;
   --selector-active: #eff6ff;
-  --selector-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --selector-panel-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --selector-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --selector-panel-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
   --radius: 0.625rem;
   --ink: #f1f1f1;
   --paper: #ffffff;
@@ -97,11 +97,14 @@
   --color-accent: light-dark(#2563eb, #60a5fa);
   --color-accent-muted: light-dark(#eff6ff, rgba(37, 99, 235, 0.22));
   --color-text-accent: light-dark(#1d4ed8, #93c5fd);
-  --selector-surface: var(--color-background-surface);
-  --selector-muted: var(--color-background-muted);
-  --selector-ink: var(--color-text-primary);
-  --selector-subtle: var(--color-text-secondary);
-  --selector-border: var(--color-border);
+  --color-background-muted: light-dark(#f8fafc, #1b1b1b);
+  --color-border: light-dark(#e2e8f0, rgba(255, 255, 255, 0.12));
+  --color-text-secondary: light-dark(#64748b, #94a3b8);
+  --selector-surface: light-dark(#ffffff, #262626);
+  --selector-muted: light-dark(#f8fafc, #1b1b1b);
+  --selector-ink: light-dark(#0f172a, #f8fafc);
+  --selector-subtle: light-dark(#64748b, #94a3b8);
+  --selector-border: light-dark(#e2e8f0, rgba(255, 255, 255, 0.12));
   --selector-accent: var(--color-accent);
   --selector-active: var(--color-accent-muted);
   --selector-shadow: var(--shadow-low);
@@ -1258,7 +1261,7 @@
   padding: 0 10px;
   border: 1px solid var(--selector-border);
   border-radius: 8px;
-  background: var(--selector-muted);
+  background: var(--selector-surface);
   color: var(--selector-subtle);
   transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
@@ -1304,8 +1307,14 @@
   font-size: 11px;
   font-weight: 500;
   color: var(--selector-subtle);
-  background: var(--selector-muted);
+  background: var(--selector-surface);
   border: 1px solid var(--selector-border);
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.selector-chips .selector-chip:hover {
+  color: var(--selector-accent);
+  border-color: color-mix(in srgb, var(--selector-accent) 45%, var(--selector-border));
+  background: var(--selector-active);
 }
 .selector-chips .selector-chip[aria-pressed="true"] {
   color: var(--selector-accent);
@@ -1405,15 +1414,22 @@
   padding: 4px 8px;
   gap: 4px;
   border-radius: 6px;
+  border: 1px solid transparent;
   color: var(--selector-subtle);
   font-size: 11px;
   font-weight: 500;
   white-space: normal;
   line-height: 1.2;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.selector-segments .selector-segment:hover:not([aria-pressed="true"]) {
+  color: var(--selector-ink);
+  background: color-mix(in srgb, var(--selector-surface) 65%, transparent);
 }
 .selector-segments .selector-segment[aria-pressed="true"] {
-  color: var(--selector-ink);
+  color: var(--selector-accent);
   background: var(--selector-surface);
+  border-color: color-mix(in srgb, var(--selector-accent) 22%, var(--selector-border));
   box-shadow: var(--selector-shadow);
 }
 .selector-segments:has(> :nth-child(4)) .selector-segment {
