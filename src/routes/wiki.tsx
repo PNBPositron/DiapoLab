@@ -149,7 +149,7 @@ const PANELS = [
   {
     icon: <Layers className="size-4" />,
     name: "Presets",
-    desc: "Ready-made widgets, whole-slide blocks, layout presets and your own saved blocks (My blocks).",
+    desc: "Ready-made widgets, whole-slide blocks and your own saved blocks (My blocks).",
   },
   {
     icon: <Palette className="size-4" />,
@@ -767,9 +767,10 @@ json.dump(slides, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=2
                 <strong>3D scenes</strong> — with a 3D transition selected, the{" "}
                 <strong>3D Scene &amp; Colors</strong> dialog gives your slides a real Three.js
                 stage: ten scene environments, a draggable live preview with front, hero and low
-                camera angles, a duration slider (0.6–2.2 s), stage floor and floating prisms
-                toggles, and per-part color pickers (backdrop, accent &amp; glow, frame, floor) with
-                a palette shuffle. Apply the scene to all slides in one click.
+                camera angles, a duration slider (0.6–2.2 s), stage floor and ambient dust
+                toggles, and per-part color pickers (backdrop, accent &amp; trim, frame, floor) with
+                a palette shuffle and a one-click reset to the default scene. Apply the scene to all
+                slides in one click.
               </li>
               <li>
                 <strong>Element animations</strong> — entrance animations per element (pop, fade-up,
